@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Showroom Billing</title>
+<style>
+:root{--blue:#1685e8;--line:#d9e0e5;--muted:#78838c;--bg:#f3f5f4;--ink:#263238;--green:#188b57}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px Arial,sans-serif;color:var(--ink)}
+.topbar{height:58px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:5}
+.brand{font-weight:700;font-size:18px}.brand span{color:var(--blue)}.top-actions{display:flex;gap:8px;align-items:center}
+button{border:1px solid #cbd5dc;background:#fff;color:#276c9f;padding:9px 13px;border-radius:4px;cursor:pointer;font-weight:600}
+button.primary{background:var(--blue);border-color:var(--blue);color:white;padding:11px 25px}button:hover{filter:brightness(.97)}
+.layout{display:grid;grid-template-columns:205px minmax(0,1fr);min-height:calc(100vh - 58px)}
+.sidebar{background:#fff;border-right:1px solid var(--line);padding:16px 10px}
+.sidebar .label{font-size:11px;color:#9aa3aa;text-transform:uppercase;padding:8px 10px}
+.nav{display:block;width:100%;text-align:left;border:0;background:transparent;color:#53616b;padding:11px 12px;margin:2px 0;font-weight:500}
+.nav.active{background:#eaf4fc;color:#0878d1;border-radius:5px;font-weight:700}
+main{padding:20px;min-width:0}.page{max-width:1500px;margin:auto}.pagehead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.pagehead h1{font-size:20px;margin:0}.sub{color:var(--muted);font-size:12px;margin-top:5px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:5px;margin-bottom:13px;overflow:hidden}
+.party-area{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:12px;padding:16px 18px}
+.field{min-width:0}.field label{display:block;color:#75818a;font-size:11px;margin-bottom:5px}
+input,select,textarea{width:100%;border:1px solid #cfd7dc;border-radius:3px;padding:9px 10px;background:#fff;color:#27343b;min-width:0;font:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid #b9ddfa;border-color:var(--blue)}
+.small-note{font-size:11px;color:#c46c6c;margin-top:4px}
+.table-wrap{overflow-x:auto}.items{width:100%;border-collapse:collapse;min-width:920px}
+.items th{background:#f8fafb;color:#64727b;font-size:11px;text-align:left;padding:9px 7px;border:1px solid #e1e6e9}
+.items td{padding:5px 6px;border:1px solid #e1e6e9}.items input,.items select{padding:8px 6px;border:1px solid #d6dde1}.items .num{text-align:right}.items .rowno{width:35px;text-align:center;color:#75818a}.items .product{min-width:180px}
+.item-actions{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #edf0f2}
+.linkbtn{border:0;background:transparent;color:#1685c9;padding:5px 2px}
+.bottom-grid{display:grid;grid-template-columns:1fr 360px;gap:14px;padding:15px 18px}
+.payment-area{max-width:540px}.payment-row{display:grid;grid-template-columns:1fr 145px 30px;gap:8px;margin:8px 0}
+.summary{width:100%;border-collapse:collapse}.summary td{padding:7px 4px;border-bottom:1px solid #edf0f2}.summary td:last-child{text-align:right;font-variant-numeric:tabular-nums}.summary .grand td{font-size:17px;font-weight:700;border-top:2px solid #aebbc3;border-bottom:0;padding-top:12px}
+.roundrow{display:grid;grid-template-columns:1fr 110px;gap:10px;align-items:center;margin-top:10px}.receive{display:flex;align-items:center;gap:9px;margin-top:12px;font-weight:600}.receive input{width:18px;height:18px}
+.description{padding:14px 18px}.description textarea{min-height:58px;resize:vertical}.desc-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.footer-actions{display:flex;justify-content:flex-end;gap:9px;padding:13px 18px;border-top:1px solid var(--line)}
+.notice{background:#fff8e8;border:1px solid #f0d89d;color:#775c1d;padding:10px 12px;border-radius:4px;font-size:12px;margin-bottom:12px}
+.hidden{display:none!important}.statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat{background:#fff;border:1px solid var(--line);border-radius:5px;padding:16px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:23px;margin-top:8px}
+.simple-table{width:100%;border-collapse:collapse;background:white}.simple-table th,.simple-table td{padding:11px;border:1px solid var(--line);text-align:left}
+.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:16px}.settings-grid h3{margin:0 0 12px;font-size:15px}.settings-grid .field{margin-bottom:10px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.sidebar{display:flex;overflow:auto;gap:4px;padding:7px;border-right:0;border-bottom:1px solid var(--line)}.sidebar .label{display:none}.nav{white-space:nowrap;width:auto;padding:9px}.party-area{grid-template-columns:1fr 1fr}.bottom-grid{grid-template-columns:1fr}.statgrid{grid-template-columns:1fr 1fr}main{padding:12px}}
+@media(max-width:480px){.party-area,.settings-grid{grid-template-columns:1fr}.topbar{padding:0 12px}.top-actions .hide-mobile{display:none}.statgrid{grid-template-columns:1fr 1fr}}
+
+.filterbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:#68757e;font-size:13px}
+.filterbar input,.filterbar select{width:auto;min-width:135px;background:#f6f9fb;border:0;border-radius:20px;padding:10px 13px}
+.sales-summary{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;background:#fbfaff}
+.sales-summary span{display:block;color:#7d858d;font-size:13px}.sales-summary strong{display:block;font-size:25px;margin:5px 0;color:#202a30}.sales-summary small{color:#76818a}.sales-summary small b{color:#c17b22}.summary-note{text-align:right}
+.transaction-head{display:flex;align-items:center;justify-content:space-between;padding:15px 16px}.transaction-head h3{margin:0;font-size:16px}.transaction-tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.transaction-table{min-width:1050px}.transaction-table th{white-space:nowrap}.transaction-table td{font-size:12px;white-space:nowrap;padding:10px 8px}
+.status-pill{display:inline-block;padding:5px 10px;border-radius:14px;font-size:11px;font-weight:700}.status-paid{background:#e4f6eb;color:#16834d}.status-unpaid{background:#fde9e9;color:#c93434}.status-partial{background:#fff2d8;color:#98620b}
+.amount-paid{color:#16834d;font-weight:700}.amount-unpaid{color:#c93434;font-weight:700}.empty-state{min-height:230px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;color:#8b9298}.empty-state strong{color:#606b73;font-size:16px}.empty-state span{font-size:12px}.table-foot{padding:10px 15px;color:#7c878f;font-size:12px;border-top:1px solid #edf0f2}
+@media(max-width:700px){.transaction-head{align-items:flex-start;gap:10px;flex-direction:column}.sales-summary{gap:10px}}
+
+
+.add-sale-btn{background:#d7193f!important;border-color:#d7193f!important}
+.save-default-desc{font-size:12px;padding:5px 0}
+#billPage .party-area{align-items:end}
+#billPage .items input,#billPage .items select{min-width:72px}
+#billPage .items .product{min-width:170px}
+#billPage .bottom-grid{align-items:start}
+#billPage .summary{width:100%}
+#billPage .receive{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:600}
+#billPage .receive input{width:16px;height:16px}
+#billPage .roundrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0}
+#billPage .roundrow input{max-width:130px}
+@media(max-width:700px){#billPage .party-area{grid-template-columns:1fr 1fr}#billPage .bottom-grid{grid-template-columns:1fr}#billPage .items{min-width:900px}}
+@media(max-width:430px){#billPage .party-area{grid-template-columns:1fr}}
+
+@media print{.topbar,.sidebar,.pagehead,.notice,.item-actions,.footer-actions,.no-print{display:none!important}.layout{display:block}main{padding:0}.panel{border:0}.items th,.items td{border:1px solid #aaa}.description{padding-left:0}.page{max-width:none}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">SHOWROOM <span>BILLING</span></div>
+  <div class="top-actions"><span id="businessTop">My Business</span><button class="hide-mobile" onclick="showPage('settings')">Settings</button></div>
+</header>
+<div class="layout">
+<aside class="sidebar">
+  <div class="label">Main menu</div>
+  <button class="nav active" data-page="dashboard" onclick="showPage('dashboard')">▤ Sales</button>
+  <button class="nav" data-page="products" onclick="showPage('products')">□ Products & Stock</button>
+  <button class="nav" data-page="customers" onclick="showPage('customers')">♙ Customers</button>
+  <button class="nav" data-page="reports" onclick="showPage('reports')">▥ Reports</button>
+  <button class="nav" data-page="settings" onclick="showPage('settings')">⚙ Business Settings</button>
+</aside>
+<main>
+<div class="page hidden" id="billPage">
+  <div class="pagehead"><div><h1>Create Bill</h1><div class="sub">Create a new showroom invoice</div></div><span class="sub" id="billStatus">New bill</span></div>
+  <div class="notice">Demo version: sample products and GST rates are editable. Verify the correct HSN and current GST rate before issuing real tax invoices.</div>
+  <section class="panel">
+    <div class="party-area">
+      <div class="field"><label>Party / Customer *</label><input id="customer" list="customerList" placeholder="Search or enter customer name"><datalist id="customerList"></datalist><div class="small-note" id="customerBalance">BAL: 0</div></div>
+      <div class="field"><label>Phone No.</label><input id="phone" placeholder="Customer mobile number"></div>
+      <div class="field"><label>Staff Name</label><input id="staff" list="staffList" placeholder="Select / enter staff"><datalist id="staffList"></datalist></div>
+      <div class="field"><label>Bill Number</label><input id="billNumber" readonly></div>
+      <div class="field"><label>Bill Date</label><input id="billDate" type="date"></div>
+      <div class="field"><label>State of Supply</label><select id="supplyState"></select></div>
+      <div class="field"><label>Customer GSTIN (optional)</label><input id="customerGstin" placeholder="If applicable"></div>
+    </div>
+  </section>
+  <section class="panel">
+    <div class="table-wrap">
+    <table class="items">
+      <thead><tr><th>#</th><th>ITEM</th><th>QTY</th><th>UNIT</th><th>PRICE / UNIT</th><th>DISCOUNT %</th><th>DISCOUNT AMOUNT</th><th>TAX %</th><th>TAX AMOUNT</th><th>AMOUNT</th><th></th></tr></thead>
+      <tbody id="itemRows"></tbody>
+    </table>
+    </div>
+    <div class="item-actions"><button class="linkbtn" onclick="addRow()">＋ Add Item / Row</button><span class="sub" id="stockHint"></span></div>
+  </section>
+  <section class="panel">
+    <div class="bottom-grid">
+      <div class="payment-area">
+        <div class="field"><label>PAYMENT TYPE</label></div>
+        <div id="payments"></div>
+        <button class="linkbtn" onclick="addPayment()">＋ Add Payment Type</button>
+        <div class="description" style="padding:15px 0 0">
+          <div class="field"><label>DESCRIPTION (DEFAULT / EVERY BILL)</label><textarea id="defaultDescription">No Return / No Exchange</textarea><button class="linkbtn save-default-desc" onclick="saveDefaultDescription()">Save as permanent default</button></div>
+          <div class="field" style="margin-top:9px"><label>ADDITIONAL DESCRIPTION (THIS BILL ONLY)</label><textarea id="extraDescription" placeholder="Example: 20 days exchange available"></textarea></div>
+        </div>
+      </div>
+      <div>
+        <table class="summary">
+          <tr><td>Taxable Total</td><td id="taxableTotal">₹0.00</td></tr>
+          <tr><td>Discount</td><td id="discountTotal">₹0.00</td></tr>
+          <tr><td>CGST</td><td id="cgstTotal">₹0.00</td></tr>
+          <tr><td>SGST</td><td id="sgstTotal">₹0.00</td></tr>
+          <tr><td>IGST</td><td id="igstTotal">₹0.00</td></tr>
+        </table>
+        <div class="roundrow"><div><label>ROUND OFF (+ / -)</label></div><input id="roundOff" type="number" step="0.01" value="0" oninput="calculate()"></div>
+        <table class="summary"><tr class="grand"><td>GRAND TOTAL</td><td id="grandTotal">₹0.00</td></tr></table>
+        <label class="receive"><input id="receivedCheck" type="checkbox" onchange="calculate()"> Payment received / confirm</label>
+        <div class="sub" id="paymentStatus">Status: Unpaid</div>
+        <div class="sub" id="receivedAmount">Received: ₹0.00 · Balance: ₹0.00</div>
+      </div>
+    </div>
+    <div class="footer-actions"><button onclick="window.print()">Print</button><button onclick="downloadInvoice()">Download PDF / Print</button><button class="primary" onclick="saveBill()">Save Bill</button></div>
+  </section>
+</div>
+
+<div class="page" id="dashboardPage">
+  <div class="pagehead"><div><h1>Sales</h1><div class="sub">Sales transactions and payment summary</div></div><button class="primary add-sale-btn" onclick="newBill();showPage('bill')">＋ Add Sale</button></div>
+  <section class="panel" style="padding:14px 16px">
+    <div class="filterbar"><strong>Filter by:</strong>
+      <select id="periodFilter" onchange="applyPeriod()"><option value="thisMonth">This Month</option><option value="lastMonth">Last Month</option><option value="thisYear">This Year</option><option value="lastYear">Last Year</option><option value="all">All Time</option><option value="custom">Custom Date Range</option></select>
+      <input id="fromDate" type="date" aria-label="From date" onchange="customDatesChanged()"><span>To</span>
+      <input id="toDate" type="date" aria-label="To date" onchange="customDatesChanged()">
+    </div>
+  </section>
+  <section class="panel sales-summary"><div><span>Total Sales Amount</span><strong id="dashSales">₹0.00</strong><small><span id="dashReceived">₹0.00</span> Received &nbsp; | &nbsp; Balance: <b id="dashDue">₹0.00</b></small></div><div class="summary-note"><span id="dashPeriodLabel">This month</span><small id="dashBillCount">0 transactions</small></div></section>
+  <section class="panel">
+    <div class="transaction-head"><h3>Transactions</h3><div class="transaction-tools"><input id="transactionSearch" placeholder="Search transactions..." oninput="renderTransactions()" style="max-width:210px"><button onclick="exportExcel()">⇩ Excel</button><button onclick="printTransactions()">▣ Print</button></div></div>
+    <div class="table-wrap"><table class="items transaction-table"><thead><tr><th>Date</th><th>Invoice no</th><th>Party Name</th><th>Transaction</th><th>Payment Type</th><th>Amount</th><th>Balance</th><th>Due date</th><th>Status</th><th>Actions</th></tr></thead><tbody id="transactionRows"></tbody></table></div>
+    <div id="noTransactions" class="empty-state hidden">△<strong>No Transaction Found</strong><span>We could not find any transactions for this date range.</span></div><div class="table-foot" id="transactionFoot"></div>
+  </section>
+</div>
+
+<div class="page hidden" id="productsPage">
+  <div class="pagehead"><div><h1>Products & Stock</h1><div class="sub">Add products once. Search them while creating a bill.</div></div></div>
+  <section class="panel" style="padding:16px">
+    <div class="settings-grid" style="padding:0">
+      <div class="field"><label>Product Name</label><input id="pName" placeholder="e.g. Cotton T-Shirt"></div>
+      <div class="field"><label>Sale Price (₹)</label><input id="pPrice" type="number" min="0" placeholder="1000"></div>
+      <div class="field"><label>GST Rate (%)</label><input id="pGst" type="number" min="0" step=".01" value="5"></div>
+      <div class="field"><label>Stock Quantity</label><input id="pStock" type="number" min="0" value="0"></div>
+      <div class="field"><label>Unit</label><select id="pUnit"><option>Pcs</option><option>Pair</option><option>Box</option><option>Set</option><option>Meter</option></select></div>
+      <div class="field"><label>HSN Code (optional)</label><input id="pHsn" placeholder="Enter verified HSN"></div>
+    </div>
+    <button class="primary" onclick="saveProduct()">Add Product</button>
+  </section>
+  <section class="panel" style="padding:15px"><h3>Product List</h3><div id="productTable"></div></section>
+</div>
+
+<div class="page hidden" id="customersPage">
+  <div class="pagehead"><div><h1>Customers</h1><div class="sub">Customer details and purchase records</div></div></div>
+  <section class="panel" style="padding:15px"><div id="customerTable"></div></section>
+</div>
+
+<div class="page hidden" id="reportsPage">
+  <div class="pagehead"><div><h1>Reports</h1><div class="sub">Basic sales and payment summary</div></div></div>
+  <div class="statgrid"><div class="stat"><small>Paid Amount</small><strong id="reportPaid">₹0</strong></div><div class="stat"><small>Unpaid / Balance</small><strong id="reportDue">₹0</strong></div><div class="stat"><small>Tax Collected in Invoices</small><strong id="reportTax">₹0</strong></div><div class="stat"><small>Invoices</small><strong id="reportCount">0</strong></div></div>
+</div>
+
+<div class="page hidden" id="settingsPage">
+  <div class="pagehead"><div><h1>Business Settings</h1><div class="sub">Set these once for your showroom</div></div></div>
+  <section class="panel">
+    <div class="settings-grid">
+      <div><h3>Business Details</h3>
+        <div class="field"><label>Business / Showroom Name</label><input id="sBusiness" placeholder="My Showroom"></div>
+        <div class="field"><label>Business GSTIN</label><input id="sGstin" placeholder="15-character GSTIN"></div>
+        <div class="field"><label>Business State</label><select id="businessState"></select></div>
+      </div>
+      <div><h3>Billing Defaults</h3>
+        <div class="field"><label>GST Price Mode</label><select id="gstMode"><option value="included">GST included in selling price</option><option value="extra">Add GST over selling price</option></select></div>
+        <div class="field"><label>Default Description</label><textarea id="sDescription" placeholder="No return / no exchange"></textarea></div>
+        <div class="field"><label>Default Staff Names (comma separated)</label><input id="sStaff" placeholder="Rahul, Amit"></div>
+      </div>
+    </div>
+    <div style="padding:0 16px 16px"><button class="primary" onclick="saveSettings()">Save Settings</button></div>
+  </section>
+</div>
+</div>
+</main>
+</div>
+<script>
+const $=id=>document.getElementById(id), money=n=>'₹'+(Number(n)||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const states=['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Delhi','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal'];
+let products=JSON.parse(localStorage.getItem('sb_products')||'null')||[
+ {name:'T-Shirt',price:1000,gst:5,stock:50,unit:'Pcs',hsn:''},
+ {name:'Jeans',price:1500,gst:5,stock:30,unit:'Pcs',hsn:''},
+ {name:'Shoes',price:2000,gst:5,stock:20,unit:'Pair',hsn:''}
+];
+let bills=JSON.parse(localStorage.getItem('sb_bills')||'[]');
+let customers=JSON.parse(localStorage.getItem('sb_customers')||'[]');
+let settings=JSON.parse(localStorage.getItem('sb_settings')||'{}');
+let rowCount=0;
+function persist(){localStorage.setItem('sb_products',JSON.stringify(products));localStorage.setItem('sb_bills',JSON.stringify(bills));localStorage.setItem('sb_customers',JSON.stringify(customers));localStorage.setItem('sb_settings',JSON.stringify(settings))}
+function fillStates(){['supplyState','businessState'].forEach(id=>$(id).innerHTML=states.map(s=>`<option>${s}</option>`).join(''));$('supplyState').value=settings.state||'Haryana';$('businessState').value=settings.state||'Haryana'}
+function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));$(p+'Page').classList.remove('hidden');document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.page===p));if(p==='dashboard'){if(!$('fromDate').value)applyPeriod();else renderDashboard();}if(p==='products')renderProducts();if(p==='customers')renderCustomers();if(p==='reports')renderReports()}
+function nextBillNo(){return 'INV-'+String(bills.length+1).padStart(4,'0')}
+function newBill(){ $('billNumber').value=nextBillNo();$('billDate').value=new Date().toISOString().slice(0,10);$('customer').value='';$('phone').value='';$('staff').value='';$('customerGstin').value='';$('extraDescription').value='';$('roundOff').value='0';$('receivedCheck').checked=false;$('itemRows').innerHTML='';rowCount=0;addRow();$('payments').innerHTML='';addPayment();$('defaultDescription').value=settings.description||'No Return / No Exchange';calculate()}
+function addRow(){rowCount++;let tr=document.createElement('tr');tr.dataset.id=rowCount;tr.innerHTML=`<td class="rowno">${rowCount}</td><td><input class="product" list="products-${rowCount}" placeholder="Search item..." oninput="productTyping(this)" onchange="chooseProduct(this)"><datalist id="products-${rowCount}">${products.map(p=>`<option value="${escapeHtml(p.name)}">`).join('')}</datalist></td><td><input class="qty num" type="number" min="0" step="any" value="1" oninput="calculate()"></td><td><select class="unit">${['Pcs','Pair','Box','Set','Meter','Kg'].map(u=>`<option>${u}</option>`).join('')}</select></td><td><input class="price num" type="number" min="0" step="any" value="0" oninput="calculate()"></td><td><input class="discPct num" type="number" min="0" max="100" step="any" value="0" oninput="calculate()"></td><td><input class="discAmt num" type="number" min="0" step="any" value="0" oninput="calculate()"></td><td><input class="gst num" type="number" min="0" step="any" value="0" oninput="calculate()"></td><td class="taxAmt num">₹0.00</td><td class="lineAmt num">₹0.00</td><td><button class="linkbtn" onclick="this.closest('tr').remove();calculate()">✕</button></td>`;$('itemRows').appendChild(tr);calculate()}
+function productTyping(input){let p=products.find(x=>x.name.toLowerCase()===input.value.toLowerCase());if(p)chooseProduct(input)}
+function chooseProduct(input){let p=products.find(x=>x.name.toLowerCase()===input.value.toLowerCase());if(!p)return;let tr=input.closest('tr');tr.querySelector('.price').value=p.price;tr.querySelector('.gst').value=p.gst;tr.querySelector('.unit').value=p.unit;tr.dataset.product=p.name;calculate()}
+function addPayment(){let d=document.createElement('div');d.className='payment-row';d.innerHTML=`<select class="payMethod" onchange="calculate()"><option>Cash</option><option>UPI</option><option>Online</option><option>Card</option><option>Bank Transfer</option></select><input class="payAmount" type="number" min="0" step=".01" placeholder="Amount received" oninput="calculate()"><button title="Remove" onclick="this.parentElement.remove();calculate()">×</button>`;$('payments').appendChild(d)}
+function calculate(){
+ let taxable=0,discount=0,cgst=0,sgst=0,igst=0,total=0;let interstate=$('supplyState').value!==$('businessState').value;
+ document.querySelectorAll('#itemRows tr').forEach(tr=>{let q=+tr.querySelector('.qty').value||0,p=+tr.querySelector('.price').value||0,g=+tr.querySelector('.gst').value||0,dp=+tr.querySelector('.discPct').value||0,da=+tr.querySelector('.discAmt').value||0;let gross=q*p;let disc=Math.min(gross,gross*dp/100+da);let after=gross-disc;let base=settings.gstMode==='extra'?after:after/(1+g/100);let tax= settings.gstMode==='extra'?base*g/100:after-base;let line=settings.gstMode==='extra'?base+tax:after;taxable+=base;discount+=disc;total+=line;if(interstate)igst+=tax;else{cgst+=tax/2;sgst+=tax/2}tr.querySelector('.taxAmt').textContent=money(tax);tr.querySelector('.lineAmt').textContent=money(line)});
+ let raw=total,round=Number($('roundOff').value)||0,grand=Math.max(0,raw+round);let enteredPayments=[...document.querySelectorAll('.payAmount')].reduce((a,e)=>a+(+e.value||0),0);let received=$('receivedCheck').checked?(enteredPayments>0?Math.min(enteredPayments,grand):grand):0;
+ $('taxableTotal').textContent=money(taxable);$('discountTotal').textContent=money(discount);$('cgstTotal').textContent=money(cgst);$('sgstTotal').textContent=money(sgst);$('igstTotal').textContent=money(igst);let avgRate=[...document.querySelectorAll('#itemRows .gst')].reduce((a,e)=>a+(+e.value||0),0);let count=[...document.querySelectorAll('#itemRows .gst')].length||1;let r=(avgRate/count);if($('cgstRate'))$('cgstRate').textContent=interstate?'':' ('+(r/2).toFixed(2)+'%)';if($('sgstRate'))$('sgstRate').textContent=interstate?'':' ('+(r/2).toFixed(2)+'%)';if($('igstRate'))$('igstRate').textContent=interstate?' ('+r.toFixed(2)+'%)':'';$('grandTotal').textContent=money(grand);$('receivedAmount').textContent=`Received: ${money(received)} · Balance: ${money(Math.max(0,grand-received))}`;let status=received>=grand&&grand>0?'Paid':received>0?'Partially Paid':'Unpaid';$('paymentStatus').textContent='Status: '+status;$('paymentStatus').dataset.status=status;
+}
+function saveDefaultDescription(){settings.description=$('defaultDescription').value.trim();persist();alert('Default description saved. It will appear on future bills.')}\nfunction saveSettings(){settings={business:$('sBusiness').value.trim(),gstin:$('sGstin').value.trim(),state:$('businessState').value,gstMode:$('gstMode').value,description:$('sDescription').value,staff:$('sStaff').value};persist();$('businessTop').textContent=settings.business||'My Business';$('defaultDescription').value=settings.description;updateStaff();calculate();alert('Settings saved on this device.')}
+function saveProduct(){let name=$('pName').value.trim();if(!name)return alert('Enter product name');let p={name,price:+$('pPrice').value||0,gst:+$('pGst').value||0,stock:+$('pStock').value||0,unit:$('pUnit').value,hsn:$('pHsn').value};let i=products.findIndex(x=>x.name.toLowerCase()===name.toLowerCase());if(i>=0)products[i]=p;else products.push(p);persist();['pName','pPrice','pStock','pHsn'].forEach(id=>$(id).value='');renderProducts();alert('Product saved.')}
+function renderProducts(){$('productTable').innerHTML=products.length?`<table class="simple-table"><tr><th>Product</th><th>Price</th><th>GST</th><th>Stock</th><th>Unit</th></tr>${products.map(p=>`<tr><td>${escapeHtml(p.name)}</td><td>${money(p.price)}</td><td>${p.gst}%</td><td>${p.stock}</td><td>${p.unit}</td></tr>`).join('')}</table>`:'No products yet.'}
+function saveBill(){let name=$('customer').value.trim();if(!name)return alert('Enter customer name');let lines=[...document.querySelectorAll('#itemRows tr')].map(tr=>({name:tr.querySelector('.product').value,qty:+tr.querySelector('.qty').value||0,unit:tr.querySelector('.unit').value,price:+tr.querySelector('.price').value||0,gst:+tr.querySelector('.gst').value||0,discountPct:+tr.querySelector('.discPct').value||0,discountAmount:+tr.querySelector('.discAmt').value||0,amount:tr.querySelector('.lineAmt').textContent})).filter(x=>x.name&&x.qty);if(!lines.length)return alert('Add at least one product');let grand=Number($('grandTotal').textContent.replace(/[₹,]/g,''))||0;let pays=[...document.querySelectorAll('.payment-row')].map(r=>({method:r.querySelector('.payMethod').value,amount:+r.querySelector('.payAmount').value||0}));let entered=pays.reduce((a,p)=>a+p.amount,0);let received=$('receivedCheck').checked?(entered>0?Math.min(entered,grand):grand):0;let status=received>=grand&&grand>0?'Paid':received>0?'Partially Paid':'Unpaid';let bill={number:$('billNumber').value,date:$('billDate').value,customer:name,phone:$('phone').value,staff:$('staff').value,gstin:$('customerGstin').value,lines,pays,grand,received,status,defaultDescription:$('defaultDescription').value,extraDescription:$('extraDescription').value,taxable:$('taxableTotal').textContent,tax:money((Number($('cgstTotal').textContent.replace(/[₹,]/g,''))||0)+(Number($('sgstTotal').textContent.replace(/[₹,]/g,''))||0)+(Number($('igstTotal').textContent.replace(/[₹,]/g,''))||0))};bills.unshift(bill);let c=customers.find(x=>x.name.toLowerCase()===name.toLowerCase());if(!c)customers.push({name,phone:$('phone').value});else if($('phone').value)c.phone=$('phone').value;lines.forEach(l=>{let p=products.find(x=>x.name.toLowerCase()===l.name.toLowerCase());if(p)p.stock=Math.max(0,p.stock-l.qty)});persist();alert('Bill saved on this device. Status: '+status);newBill();showPage('dashboard')}
+function downloadInvoice(){window.print()}
+function renderBills(){if(!bills.length){$('billTable').innerHTML='No saved bills yet.';return}$('billTable').innerHTML=`<table class="simple-table"><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Staff</th><th>Total</th><th>Status</th><th>Action</th></tr>${bills.map((b,i)=>`<tr><td>${b.number}</td><td>${b.date}</td><td>${escapeHtml(b.customer)}</td><td>${escapeHtml(b.staff||'-')}</td><td>${money(b.grand)}</td><td>${b.status}</td><td><button onclick="reprint(${i})">Print</button></td></tr>`).join('')}</table>`}
+function reprint(i){let b=bills[i];let w=window.open('','_blank');w.document.write(`<html><head><title>${b.number}</title><style>body{font:14px Arial;padding:25px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #bbb;padding:8px;text-align:left}</style></head><body><h2>${escapeHtml(settings.business||'Showroom')}</h2><p>GSTIN: ${escapeHtml(settings.gstin||'-')}</p><h3>Invoice ${b.number}</h3><p>Date: ${b.date}<br>Customer: ${escapeHtml(b.customer)}<br>Phone: ${escapeHtml(b.phone||'-')}<br>Staff: ${escapeHtml(b.staff||'-')}</p><table><tr><th>Item</th><th>Qty</th><th>Price</th><th>GST</th><th>Amount</th></tr>${b.lines.map(l=>`<tr><td>${escapeHtml(l.name)}</td><td>${l.qty}</td><td>${money(l.price)}</td><td>${l.gst}%</td><td>${l.amount}</td></tr>`).join('')}</table><h2>Grand Total: ${money(b.grand)}</h2><p>Payment: ${b.status}</p><p>${escapeHtml(b.defaultDescription||'')}<br>${escapeHtml(b.extraDescription||'')}</p><script>window.print()<\/script></body></html>`);w.document.close()}
+function renderCustomers(){ $('customerTable').innerHTML=customers.length?`<table class="simple-table"><tr><th>Name</th><th>Phone</th></tr>${customers.map(c=>`<tr><td>${escapeHtml(c.name)}</td><td>${escapeHtml(c.phone||'-')}</td></tr>`).join('')}</table>`:'Customers will appear here after you save a bill.'}
+function dateISO(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function applyPeriod(){const n=new Date(),v=$('periodFilter').value;let a=new Date(n.getFullYear(),n.getMonth(),1),z=new Date(n.getFullYear(),n.getMonth()+1,0);if(v==='lastMonth'){a=new Date(n.getFullYear(),n.getMonth()-1,1);z=new Date(n.getFullYear(),n.getMonth(),0)}if(v==='thisYear'){a=new Date(n.getFullYear(),0,1);z=new Date(n.getFullYear(),11,31)}if(v==='lastYear'){a=new Date(n.getFullYear()-1,0,1);z=new Date(n.getFullYear()-1,11,31)}if(v==='all'){a=new Date(2000,0,1);z=new Date(2099,11,31)}if(v==='custom'){renderDashboard();return}$('fromDate').value=dateISO(a);$('toDate').value=dateISO(z);renderDashboard()}
+function customDatesChanged(){$('periodFilter').value='custom';renderDashboard()}
+function filteredBills(){let a=$('fromDate').value,z=$('toDate').value;return bills.filter(b=>(!a||b.date>=a)&&(!z||b.date<=z))}
+function paymentSummary(b){return (b.pays||[]).filter(p=>(+p.amount||0)>0).map(p=>p.method+': '+money(p.amount)).join(' + ')||(b.received>0?'Received: '+money(b.received):'Not received')}
+function renderDashboard(){let list=filteredBills(),sales=list.reduce((a,b)=>a+(+b.grand||0),0),received=list.reduce((a,b)=>a+(+b.received||0),0),due=list.reduce((a,b)=>a+Math.max(0,(+b.grand||0)-(+b.received||0)),0);$('dashSales').textContent=money(sales);$('dashReceived').textContent=money(received);$('dashDue').textContent=money(due);$('dashBillCount').textContent=list.length+' transactions';$('dashPeriodLabel').textContent=$('periodFilter').selectedOptions[0].textContent;renderTransactions(list)}
+function renderTransactions(source){let list=source||filteredBills(),q=($('transactionSearch').value||'').toLowerCase();let shown=list.filter(b=>[b.number,b.customer,b.staff,b.status,paymentSummary(b)].join(' ').toLowerCase().includes(q));$('transactionRows').innerHTML=shown.map(b=>{let bal=Math.max(0,(+b.grand||0)-(+b.received||0)),cls=b.status==='Paid'?'status-paid':b.status==='Partially Paid'?'status-partial':'status-unpaid',date=(b.date||'').split('-').reverse().join('/');return `<tr><td>${date}</td><td>${escapeHtml(b.number)}</td><td>${escapeHtml(b.customer)}</td><td>Sale</td><td>${escapeHtml(paymentSummary(b))}</td><td class="${b.status==='Paid'?'amount-paid':'amount-unpaid'}">${money(b.grand)}</td><td>${money(bal)}</td><td>${bal>0?'On receipt':'-'}</td><td><span class="status-pill ${cls}">${escapeHtml(b.status)}</span></td><td><button onclick="reprint(${bills.indexOf(b)})">Print</button></td></tr>`}).join('');$('noTransactions').classList.toggle('hidden',shown.length>0);$('transactionFoot').textContent=`Showing ${shown.length} of ${list.length} transactions`}
+function exportExcel(){let rows=[['Date','Invoice No','Party Name','Transaction','Payment Type','Amount','Received','Balance','Status','Staff']];filteredBills().forEach(b=>rows.push([b.date,b.number,b.customer,'Sale',paymentSummary(b),b.grand,b.received,Math.max(0,b.grand-b.received),b.status,b.staff||'']));let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n'),blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='sales-transactions.csv';a.click();URL.revokeObjectURL(url)}
+function printTransactions(){let list=filteredBills(),w=window.open('','_blank');if(!w)return alert('Please allow pop-ups to print the report.');w.document.write(`<html><head><title>Sales Transactions</title><style>body{font:12px Arial;padding:20px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #bbb;padding:7px;text-align:left}</style></head><body><h2>${escapeHtml(settings.business||'Sales Transactions')}</h2><table><tr><th>Date</th><th>Invoice</th><th>Party</th><th>Payment Type</th><th>Amount</th><th>Received</th><th>Balance</th><th>Status</th></tr>${list.map(b=>`<tr><td>${b.date}</td><td>${escapeHtml(b.number)}</td><td>${escapeHtml(b.customer)}</td><td>${escapeHtml(paymentSummary(b))}</td><td>${money(b.grand)}</td><td>${money(b.received)}</td><td>${money(Math.max(0,b.grand-b.received))}</td><td>${b.status}</td></tr>`).join('')}</table><script>window.print()<\/script></body></html>`);w.document.close()}
+function renderReports(){let paid=bills.reduce((a,b)=>a+b.received,0),due=bills.reduce((a,b)=>a+Math.max(0,b.grand-b.received),0);$('reportPaid').textContent=money(paid);$('reportDue').textContent=money(due);$('reportTax').textContent=money(bills.reduce((a,b)=>a+(Number(b.tax.replace(/[₹,]/g,''))||0),0));$('reportCount').textContent=bills.length}
+function updateStaff(){let names=(settings.staff||'').split(',').map(x=>x.trim()).filter(Boolean);$('staffList').innerHTML=names.map(x=>`<option>${escapeHtml(x)}</option>`).join('')}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function updateDatalists(){$('customerList').innerHTML=customers.map(c=>`<option>${escapeHtml(c.name)}</option>`).join('')}
+$('customer').addEventListener('change',()=>{let c=customers.find(x=>x.name.toLowerCase()===$('customer').value.toLowerCase());if(c)$('phone').value=c.phone||''});
+fillStates();$('sBusiness').value=settings.business||'';$('sGstin').value=settings.gstin||'';$('businessState').value=settings.state||'Haryana';$('gstMode').value=settings.gstMode||'included';$('sDescription').value=settings.description||'No Return / No Exchange';$('defaultDescription').value=settings.description||'No Return / No Exchange';$('businessTop').textContent=settings.business||'My Business';$('sStaff').value=settings.staff||'';updateStaff();updateDatalists();newBill();applyPeriod();showPage('dashboard');
+</script>
+</body>
+</html>
