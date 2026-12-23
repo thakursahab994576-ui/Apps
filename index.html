@@ -857,7 +857,7 @@
   </div>
 
   <script>
-    const STORAGE_BILLS = 'billing_app_bills_v2';
+    const STORAGE_BILLS = 'billing_app_bills_v3';
     const STORAGE_CATALOG = 'billing_app_catalog_v2';
     const STORAGE_PERM_DESC = 'billing_app_perm_desc_v2';
 
@@ -869,7 +869,6 @@
     let activeMenuBillId = null;
     let editingBillId = null;
     let originalBillTotalBeforeEdit = 0;
-    let originalBillReceivedBeforeEdit = 0;
 
     let saleTabs = [];
     let activeTabIndex = 0;
@@ -982,9 +981,14 @@
 
       empty.style.display = 'none';
       tbody.innerHTML = list.slice().reverse().map(b => {
+        const total = Number(b.total || 0);
+        const bal = Number(b.balance || 0);
+        const rec = Number(b.received || 0);
+
         let badge = `<span class="badge badge-paid">Paid</span>`;
-        if (b.balance > 0 && b.received > 0) badge = `<span class="badge badge-partial">Partial</span>`;
-        else if (b.balance > 0) badge = `<span class="badge badge-unpaid">Unpaid</span>`;
+        if (bal >= total && total > 0) badge = `<span class="badge badge-unpaid">Unpaid</span>`;
+        else if (bal > 0 && rec > 0) badge = `<span class="badge badge-partial">Partial</span>`;
+        else if (bal > 0) badge = `<span class="badge badge-unpaid">Unpaid</span>`;
 
         const payDisplay = (b.payments && b.payments.length > 1)
           ? b.payments.map(p => `${escapeHtml(p.type)} (₹${p.amount})`).join(' + ')
@@ -997,8 +1001,8 @@
             <td>${escapeHtml(b.partyName)}</td>
             <td>${escapeHtml(b.phone || '-')}</td>
             <td>${payDisplay}</td>
-            <td><strong>${formatINR(b.total)}</strong></td>
-            <td class="${b.balance > 0 ? 'text-red' : 'text-green'}"><strong>${formatINR(b.balance)}</strong></td>
+            <td><strong>${formatINR(total)}</strong></td>
+            <td class="${bal > 0 ? 'text-red' : 'text-green'}"><strong>${formatINR(bal)}</strong></td>
             <td>${badge}</td>
             <td class="no-print">
               <div class="dots-wrap">
@@ -1313,19 +1317,17 @@
       refreshDatalists();
       editingBillId = null;
       originalBillTotalBeforeEdit = 0;
-      originalBillReceivedBeforeEdit = 0;
       document.getElementById('saleScreenTitle').textContent = 'Sale Billing';
       document.getElementById('saleScreenSub').textContent = 'Fill details & save bill';
 
-      if (saleTabs.length === 0) {
-        saleTabs.push(createBlankTabState(getNextBillNo()));
-        activeTabIndex = 0;
-      }
+      // Always start fresh with a clean blank bill when clicking + Add Sale
+      saleTabs = [createBlankTabState(getNextBillNo())];
+      activeTabIndex = 0;
 
       document.getElementById('dashboardScreen').style.display = 'none';
       document.getElementById('saleScreen').style.display = 'block';
       renderSaleTabsBar();
-      loadTabIntoForm(activeTabIndex);
+      loadTabIntoForm(0);
     }
 
     function createNewSaleTab() {
@@ -1376,10 +1378,9 @@
       refreshDatalists();
       editingBillId = b.id;
       originalBillTotalBeforeEdit = Number(b.total || 0);
-      originalBillReceivedBeforeEdit = Number(b.received || 0);
 
       document.getElementById('saleScreenTitle').textContent = `Edit Sale Bill #${b.billNo}`;
-      document.getElementById('saleScreenSub').textContent = 'Modify items or amount; extra amount reflects in Balance';
+      document.getElementById('saleScreenSub').textContent = 'Changes update Total, Received, Balance & Status in Transactions';
 
       const editState = {
         tabLabel: `Edit #${b.billNo}`,
@@ -1411,8 +1412,8 @@
     }
 
     function closeSaleScreen() {
-      syncActiveTabState();
       editingBillId = null;
+      saleTabs = [];
       document.getElementById('saleScreen').style.display = 'none';
       document.getElementById('dashboardScreen').style.display = 'block';
       renderDashboard();
@@ -1436,17 +1437,14 @@
       setReceivedTickUI(st.receivedTicked);
       renderPermanentDescriptionUI();
 
-      // Extra descriptions
       const extraWrap = document.getElementById('extraDescList');
       extraWrap.innerHTML = '';
       (st.extraDescriptions || []).forEach(txt => appendExtraDescRowElement(txt));
 
-      // Items
       const tbody = document.getElementById('itemRowsBody');
       tbody.innerHTML = '';
       st.items.forEach(item => appendItemRowElement(item));
 
-      // Payments
       const payWrap = document.getElementById('paymentSplitsContainer');
       payWrap.innerHTML = '';
       st.payments.forEach(p => appendPaymentSplitElement(p));
@@ -1533,6 +1531,7 @@
         const recInput = document.getElementById('receivedInput');
         recInput.value = sum;
         recInput.dataset.manual = '1';
+        if (sum > 0) setReceivedTickUI(true);
         updateBalanceDisplay();
       }
       syncActiveTabState();
@@ -1609,20 +1608,15 @@
       const total = Number(document.getElementById('grandTotalInput').value || 0);
       const recInput = document.getElementById('receivedInput');
 
-      if (editingBillId) {
-        if (nextChecked) {
-          // If increased bill & ticking received, settle remaining balance into received/total
-          const currentRec = Number(recInput.value || 0);
-          if (currentRec < total) {
-            recInput.value = total;
-            recInput.dataset.manual = '1';
-          }
+      if (nextChecked) {
+        if (Number(recInput.value || 0) <= 0) {
+          recInput.value = total;
         }
+        recInput.dataset.manual = '1';
       } else {
-        if (nextChecked) {
-          if (Number(recInput.value || 0) === 0) recInput.value = total;
-          recInput.dataset.manual = '1';
-        }
+        // Unticking marks payment as not received (unpaid)
+        recInput.value = 0;
+        recInput.dataset.manual = '1';
       }
 
       updateBalanceDisplay();
@@ -1630,7 +1624,10 @@
     }
 
     function onReceivedManualInput() {
-      document.getElementById('receivedInput').dataset.manual = '1';
+      const recInput = document.getElementById('receivedInput');
+      recInput.dataset.manual = '1';
+      const val = Number(recInput.value || 0);
+      setReceivedTickUI(val > 0);
       updateBalanceDisplay();
       syncActiveTabState();
     }
@@ -1669,37 +1666,28 @@
       const finalTotal = Math.max(0, baseTotal + manualAdj);
       document.getElementById('grandTotalInput').value = finalTotal;
 
-      const recEl = document.getElementById('receivedInput');
-      if (!editingBillId && recEl.dataset.manual !== '1') {
-        recEl.value = 0;
-      }
-
-      // Single payment split auto-sync if only 1 row
-      const payRows = [...document.querySelectorAll('#paymentSplitsContainer .payment-row-item')];
-      if (payRows.length === 1 && !editingBillId && recEl.dataset.manual !== '1') {
-        payRows[0].querySelector('.pay-amt-sel').value = 0;
-      }
-
       updateBalanceDisplay();
       syncActiveTabState();
     }
 
-    function updateBalanceDisplay() {
-      const total = Number(document.getElementById('grandTotalInput').value || 0);
-      const rec = Number(document.getElementById('receivedInput').value || 0);
+    function computeEffectiveReceivedAndBalance(total) {
+      const isTicked = document.getElementById('receivedTickBtn').dataset.checked === '1';
+      const rawRec = Math.max(0, Number(document.getElementById('receivedInput').value || 0));
 
-      let bal = 0;
-      if (editingBillId) {
-        // When editing a bill, extra amount added over previous total shows in Balance
-        const extraDue = Math.max(0, total - originalBillTotalBeforeEdit);
-        const shortfallFromRec = Math.max(0, total - rec);
-        bal = Math.max(extraDue, shortfallFromRec);
-      } else {
-        bal = Math.max(0, total - rec);
+      if (!isTicked) {
+        return { effectiveReceived: 0, balance: total };
       }
 
-      document.getElementById('balanceDueText').textContent = formatINR(bal);
-      document.getElementById('partyBalHint').textContent = `BAL: ${formatINR(bal)}`;
+      const effectiveRec = rawRec > 0 ? Math.min(total, rawRec) : total;
+      const balance = Math.max(0, total - effectiveRec);
+      return { effectiveReceived: effectiveRec, balance };
+    }
+
+    function updateBalanceDisplay() {
+      const total = Number(document.getElementById('grandTotalInput').value || 0);
+      const { balance } = computeEffectiveReceivedAndBalance(total);
+      document.getElementById('balanceDueText').textContent = formatINR(balance);
+      document.getElementById('partyBalHint').textContent = `BAL: ${formatINR(balance)}`;
     }
 
     function syncActiveTabState() {
@@ -1747,23 +1735,14 @@
       const billNo = st.billNumber.trim();
       const date = st.billDate || todayISO();
       const total = Number(document.getElementById('grandTotalInput').value || 0);
-      const received = Math.max(0, Number(st.received || 0));
-
-      let balance = 0;
-      if (editingBillId) {
-        const extraDue = Math.max(0, total - originalBillTotalBeforeEdit);
-        const shortfallFromRec = Math.max(0, total - received);
-        balance = Math.max(extraDue, shortfallFromRec);
-      } else {
-        balance = Math.max(0, total - received);
-      }
 
       if (!partyName) return alert('Please enter Party (Customer) Name.');
       if (!staffName) return alert('Please enter Staff Name.');
       if (total <= 0) return alert('Please add at least one item with amount.');
 
+      const { effectiveReceived, balance } = computeEffectiveReceivedAndBalance(total);
       const cleanedItems = st.items.filter(i => i.name.trim() !== '');
-      const payments = st.payments.length > 0 ? st.payments : [{ type: 'Cash', amount: received }];
+      const payments = st.payments.length > 0 ? st.payments : [{ type: 'Cash', amount: effectiveReceived }];
       const paymentTypeSummary = payments.map(p => p.type).join(' + ');
 
       const billRecord = {
@@ -1779,7 +1758,7 @@
         roundOff: st.roundOff,
         manualAdj: st.manualAdj,
         total,
-        received,
+        received: effectiveReceived,
         receivedTicked: st.receivedTicked,
         balance,
         items: cleanedItems,
@@ -1792,14 +1771,10 @@
         editingBillId = null;
       } else {
         bills.push(billRecord);
-        saleTabs.splice(activeTabIndex, 1);
-        if (saleTabs.length === 0) {
-          saleTabs.push(createBlankTabState(getNextBillNo()));
-        }
-        activeTabIndex = 0;
       }
 
       saveStorage();
+      saleTabs = [];
       document.getElementById('saleScreen').style.display = 'none';
       document.getElementById('dashboardScreen').style.display = 'block';
       renderDashboard();
