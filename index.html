@@ -243,7 +243,7 @@
       border: 1px solid #cbd5e1;
       border-radius: 8px;
       box-shadow: 0 10px 25px rgba(0,0,0,0.15);
-      z-index: 99;
+      z-index: 99999;
       min-width: 130px;
       padding: 4px 0;
     }
@@ -269,14 +269,16 @@
     }
     .empty-state h4 { color: #374151; margin: 8px 0 4px; font-size: 15px; }
 
-    /* ADD SALE FULL SCREEN */
+    /* ADD SALE FULL-SCREEN TAB OVERLAY (Hides sidebar & shifts cleanly to top-left) */
     #saleScreen {
       display: none;
-      min-height: 100vh;
-      width: 100%;
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow-y: auto;
       background: #f8fafc;
-      position: relative;
-      z-index: 25;
+      z-index: 9990;
     }
     .sale-header {
       background: #fff;
@@ -636,7 +638,7 @@
       display: flex;
       justify-content: flex-end;
       gap: 10px;
-      z-index: 35;
+      z-index: 9995;
     }
 
     /* Modals */
@@ -646,7 +648,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      z-index: 60;
+      z-index: 10000;
       padding: 16px;
     }
     .modal {
@@ -938,7 +940,7 @@
     <button type="button" class="dots-item danger" id="menuDeleteBtn">🗑️ Delete</button>
   </div>
 
-  <!-- ==================== ADD SALE BILLING SCREEN ==================== -->
+  <!-- ==================== ADD SALE FULL-SCREEN TAB ==================== -->
   <div id="saleScreen">
     <div class="sale-header">
       <div class="sale-left-meta">
@@ -956,7 +958,6 @@
       </div>
 
       <div class="support-center-links">
-        <!-- Permanent Business Number -->
         <span id="bizPhoneDisplayWrap" class="perm-inline-chip" style="display:none;">
           <span>📞 <span id="bizPhoneText"></span></span>
           <button type="button" class="perm-inline-edit" onclick="enableEditBizPhone()">Edit</button>
@@ -967,7 +968,6 @@
           <button type="button" class="btn btn-primary btn-sm" onclick="saveBizPhone()">Save</button>
         </span>
 
-        <!-- Permanent Business Email -->
         <span id="bizEmailDisplayWrap" class="perm-inline-chip" style="display:none;">
           <span>✉️ <span id="bizEmailText"></span></span>
           <button type="button" class="perm-inline-edit" onclick="enableEditBizEmail()">Edit</button>
@@ -994,7 +994,7 @@
             <line x1="27.2" y1="25.8" x2="32.8" y2="25.8" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
           </svg>
         </button>
-        <button type="button" class="btn-close-x" title="Close Sale Billing" onclick="closeSaleScreen()">✕</button>
+        <button type="button" class="btn-close-x" title="Close Billing Tab" onclick="closeSaleScreen()">✕</button>
       </div>
     </div>
 
@@ -1103,7 +1103,6 @@
       <!-- Payment, Description & Totals -->
       <div class="sale-bottom-grid">
         <div style="display:flex; flex-direction:column; gap:14px;">
-          <!-- Payment Types -->
           <div class="field-group">
             <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
               <label>Payment Type</label>
@@ -1112,7 +1111,6 @@
             <div id="paymentSplitsContainer"></div>
           </div>
 
-          <!-- Permanent & Extra Descriptions -->
           <div class="field-group">
             <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
               <label>Description / Notes</label>
@@ -2105,7 +2103,7 @@
       URL.revokeObjectURL(url);
     }
 
-    /* ---------------- CATALOG & STAFF (WITH 'blank' FOR UNATTENDED SALES) ---------------- */
+    /* ---------------- CATALOG & STAFF ---------------- */
     function openCatalogModal() {
       renderCatalogList();
       document.getElementById('catalogModal').style.display = 'flex';
@@ -2189,7 +2187,7 @@
       document.getElementById('staffModal').style.display = 'flex';
     }
 
-    /* ---------------- MULTI-TAB ADD SALE SCREEN ---------------- */
+    /* ---------------- BILLING TAB SCREEN (DIRECT OPEN & RETURN TO TAB) ---------------- */
     function getNextBillNo() {
       const billNums = bills.map(b => parseInt(b.billNo, 10)).filter(n => !isNaN(n));
       const tabNums = saleTabs.map(t => parseInt(t.billNumber, 10)).filter(n => !isNaN(n));
@@ -2220,6 +2218,20 @@
       };
     }
 
+    function showBillingTabOverlay() {
+      const saleEl = document.getElementById('saleScreen');
+      saleEl.style.display = 'block';
+      saleEl.scrollTop = 0;
+      window.scrollTo(0, 0);
+    }
+
+    function hideBillingTabOverlayAndReturn() {
+      document.getElementById('saleScreen').style.display = 'none';
+      document.getElementById('dashboardScreen').style.display = 'block';
+      renderDashboard();
+      window.scrollTo(0, 0);
+    }
+
     function openSaleScreen() {
       refreshDatalists();
       editingBillId = null;
@@ -2232,11 +2244,7 @@
         activeTabIndex = 0;
       }
 
-      document.getElementById('dashboardScreen').style.display = 'none';
-      const saleEl = document.getElementById('saleScreen');
-      saleEl.style.display = 'block';
-      window.scrollTo(0, 0);
-
+      showBillingTabOverlay();
       renderSaleTabsBar();
       loadTabIntoForm(activeTabIndex);
     }
@@ -2260,12 +2268,13 @@
     function closeSaleTab(e, idx) {
       e.stopPropagation();
       if (saleTabs.length <= 1) {
-        saleTabs[0] = createBlankTabState(getNextBillNo());
+        saleTabs = [];
         activeTabIndex = 0;
-      } else {
-        saleTabs.splice(idx, 1);
-        if (activeTabIndex >= saleTabs.length) activeTabIndex = saleTabs.length - 1;
+        hideBillingTabOverlayAndReturn();
+        return;
       }
+      saleTabs.splice(idx, 1);
+      if (activeTabIndex >= saleTabs.length) activeTabIndex = saleTabs.length - 1;
       renderSaleTabsBar();
       loadTabIntoForm(activeTabIndex);
     }
@@ -2320,8 +2329,7 @@
       saleTabs = [editState];
       activeTabIndex = 0;
 
-      document.getElementById('dashboardScreen').style.display = 'none';
-      document.getElementById('saleScreen').style.display = 'block';
+      showBillingTabOverlay();
       renderSaleTabsBar();
       loadTabIntoForm(0);
     }
@@ -2329,9 +2337,7 @@
     function closeSaleScreen() {
       syncActiveTabState();
       editingBillId = null;
-      document.getElementById('saleScreen').style.display = 'none';
-      document.getElementById('dashboardScreen').style.display = 'block';
-      renderDashboard();
+      hideBillingTabOverlayAndReturn();
     }
 
     function loadTabIntoForm(idx) {
@@ -2424,7 +2430,7 @@
       wrap.appendChild(div);
     }
 
-    /* ---------------- PAYMENT TYPES (AMOUNT ONLY WHEN 2+ MODES) ---------------- */
+    /* ---------------- PAYMENT TYPES ---------------- */
     function readPaymentsFromDOM() {
       const rows = [...document.querySelectorAll('#paymentSplitsContainer .payment-row-item')];
       return rows.map(r => ({
@@ -2813,9 +2819,7 @@
         editingBillId = null;
         saleTabs = [];
         saveStorage();
-        document.getElementById('saleScreen').style.display = 'none';
-        document.getElementById('dashboardScreen').style.display = 'block';
-        renderDashboard();
+        hideBillingTabOverlayAndReturn();
         if (shouldPrint) setTimeout(() => printSingleBill(savedId), 200);
         return;
       }
@@ -2834,9 +2838,7 @@
       } else {
         saleTabs = [];
         activeTabIndex = 0;
-        document.getElementById('saleScreen').style.display = 'none';
-        document.getElementById('dashboardScreen').style.display = 'block';
-        renderDashboard();
+        hideBillingTabOverlayAndReturn();
         if (shouldPrint) setTimeout(() => printSingleBill(savedId), 200);
       }
     }
