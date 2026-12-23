@@ -8,6 +8,90 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
     body { background: #f2f4f7; color: #1f2937; font-size: 14px; }
 
+    /* Dashboard Shell with Left Sidebar */
+    #dashboardScreen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .dash-main-shell {
+      display: flex;
+      flex: 1;
+      min-height: calc(100vh - 54px);
+    }
+    .left-sidenav {
+      width: 215px;
+      background: #fff;
+      border-right: 1px solid #e5e7eb;
+      padding: 14px 10px;
+      flex-shrink: 0;
+    }
+    .sidenav-heading {
+      font-size: 11px;
+      font-weight: 800;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 4px 10px 8px;
+    }
+    .sidenav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+    .sidenav-btn:hover {
+      background: #dbeafe;
+    }
+    .sidenav-btn-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sidenav-badge {
+      font-size: 10px;
+      background: #dbeafe;
+      color: #1e40af;
+      padding: 2px 6px;
+      border-radius: 10px;
+      font-weight: 800;
+    }
+    .dash-content-area {
+      flex: 1;
+      min-width: 0;
+    }
+    @media (max-width: 768px) {
+      .dash-main-shell {
+        flex-direction: column;
+      }
+      .left-sidenav {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 8px 12px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .sidenav-heading {
+        padding: 0;
+      }
+      .sidenav-btn {
+        width: auto;
+        padding: 7px 14px;
+      }
+    }
+
     /* Top Bar */
     .topbar {
       background: #fff;
@@ -269,7 +353,7 @@
     }
     .empty-state h4 { color: #374151; margin: 8px 0 4px; font-size: 15px; }
 
-    /* ADD SALE FULL-SCREEN TAB OVERLAY (Hides sidebar & shifts cleanly to top-left) */
+    /* ADD SALE FULL-SCREEN TAB OVERLAY */
     #saleScreen {
       display: none;
       position: fixed;
@@ -868,64 +952,80 @@
       </div>
     </div>
 
-    <div class="page-header no-print">
-      <div class="page-title">Sale Invoices</div>
-      <button type="button" class="btn btn-sale-solid" onclick="openSaleScreen()">+ Add Sale</button>
-    </div>
+    <div class="dash-main-shell">
+      <!-- Left Navigation Bar: Sale holds Dashboard + Add Sale Billing -->
+      <aside class="left-sidenav no-print">
+        <div class="sidenav-heading">Navigation</div>
+        <button type="button" class="sidenav-btn" onclick="focusSaleSection()">
+          <span class="sidenav-btn-left">
+            <span>🧾</span>
+            <span>Sale</span>
+          </span>
+          <span class="sidenav-badge" id="navSaleCount">0</span>
+        </button>
+      </aside>
 
-    <div class="filter-bar no-print">
-      <strong>Filter by:</strong>
-      <select id="dateFilterPreset" class="filter-pill" onchange="applyPresetDate()">
-        <option value="today">Today</option>
-        <option value="month">This Month</option>
-        <option value="all" selected>All Time</option>
-      </select>
-      <input type="date" id="filterFrom" class="filter-pill" onchange="renderDashboard()" />
-      <span>To</span>
-      <input type="date" id="filterTo" class="filter-pill" onchange="renderDashboard()" />
-      <button type="button" class="btn btn-outline btn-sm" onclick="exportExcel()">Export Excel</button>
-      <button type="button" class="btn btn-outline btn-sm" onclick="printDashboardReport()">Print Report</button>
-    </div>
+      <div class="dash-content-area" id="saleSectionContainer">
+        <div class="page-header no-print">
+          <div class="page-title">Sale Invoices</div>
+          <button type="button" class="btn btn-sale-solid" onclick="openSaleScreen()">+ Add Sale</button>
+        </div>
 
-    <div class="container">
-      <div class="summary-row">
-        <div class="summary-card">
-          <div class="summary-label">Total Sales Amount</div>
-          <div class="summary-amount" id="dashTotalSales">₹ 0</div>
-          <div class="summary-sub">
-            <span>Received: <strong class="text-green" id="dashReceived">₹ 0</strong></span>
-            <span class="divider-v"></span>
-            <span>Balance: <strong class="text-red" id="dashBalance">₹ 0</strong></span>
+        <div class="filter-bar no-print">
+          <strong>Filter by:</strong>
+          <select id="dateFilterPreset" class="filter-pill" onchange="applyPresetDate()">
+            <option value="today">Today</option>
+            <option value="month">This Month</option>
+            <option value="all" selected>All Time</option>
+          </select>
+          <input type="date" id="filterFrom" class="filter-pill" onchange="renderDashboard()" />
+          <span>To</span>
+          <input type="date" id="filterTo" class="filter-pill" onchange="renderDashboard()" />
+          <button type="button" class="btn btn-outline btn-sm" onclick="exportExcel()">Export Excel</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="printDashboardReport()">Print Report</button>
+        </div>
+
+        <div class="container">
+          <div class="summary-row">
+            <div class="summary-card">
+              <div class="summary-label">Total Sales Amount</div>
+              <div class="summary-amount" id="dashTotalSales">₹ 0</div>
+              <div class="summary-sub">
+                <span>Received: <strong class="text-green" id="dashReceived">₹ 0</strong></span>
+                <span class="divider-v"></span>
+                <span>Balance: <strong class="text-red" id="dashBalance">₹ 0</strong></span>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
 
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">Transactions</div>
-          <div id="txnCount" style="font-size:12px; color:#64748b;">0 invoices</div>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Invoice No</th>
-                <th>Party Name</th>
-                <th>Phone</th>
-                <th>Payment Type</th>
-                <th>Amount</th>
-                <th>Balance</th>
-                <th>Status</th>
-                <th class="no-print">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="txnBody"></tbody>
-          </table>
-          <div id="emptyState" class="empty-state">
-            <div style="font-size:32px;">⚠️</div>
-            <h4>No Transaction Found</h4>
-            <p>Click <strong>+ Add Sale</strong> to create your first bill.</p>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Transactions</div>
+              <div id="txnCount" style="font-size:12px; color:#64748b;">0 invoices</div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Invoice No</th>
+                    <th>Party Name</th>
+                    <th>Phone</th>
+                    <th>Payment Type</th>
+                    <th>Amount</th>
+                    <th>Balance</th>
+                    <th>Status</th>
+                    <th class="no-print">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="txnBody"></tbody>
+              </table>
+              <div id="emptyState" class="empty-state">
+                <div style="font-size:32px;">⚠️</div>
+                <h4>No Transaction Found</h4>
+                <p>Click <strong>+ Add Sale</strong> inside <strong>Sale</strong> to create your first bill.</p>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -1380,6 +1480,14 @@
       }
     }
 
+    function focusSaleSection() {
+      document.getElementById('saleScreen').style.display = 'none';
+      document.getElementById('dashboardScreen').style.display = 'flex';
+      renderDashboard();
+      const sec = document.getElementById('saleSectionContainer');
+      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
     /* ---------------- PERMANENT BUSINESS NAME, NUMBER & EMAIL ---------------- */
     function renderPermanentBusinessHeaderUI() {
       const bnDisp = document.getElementById('bizNameDisplayWrap');
@@ -1819,6 +1927,9 @@
     }
 
     function renderDashboard() {
+      const navBadge = document.getElementById('navSaleCount');
+      if (navBadge) navBadge.textContent = String(bills.length);
+
       const list = getFilteredBills();
       let totalSales = 0, totalReceived = 0, totalBalance = 0;
 
@@ -2187,7 +2298,7 @@
       document.getElementById('staffModal').style.display = 'flex';
     }
 
-    /* ---------------- BILLING TAB SCREEN (DIRECT OPEN & RETURN TO TAB) ---------------- */
+    /* ---------------- BILLING TAB SCREEN ---------------- */
     function getNextBillNo() {
       const billNums = bills.map(b => parseInt(b.billNo, 10)).filter(n => !isNaN(n));
       const tabNums = saleTabs.map(t => parseInt(t.billNumber, 10)).filter(n => !isNaN(n));
@@ -2227,7 +2338,7 @@
 
     function hideBillingTabOverlayAndReturn() {
       document.getElementById('saleScreen').style.display = 'none';
-      document.getElementById('dashboardScreen').style.display = 'block';
+      document.getElementById('dashboardScreen').style.display = 'flex';
       renderDashboard();
       window.scrollTo(0, 0);
     }
