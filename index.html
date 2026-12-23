@@ -1289,8 +1289,10 @@
     }
 
     /* ---------------- MULTI-TAB ADD SALE SCREEN ---------------- */
-    function getNextBillNo() {
-      return bills.length > 0 ? Math.max(...bills.map(b => parseInt(b.billNo) || 0)) + 1 : 1001;
+    function getNextBillNo(extraOffset = 0) {
+      const existingMax = bills.length > 0 ? Math.max(...bills.map(b => parseInt(b.billNo) || 0)) : 1000;
+      const tabMax = saleTabs.length > 0 ? Math.max(...saleTabs.map(t => parseInt(t.billNumber) || 0)) : 1000;
+      return Math.max(existingMax, tabMax) + 1 + extraOffset;
     }
 
     function createBlankTabState(customBillNo) {
@@ -1320,19 +1322,20 @@
       document.getElementById('saleScreenTitle').textContent = 'Sale Billing';
       document.getElementById('saleScreenSub').textContent = 'Fill details & save bill';
 
-      // Always start fresh with a clean blank bill when clicking + Add Sale
-      saleTabs = [createBlankTabState(getNextBillNo())];
-      activeTabIndex = 0;
+      if (saleTabs.length === 0) {
+        saleTabs = [createBlankTabState(getNextBillNo())];
+        activeTabIndex = 0;
+      }
 
       document.getElementById('dashboardScreen').style.display = 'none';
       document.getElementById('saleScreen').style.display = 'block';
       renderSaleTabsBar();
-      loadTabIntoForm(0);
+      loadTabIntoForm(activeTabIndex);
     }
 
     function createNewSaleTab() {
       syncActiveTabState();
-      const nextNo = getNextBillNo() + saleTabs.length;
+      const nextNo = getNextBillNo();
       saleTabs.push(createBlankTabState(nextNo));
       activeTabIndex = saleTabs.length - 1;
       renderSaleTabsBar();
@@ -1412,8 +1415,8 @@
     }
 
     function closeSaleScreen() {
+      syncActiveTabState();
       editingBillId = null;
-      saleTabs = [];
       document.getElementById('saleScreen').style.display = 'none';
       document.getElementById('dashboardScreen').style.display = 'block';
       renderDashboard();
@@ -1444,6 +1447,7 @@
       const tbody = document.getElementById('itemRowsBody');
       tbody.innerHTML = '';
       st.items.forEach(item => appendItemRowElement(item));
+      ensureTrailingBlankRow();
 
       const payWrap = document.getElementById('paymentSplitsContainer');
       payWrap.innerHTML = '';
@@ -1537,7 +1541,7 @@
       syncActiveTabState();
     }
 
-    /* ---------------- ITEM ROWS & TOTALS ---------------- */
+    /* ---------------- ITEM ROWS & AUTO-ADD NEXT ROW ---------------- */
     function addItemRow() {
       appendItemRowElement({ name: '', qty: 1, unit: 'PCS', price: 0, disc: 0, tax: 0, amount: 0 });
       recalculateBill();
@@ -1549,8 +1553,8 @@
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td style="text-align:center; color:#64748b; font-weight:600;" class="row-num">${idx}</td>
-        <td><input type="text" class="item-name" list="productDatalist" value="${escapeHtml(item.name)}" placeholder="Type T-shirt, Shoes..." onchange="onProductPick(this)" oninput="recalculateBill()" /></td>
-        <td><input type="number" class="item-qty" value="${item.qty}" min="0" step="any" oninput="recalculateBill()" /></td>
+        <td><input type="text" class="item-name" list="productDatalist" value="${escapeHtml(item.name)}" placeholder="Type T-shirt, Shoes..." onchange="onProductPick(this)" oninput="onItemRowEdited(this)" /></td>
+        <td><input type="number" class="item-qty" value="${item.qty}" min="0" step="any" oninput="onItemRowEdited(this)" /></td>
         <td>
           <select class="item-unit" onchange="syncActiveTabState()">
             <option value="PCS" ${item.unit === 'PCS' ? 'selected' : ''}>PCS</option>
@@ -1559,7 +1563,7 @@
             <option value="NONE" ${item.unit === 'NONE' ? 'selected' : ''}>NONE</option>
           </select>
         </td>
-        <td><input type="number" class="item-price" value="${item.price}" min="0" step="any" oninput="recalculateBill()" /></td>
+        <td><input type="number" class="item-price" value="${item.price}" min="0" step="any" oninput="onItemRowEdited(this)" /></td>
         <td><input type="number" class="item-disc" value="${item.disc || 0}" min="0" max="100" step="any" oninput="recalculateBill()" /></td>
         <td>
           <select class="item-tax" onchange="recalculateBill()">
@@ -1575,6 +1579,21 @@
       tbody.appendChild(tr);
     }
 
+    function ensureTrailingBlankRow() {
+      const tbody = document.getElementById('itemRowsBody');
+      const rows = [...tbody.children];
+      if (rows.length === 0) {
+        appendItemRowElement({ name: '', qty: 1, unit: 'PCS', price: 0, disc: 0, tax: 0, amount: 0 });
+        return;
+      }
+      const lastRow = rows[rows.length - 1];
+      const lastName = lastRow.querySelector('.item-name').value.trim();
+      const lastPrice = Number(lastRow.querySelector('.item-price').value || 0);
+      if (lastName !== '' || lastPrice > 0) {
+        appendItemRowElement({ name: '', qty: 1, unit: 'PCS', price: 0, disc: 0, tax: 0, amount: 0 });
+      }
+    }
+
     function onProductPick(input) {
       const match = catalog.find(c => c.name.toLowerCase() === input.value.trim().toLowerCase());
       if (match) {
@@ -1582,7 +1601,15 @@
         tr.querySelector('.item-price').value = match.price;
         tr.querySelector('.item-unit').value = match.unit;
       }
-      recalculateBill();
+      recalculateBill(true);
+    }
+
+    function onItemRowEdited(el) {
+      const tr = el.closest('tr');
+      const nameVal = tr.querySelector('.item-name').value.trim();
+      const priceVal = Number(tr.querySelector('.item-price').value || 0);
+      const shouldAutoAdd = nameVal.length >= 2 || priceVal > 0;
+      recalculateBill(shouldAutoAdd);
     }
 
     function removeItemRow(btn) {
@@ -1590,7 +1617,7 @@
       if (tbody.children.length <= 1) return;
       btn.closest('tr').remove();
       [...tbody.children].forEach((tr, i) => tr.querySelector('.row-num').textContent = i + 1);
-      recalculateBill();
+      recalculateBill(false);
     }
 
     function setReceivedTickUI(checked) {
@@ -1614,7 +1641,6 @@
         }
         recInput.dataset.manual = '1';
       } else {
-        // Unticking marks payment as not received (unpaid)
         recInput.value = 0;
         recInput.dataset.manual = '1';
       }
@@ -1632,11 +1658,12 @@
       syncActiveTabState();
     }
 
-    function recalculateBill() {
+    function recalculateBill(allowAutoAddRow = false) {
       const rows = [...document.getElementById('itemRowsBody').children];
       let sumQty = 0, subtotal = 0;
 
       rows.forEach(tr => {
+        const name = tr.querySelector('.item-name').value.trim();
         const qty = Number(tr.querySelector('.item-qty').value || 0);
         const price = Number(tr.querySelector('.item-price').value || 0);
         const disc = Number(tr.querySelector('.item-disc').value || 0);
@@ -1647,9 +1674,15 @@
         const amt = afterDisc + (afterDisc * tax / 100);
 
         tr.querySelector('.item-amt').value = amt.toFixed(2);
-        sumQty += qty;
+        if (name !== '' || amt > 0) {
+          sumQty += qty;
+        }
         subtotal += amt;
       });
+
+      if (allowAutoAddRow) {
+        ensureTrailingBlankRow();
+      }
 
       document.getElementById('sumQty').textContent = sumQty;
       document.getElementById('sumSub').textContent = subtotal.toFixed(2);
@@ -1769,16 +1802,36 @@
       if (editingBillId) {
         bills = bills.map(x => x.id === editingBillId ? billRecord : x);
         editingBillId = null;
-      } else {
-        bills.push(billRecord);
+        saleTabs = [];
+        saveStorage();
+        document.getElementById('saleScreen').style.display = 'none';
+        document.getElementById('dashboardScreen').style.display = 'block';
+        renderDashboard();
+        if (shouldPrint) setTimeout(() => printSingleBill(savedId), 200);
+        return;
       }
 
+      bills.push(billRecord);
       saveStorage();
-      saleTabs = [];
-      document.getElementById('saleScreen').style.display = 'none';
-      document.getElementById('dashboardScreen').style.display = 'block';
-      renderDashboard();
-      if (shouldPrint) setTimeout(() => printSingleBill(savedId), 200);
+
+      // Remove completed tab; if other tabs remain, shift to next tab and stay in Sale Billing
+      saleTabs.splice(activeTabIndex, 1);
+      if (saleTabs.length > 0) {
+        if (activeTabIndex >= saleTabs.length) {
+          activeTabIndex = 0;
+        }
+        renderSaleTabsBar();
+        loadTabIntoForm(activeTabIndex);
+        if (shouldPrint) setTimeout(() => printSingleBill(savedId), 200);
+      } else {
+        // Last tab completed -> go to Transactions dashboard
+        saleTabs = [];
+        activeTabIndex = 0;
+        document.getElementById('saleScreen').style.display = 'none';
+        document.getElementById('dashboardScreen').style.display = 'block';
+        renderDashboard();
+        if (shouldPrint) setTimeout(() => printSingleBill(savedId), 200);
+      }
     }
 
     function closeModal(id) {
