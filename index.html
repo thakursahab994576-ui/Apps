@@ -63,13 +63,48 @@
       color: #fff;
       border: none;
       border-radius: 6px;
-      padding: 6px 12px;
+      padding: 5px 11px;
       font-size: 15px;
       font-weight: 700;
       cursor: pointer;
-      line-height: 1;
+      line-height: 1.1;
+      align-self: center;
     }
     .btn-blue-plus:hover { background: #1d4ed8; }
+    .btn-calc-icon {
+      background: #f1f5f9;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 15px;
+      cursor: pointer;
+      line-height: 1.1;
+    }
+    .btn-calc-icon:hover { background: #e2e8f0; }
+    .btn-close-x {
+      background: #fee2e2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      line-height: 1.1;
+    }
+    .btn-close-x:hover { background: #fecaca; }
+    .dustbin-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 15px;
+      padding: 2px 4px;
+      border-radius: 4px;
+      color: #dc2626;
+    }
+    .dustbin-btn:hover { background: #fee2e2; }
+
     .link-blue {
       background: none;
       border: none;
@@ -187,7 +222,6 @@
     .badge-unpaid { background: #fee2e2; color: #991b1b; }
 
     /* Three Dots Action Menu */
-    .dots-wrap { position: relative; display: inline-block; }
     .dots-btn {
       background: #f1f5f9;
       border: 1px solid #e2e8f0;
@@ -249,6 +283,31 @@
       gap: 10px;
       flex-wrap: wrap;
     }
+    .support-center-links {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .support-wa-link {
+      color: #15803d;
+      text-decoration: none;
+      background: #dcfce7;
+      padding: 4px 9px;
+      border-radius: 14px;
+    }
+    .support-wa-link:hover { background: #bbf7d0; }
+    .support-mail-link {
+      color: #1d4ed8;
+      text-decoration: none;
+      background: #dbeafe;
+      padding: 4px 9px;
+      border-radius: 14px;
+    }
+    .support-mail-link:hover { background: #bfdbfe; }
+
     .sale-tabs-bar {
       background: #eef2f6;
       padding: 6px 18px 0;
@@ -489,6 +548,7 @@
       box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
       overflow: hidden;
     }
+    .modal-calc { max-width: 310px; }
     .modal-lg { max-width: 680px; }
     .modal-header {
       padding: 14px 18px;
@@ -502,6 +562,37 @@
     .modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; max-height: 70vh; overflow-y: auto; }
     .modal-footer { padding: 12px 18px; border-top: 1px solid #e5e7eb; display: flex; justify-content: flex-end; gap: 8px; }
     .close-btn { background: none; border: none; font-size: 20px; cursor: pointer; color: #64748b; }
+
+    /* Mini Calculator */
+    .calc-screen {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 20px;
+      font-weight: 700;
+      text-align: right;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #f8fafc;
+      margin-bottom: 10px;
+    }
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .calc-key {
+      padding: 12px 0;
+      font-size: 15px;
+      font-weight: 700;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      background: #fff;
+      cursor: pointer;
+    }
+    .calc-key:hover { background: #f1f5f9; }
+    .calc-key.op { background: #dbeafe; color: #1d4ed8; }
+    .calc-key.eq { background: #2563eb; color: #fff; }
+    .calc-key.clr { background: #fee2e2; color: #dc2626; }
 
     /* Print Invoice Overlay */
     #printInvoiceView {
@@ -617,13 +708,19 @@
         <strong style="font-size:16px;" id="saleScreenTitle">Sale Billing</strong>
         <span style="font-size:12px; color:#64748b;" id="saleScreenSub">Fill details & save bill</span>
       </div>
+
+      <div class="support-center-links">
+        <a href="https://wa.me/918865919649" target="_blank" rel="noopener" class="support-wa-link">💬 8865919649</a>
+        <a href="mailto:vs4539876@gmail.com" class="support-mail-link">✉️ vs4539876@gmail.com</a>
+      </div>
+
       <div style="display:flex; align-items:center; gap:8px;">
-        <button class="btn-blue-plus" title="New Billing Tab" onclick="createNewSaleTab()">+</button>
-        <button class="btn btn-outline btn-sm" onclick="closeSaleScreen()">← Back</button>
+        <button type="button" class="btn-calc-icon" title="Open Calculator" onclick="openCalcModal()">🧮</button>
+        <button type="button" class="btn-close-x" title="Close Sale Billing" onclick="closeSaleScreen()">✕</button>
       </div>
     </div>
 
-    <!-- Multi-Customer Billing Tabs -->
+    <!-- Multi-Customer Billing Tabs + Blue (+) Button Next to Tabs -->
     <div class="sale-tabs-bar" id="saleTabsBar"></div>
 
     <div class="sale-body">
@@ -654,6 +751,10 @@
           <div class="meta-row">
             <label>Bill Date</label>
             <input type="date" id="billDate" style="padding:7px 10px; border:1px solid #cbd5e1; border-radius:5px;" onchange="syncActiveTabState()" />
+          </div>
+          <div class="meta-row">
+            <label>Bill Time</label>
+            <input type="time" id="billTime" step="1" style="padding:7px 10px; border:1px solid #cbd5e1; border-radius:5px;" onchange="syncActiveTabState()" />
           </div>
           <div class="meta-row">
             <label>State of supply</label>
@@ -691,15 +792,15 @@
               <th style="width:90px;">DISC %</th>
               <th style="width:90px;">TAX %</th>
               <th style="width:115px;">AMOUNT (₹)</th>
-              <th style="width:40px;"></th>
+              <th style="width:44px;">DEL</th>
             </tr>
           </thead>
           <tbody id="itemRowsBody"></tbody>
         </table>
         <div class="items-footer-bar">
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-outline btn-sm" onclick="addItemRow()">+ ADD ROW</button>
-            <button class="btn btn-purchase-soft btn-sm" onclick="openCatalogModal()">+ Add Item to List</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="addItemRow()">+ ADD ROW</button>
+            <button type="button" class="btn btn-purchase-soft btn-sm" onclick="openCatalogModal()">+ Add Item to List</button>
           </div>
           <div style="font-size:13px; font-weight:700; display:flex; gap:20px;">
             <span>Total QTY: <span id="sumQty">0</span></span>
@@ -727,7 +828,6 @@
               <button type="button" class="link-blue" onclick="addExtraDescriptionRow()">+ Add Description</button>
             </div>
 
-            <!-- Permanent Description -->
             <div id="permDescDisplayWrap" class="perm-desc-box" style="display:none;">
               <div style="font-size:11px; color:#64748b; font-weight:700; margin-bottom:3px;">PERMANENT NOTE (Saved for all bills)</div>
               <div id="permDescText" style="white-space:pre-line;"></div>
@@ -739,7 +839,6 @@
               <button type="button" class="btn btn-primary btn-sm" style="margin-top:6px;" onclick="savePermanentDesc()">Save Permanently</button>
             </div>
 
-            <!-- Temporary Per-Bill Extra Descriptions -->
             <div id="extraDescList" class="extra-desc-list"></div>
           </div>
         </div>
@@ -778,9 +877,9 @@
     </div>
 
     <div class="sale-footer-fixed">
-      <button class="btn btn-outline" onclick="closeSaleScreen()">Cancel</button>
-      <button class="btn btn-outline" onclick="saveBill(true)">Save & Print</button>
-      <button class="btn btn-primary" onclick="saveBill(false)">Save Bill</button>
+      <button type="button" class="btn btn-outline" onclick="closeSaleScreen()">Cancel</button>
+      <button type="button" class="btn btn-outline" onclick="saveBill(true)">Save & Print</button>
+      <button type="button" class="btn btn-primary" onclick="saveBill(false)">Save Bill</button>
     </div>
   </div>
 
@@ -790,11 +889,47 @@
   <datalist id="productDatalist"></datalist>
 
   <!-- ==================== MODALS ==================== -->
+  <div id="calcModal" class="modal-backdrop">
+    <div class="modal modal-calc">
+      <div class="modal-header">
+        <span>Calculator</span>
+        <button type="button" class="close-btn" onclick="closeModal('calcModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="text" id="calcDisplay" class="calc-screen" readonly value="0" />
+        <div class="calc-grid">
+          <button type="button" class="calc-key clr" onclick="calcClear()">C</button>
+          <button type="button" class="calc-key op" onclick="calcAppend('/')">÷</button>
+          <button type="button" class="calc-key op" onclick="calcAppend('*')">×</button>
+          <button type="button" class="calc-key op" onclick="calcBackspace()">⌫</button>
+
+          <button type="button" class="calc-key" onclick="calcAppend('7')">7</button>
+          <button type="button" class="calc-key" onclick="calcAppend('8')">8</button>
+          <button type="button" class="calc-key" onclick="calcAppend('9')">9</button>
+          <button type="button" class="calc-key op" onclick="calcAppend('-')">−</button>
+
+          <button type="button" class="calc-key" onclick="calcAppend('4')">4</button>
+          <button type="button" class="calc-key" onclick="calcAppend('5')">5</button>
+          <button type="button" class="calc-key" onclick="calcAppend('6')">6</button>
+          <button type="button" class="calc-key op" onclick="calcAppend('+')">+</button>
+
+          <button type="button" class="calc-key" onclick="calcAppend('1')">1</button>
+          <button type="button" class="calc-key" onclick="calcAppend('2')">2</button>
+          <button type="button" class="calc-key" onclick="calcAppend('3')">3</button>
+          <button type="button" class="calc-key eq" rowspan="2" onclick="calcEvaluate()">=</button>
+
+          <button type="button" class="calc-key" style="grid-column: span 2;" onclick="calcAppend('0')">0</button>
+          <button type="button" class="calc-key" onclick="calcAppend('.')">.</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="catalogModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-header">
         <span>Add Product / Item</span>
-        <button class="close-btn" onclick="closeModal('catalogModal')">&times;</button>
+        <button type="button" class="close-btn" onclick="closeModal('catalogModal')">&times;</button>
       </div>
       <div class="modal-body">
         <div class="field-group">
@@ -822,8 +957,8 @@
         </div>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-outline" onclick="closeModal('catalogModal')">Close</button>
-        <button class="btn btn-primary" onclick="saveCatalogItem()">+ Save Item</button>
+        <button type="button" class="btn btn-outline" onclick="closeModal('catalogModal')">Close</button>
+        <button type="button" class="btn btn-primary" onclick="saveCatalogItem()">+ Save Item</button>
       </div>
     </div>
   </div>
@@ -832,7 +967,7 @@
     <div class="modal modal-lg">
       <div class="modal-header">
         <span>Staff Sales Report</span>
-        <button class="close-btn" onclick="closeModal('staffModal')">&times;</button>
+        <button type="button" class="close-btn" onclick="closeModal('staffModal')">&times;</button>
       </div>
       <div class="modal-body">
         <div class="table-wrap" style="min-height:auto;">
@@ -851,13 +986,13 @@
         </div>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-outline" onclick="closeModal('staffModal')">Close</button>
+        <button type="button" class="btn btn-outline" onclick="closeModal('staffModal')">Close</button>
       </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_BILLS = 'billing_app_bills_v3';
+    const STORAGE_BILLS = 'billing_app_bills_v5';
     const STORAGE_CATALOG = 'billing_app_catalog_v2';
     const STORAGE_PERM_DESC = 'billing_app_perm_desc_v2';
 
@@ -894,8 +1029,27 @@
       return `${parts[2]}-${parts[1]}-${parts[0]}`;
     }
 
+    function formatTime12Hour(time24) {
+      if (!time24) return '';
+      const parts = time24.split(':');
+      let h = parseInt(parts[0], 10);
+      const m = parts[1] || '00';
+      const s = parts[2] ? `:${parts[2]}` : '';
+      if (isNaN(h)) return time24;
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12;
+      if (h === 0) h = 12;
+      return `${String(h).padStart(2, '0')}:${m}${s} ${ampm}`;
+    }
+
     function todayISO() {
       return new Date().toISOString().split('T')[0];
+    }
+
+    function currentTimeHHMMSS() {
+      const d = new Date();
+      return [d.getHours(), d.getMinutes(), d.getSeconds()]
+        .map(n => String(n).padStart(2, '0')).join(':');
     }
 
     function saveStorage() {
@@ -915,6 +1069,39 @@
       pList.innerHTML = catalog.map(c => `<option value="${escapeHtml(c.name)}">₹${c.price} (${c.unit})</option>`).join('');
       const staffSet = [...new Set(bills.map(b => b.staffName).filter(Boolean))];
       document.getElementById('staffDatalist').innerHTML = staffSet.map(s => `<option value="${escapeHtml(s)}"></option>`).join('');
+    }
+
+    /* ---------------- CALCULATOR ---------------- */
+    let calcExpr = '';
+    function openCalcModal() {
+      calcExpr = '';
+      document.getElementById('calcDisplay').value = '0';
+      document.getElementById('calcModal').style.display = 'flex';
+    }
+    function calcAppend(ch) {
+      if (calcExpr === '0' && ch !== '.') calcExpr = '';
+      calcExpr += ch;
+      document.getElementById('calcDisplay').value = calcExpr || '0';
+    }
+    function calcClear() {
+      calcExpr = '';
+      document.getElementById('calcDisplay').value = '0';
+    }
+    function calcBackspace() {
+      calcExpr = calcExpr.slice(0, -1);
+      document.getElementById('calcDisplay').value = calcExpr || '0';
+    }
+    function calcEvaluate() {
+      if (!calcExpr) return;
+      try {
+        const safe = calcExpr.replace(/[^0-9+\-*/().]/g, '');
+        const res = Function('"use strict";return (' + safe + ')')();
+        calcExpr = String(Number.isFinite(res) ? Math.round(res * 100) / 100 : 'Error');
+        document.getElementById('calcDisplay').value = calcExpr;
+      } catch {
+        calcExpr = '';
+        document.getElementById('calcDisplay').value = 'Error';
+      }
     }
 
     /* ---------------- DASHBOARD ---------------- */
@@ -1005,9 +1192,7 @@
             <td class="${bal > 0 ? 'text-red' : 'text-green'}"><strong>${formatINR(bal)}</strong></td>
             <td>${badge}</td>
             <td class="no-print">
-              <div class="dots-wrap">
-                <button type="button" class="dots-btn" onclick="toggleDotsMenu(event, '${b.id}')">⋮</button>
-              </div>
+              <button type="button" class="dots-btn" onclick="toggleDotsMenu(event, '${b.id}')">⋮</button>
             </td>
           </tr>
         `;
@@ -1063,8 +1248,9 @@
       const payText = (b.payments && b.payments.length > 0)
         ? b.payments.map(p => `${p.type}: ₹${p.amount}`).join(', ')
         : b.paymentType;
+      const timeText = b.time ? ` | Time: ${formatTime12Hour(b.time)}` : '';
       return [
-        `BILL #${b.billNo} | Date: ${formatDateDDMMYYYY(b.date)}`,
+        `BILL #${b.billNo} | Date: ${formatDateDDMMYYYY(b.date)}${timeText}`,
         `Party: ${b.partyName}${b.phone ? ' (' + b.phone + ')' : ''}`,
         itemsText,
         `Payment: ${payText}`,
@@ -1088,6 +1274,12 @@
     function printSingleBill(id) {
       const b = bills.find(x => x.id === id);
       if (!b) return;
+
+      const nowTime24 = currentTimeHHMMSS();
+      b.printedAtTime = nowTime24;
+      saveStorage();
+
+      const displayTime = formatTime12Hour(nowTime24 || b.time);
       const rowsHtml = (b.items || []).map((i, idx) => `
         <tr>
           <td style="padding:8px; border:1px solid #cbd5e1;">${idx + 1}</td>
@@ -1102,7 +1294,7 @@
         <div style="display:flex; justify-content:space-between; border-bottom:2px solid #1e293b; padding-bottom:10px; margin-bottom:14px;">
           <div>
             <h2 style="font-size:20px;">SALE INVOICE #${escapeHtml(b.billNo)}</h2>
-            <div style="font-size:12px; color:#475569;">Date: ${formatDateDDMMYYYY(b.date)}</div>
+            <div style="font-size:12px; color:#475569;">Date: ${formatDateDDMMYYYY(b.date)} | Time: <strong>${escapeHtml(displayTime)}</strong></div>
           </div>
           <div style="text-align:right; font-size:13px;">
             <div><strong>Party:</strong> ${escapeHtml(b.partyName)}</div>
@@ -1148,7 +1340,7 @@
       `).join('');
 
       document.getElementById('printInvoiceView').innerHTML = `
-        <h2 style="margin-bottom:12px;">SALES REPORT</h2>
+        <h2 style="margin-bottom:12px;">SALES REPORT (${formatTime12Hour(currentTimeHHMMSS())})</h2>
         <table style="width:100%; border-collapse:collapse; font-size:12px;">
           <thead>
             <tr style="background:#f1f5f9;">
@@ -1234,7 +1426,7 @@
       el.innerHTML = catalog.map((c, idx) => `
         <div style="display:flex; justify-content:space-between; align-items:center; background:#f8fafc; padding:6px 10px; border-radius:5px; font-size:13px;">
           <span><strong>${escapeHtml(c.name)}</strong> — ₹${c.price} / ${c.unit}</span>
-          <button class="btn btn-danger btn-sm" onclick="removeCatalogItem(${idx})">Remove</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="removeCatalogItem(${idx})">Remove</button>
         </div>
       `).join('');
     }
@@ -1289,10 +1481,10 @@
     }
 
     /* ---------------- MULTI-TAB ADD SALE SCREEN ---------------- */
-    function getNextBillNo(extraOffset = 0) {
+    function getNextBillNo() {
       const existingMax = bills.length > 0 ? Math.max(...bills.map(b => parseInt(b.billNo) || 0)) : 1000;
       const tabMax = saleTabs.length > 0 ? Math.max(...saleTabs.map(t => parseInt(t.billNumber) || 0)) : 1000;
-      return Math.max(existingMax, tabMax) + 1 + extraOffset;
+      return Math.max(existingMax, tabMax) + 1;
     }
 
     function createBlankTabState(customBillNo) {
@@ -1303,6 +1495,7 @@
         staffName: '',
         billNumber: String(customBillNo),
         billDate: todayISO(),
+        billTime: currentTimeHHMMSS(),
         country: '',
         items: [{ name: '', qty: 1, unit: 'PCS', price: 0, disc: 0, tax: 0, amount: 0 }],
         payments: [{ type: 'Cash', amount: 0 }],
@@ -1364,7 +1557,7 @@
 
     function renderSaleTabsBar() {
       const bar = document.getElementById('saleTabsBar');
-      bar.innerHTML = saleTabs.map((t, idx) => {
+      const tabsHtml = saleTabs.map((t, idx) => {
         const title = t.partyName.trim() ? `${t.partyName.trim()} (#${t.billNumber})` : `Customer ${idx + 1} (#${t.billNumber})`;
         return `
           <div class="sale-tab ${idx === activeTabIndex ? 'active' : ''}" onclick="switchSaleTab(${idx})">
@@ -1373,6 +1566,8 @@
           </div>
         `;
       }).join('');
+
+      bar.innerHTML = `${tabsHtml}<button type="button" class="btn-blue-plus" style="margin-bottom:3px;" title="New Billing Tab" onclick="createNewSaleTab()">+</button>`;
     }
 
     function startEditingBill(billId) {
@@ -1392,6 +1587,7 @@
         staffName: b.staffName || '',
         billNumber: b.billNo || '',
         billDate: b.date || todayISO(),
+        billTime: b.time || currentTimeHHMMSS(),
         country: b.country || '',
         items: (b.items && b.items.length) ? b.items.map(i => ({
           name: i.name, qty: i.qty, unit: i.unit || 'PCS', price: i.price, disc: i.disc || 0, tax: i.tax || 0, amount: i.amount
@@ -1431,6 +1627,7 @@
       document.getElementById('staffName').value = st.staffName;
       document.getElementById('billNumber').value = st.billNumber;
       document.getElementById('billDate').value = st.billDate;
+      document.getElementById('billTime').value = st.billTime || currentTimeHHMMSS();
       document.getElementById('stateOfSupply').value = st.country;
       document.getElementById('roundOffCheck').checked = st.roundOff;
       document.getElementById('manualAdjInput').value = st.manualAdj;
@@ -1541,10 +1738,10 @@
       syncActiveTabState();
     }
 
-    /* ---------------- ITEM ROWS & AUTO-ADD NEXT ROW ---------------- */
+    /* ---------------- ITEM ROWS, AUTO-ADD ROW & BIDIRECTIONAL AMOUNT <-> PRICE/UNIT ---------------- */
     function addItemRow() {
       appendItemRowElement({ name: '', qty: 1, unit: 'PCS', price: 0, disc: 0, tax: 0, amount: 0 });
-      recalculateBill();
+      recalculateBill(false);
     }
 
     function appendItemRowElement(item) {
@@ -1564,17 +1761,17 @@
           </select>
         </td>
         <td><input type="number" class="item-price" value="${item.price}" min="0" step="any" oninput="onItemRowEdited(this)" /></td>
-        <td><input type="number" class="item-disc" value="${item.disc || 0}" min="0" max="100" step="any" oninput="recalculateBill()" /></td>
+        <td><input type="number" class="item-disc" value="${item.disc || 0}" min="0" max="100" step="any" oninput="recalculateBill(false)" /></td>
         <td>
-          <select class="item-tax" onchange="recalculateBill()">
+          <select class="item-tax" onchange="recalculateBill(false)">
             <option value="0" ${(item.tax || 0) == 0 ? 'selected' : ''}>0%</option>
             <option value="5" ${(item.tax || 0) == 5 ? 'selected' : ''}>5%</option>
             <option value="12" ${(item.tax || 0) == 12 ? 'selected' : ''}>12%</option>
             <option value="18" ${(item.tax || 0) == 18 ? 'selected' : ''}>18%</option>
           </select>
         </td>
-        <td><input type="number" class="item-amt" value="${Number(item.amount || 0).toFixed(2)}" readonly style="font-weight:700; text-align:right;" /></td>
-        <td style="text-align:center;"><button type="button" class="close-btn" style="font-size:16px;" onclick="removeItemRow(this)">&times;</button></td>
+        <td><input type="number" class="item-amt" value="${Number(item.amount || 0).toFixed(2)}" min="0" step="any" oninput="onItemAmountEdited(this)" style="font-weight:700; text-align:right;" /></td>
+        <td style="text-align:center;"><button type="button" class="dustbin-btn" title="Delete Row" onclick="deleteItemRow(this)">🗑️</button></td>
       `;
       tbody.appendChild(tr);
     }
@@ -1589,7 +1786,8 @@
       const lastRow = rows[rows.length - 1];
       const lastName = lastRow.querySelector('.item-name').value.trim();
       const lastPrice = Number(lastRow.querySelector('.item-price').value || 0);
-      if (lastName !== '' || lastPrice > 0) {
+      const lastAmt = Number(lastRow.querySelector('.item-amt').value || 0);
+      if (lastName !== '' || lastPrice > 0 || lastAmt > 0) {
         appendItemRowElement({ name: '', qty: 1, unit: 'PCS', price: 0, disc: 0, tax: 0, amount: 0 });
       }
     }
@@ -1608,13 +1806,44 @@
       const tr = el.closest('tr');
       const nameVal = tr.querySelector('.item-name').value.trim();
       const priceVal = Number(tr.querySelector('.item-price').value || 0);
-      const shouldAutoAdd = nameVal.length >= 2 || priceVal > 0;
+      const amtVal = Number(tr.querySelector('.item-amt').value || 0);
+      const shouldAutoAdd = nameVal.length >= 2 || priceVal > 0 || amtVal > 0;
       recalculateBill(shouldAutoAdd);
     }
 
-    function removeItemRow(btn) {
+    function onItemAmountEdited(amtInput) {
+      const tr = amtInput.closest('tr');
+      const newAmt = Math.max(0, Number(amtInput.value || 0));
+      const qty = Math.max(1, Number(tr.querySelector('.item-qty').value || 1));
+      const disc = Number(tr.querySelector('.item-disc').value || 0);
+      const tax = Number(tr.querySelector('.item-tax').value || 0);
+
+      const discFactor = 1 - (disc / 100);
+      const taxFactor = 1 + (tax / 100);
+      const denom = qty * discFactor * taxFactor;
+
+      const unitPrice = denom > 0 ? (newAmt / denom) : 0;
+      const roundedPrice = Math.round(unitPrice * 100) / 100;
+      tr.querySelector('.item-price').value = roundedPrice;
+
+      const nameVal = tr.querySelector('.item-name').value.trim();
+      const shouldAutoAdd = nameVal.length >= 2 || newAmt > 0;
+      recalculateBill(shouldAutoAdd, tr);
+    }
+
+    function deleteItemRow(btn) {
       const tbody = document.getElementById('itemRowsBody');
-      if (tbody.children.length <= 1) return;
+      if (tbody.children.length <= 1) {
+        const tr = tbody.children[0];
+        tr.querySelector('.item-name').value = '';
+        tr.querySelector('.item-qty').value = 1;
+        tr.querySelector('.item-price').value = 0;
+        tr.querySelector('.item-disc').value = 0;
+        tr.querySelector('.item-tax').value = 0;
+        tr.querySelector('.item-amt').value = '0.00';
+        recalculateBill(false);
+        return;
+      }
       btn.closest('tr').remove();
       [...tbody.children].forEach((tr, i) => tr.querySelector('.row-num').textContent = i + 1);
       recalculateBill(false);
@@ -1658,7 +1887,7 @@
       syncActiveTabState();
     }
 
-    function recalculateBill(allowAutoAddRow = false) {
+    function recalculateBill(allowAutoAddRow = false, skipAmountOverwriteRow = null) {
       const rows = [...document.getElementById('itemRowsBody').children];
       let sumQty = 0, subtotal = 0;
 
@@ -1668,12 +1897,18 @@
         const price = Number(tr.querySelector('.item-price').value || 0);
         const disc = Number(tr.querySelector('.item-disc').value || 0);
         const tax = Number(tr.querySelector('.item-tax').value || 0);
+        const amtInput = tr.querySelector('.item-amt');
 
-        const base = qty * price;
-        const afterDisc = base - (base * disc / 100);
-        const amt = afterDisc + (afterDisc * tax / 100);
+        let amt = 0;
+        if (tr === skipAmountOverwriteRow) {
+          amt = Number(amtInput.value || 0);
+        } else {
+          const base = qty * price;
+          const afterDisc = base - (base * disc / 100);
+          amt = afterDisc + (afterDisc * tax / 100);
+          amtInput.value = amt.toFixed(2);
+        }
 
-        tr.querySelector('.item-amt').value = amt.toFixed(2);
         if (name !== '' || amt > 0) {
           sumQty += qty;
         }
@@ -1732,6 +1967,7 @@
       st.staffName = document.getElementById('staffName').value;
       st.billNumber = document.getElementById('billNumber').value;
       st.billDate = document.getElementById('billDate').value;
+      st.billTime = document.getElementById('billTime').value;
       st.country = document.getElementById('stateOfSupply').value;
       st.roundOff = document.getElementById('roundOffCheck').checked;
       st.manualAdj = Number(document.getElementById('manualAdjInput').value || 0);
@@ -1767,6 +2003,7 @@
       const phone = st.partyPhone.trim();
       const billNo = st.billNumber.trim();
       const date = st.billDate || todayISO();
+      const time = shouldPrint ? currentTimeHHMMSS() : (st.billTime || currentTimeHHMMSS());
       const total = Number(document.getElementById('grandTotalInput').value || 0);
 
       if (!partyName) return alert('Please enter Party (Customer) Name.');
@@ -1774,7 +2011,7 @@
       if (total <= 0) return alert('Please add at least one item with amount.');
 
       const { effectiveReceived, balance } = computeEffectiveReceivedAndBalance(total);
-      const cleanedItems = st.items.filter(i => i.name.trim() !== '');
+      const cleanedItems = st.items.filter(i => i.name.trim() !== '' || Number(i.amount || 0) > 0);
       const payments = st.payments.length > 0 ? st.payments : [{ type: 'Cash', amount: effectiveReceived }];
       const paymentTypeSummary = payments.map(p => p.type).join(' + ');
 
@@ -1782,6 +2019,7 @@
         id: editingBillId || ('bill_' + Date.now()),
         billNo,
         date,
+        time,
         partyName,
         phone,
         staffName,
@@ -1814,7 +2052,6 @@
       bills.push(billRecord);
       saveStorage();
 
-      // Remove completed tab; if other tabs remain, shift to next tab and stay in Sale Billing
       saleTabs.splice(activeTabIndex, 1);
       if (saleTabs.length > 0) {
         if (activeTabIndex >= saleTabs.length) {
@@ -1824,7 +2061,6 @@
         loadTabIntoForm(activeTabIndex);
         if (shouldPrint) setTimeout(() => printSingleBill(savedId), 200);
       } else {
-        // Last tab completed -> go to Transactions dashboard
         saleTabs = [];
         activeTabIndex = 0;
         document.getElementById('saleScreen').style.display = 'none';
