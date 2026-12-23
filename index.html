@@ -110,10 +110,10 @@
       background: none;
       border: none;
       color: #2563eb;
-      font-weight: 600;
+      font-weight: 700;
       font-size: 12px;
       cursor: pointer;
-      padding: 2px 4px;
+      padding: 2px 6px;
       display: inline-flex;
       align-items: center;
       gap: 4px;
@@ -284,30 +284,59 @@
       gap: 10px;
       flex-wrap: wrap;
     }
+    .sale-left-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .perm-inline-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
+      padding: 4px 10px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .perm-inline-edit {
+      background: #fff;
+      border: 1px solid #93c5fd;
+      color: #1d4ed8;
+      border-radius: 8px;
+      padding: 1px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .perm-inline-edit:hover {
+      background: #dbeafe;
+    }
+    .perm-inline-form {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .perm-inline-input {
+      padding: 4px 8px;
+      border: 1px solid #2563eb;
+      border-radius: 6px;
+      font-size: 12px;
+      outline: none;
+      background: #fff;
+    }
     .support-center-links {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
     }
-    .support-wa-link {
-      color: #15803d;
-      text-decoration: none;
-      background: #dcfce7;
-      padding: 4px 9px;
-      border-radius: 14px;
-    }
-    .support-wa-link:hover { background: #bbf7d0; }
-    .support-mail-link {
-      color: #1d4ed8;
-      text-decoration: none;
-      background: #dbeafe;
-      padding: 4px 9px;
-      border-radius: 14px;
-    }
-    .support-mail-link:hover { background: #bfdbfe; }
 
     .sale-tabs-bar {
       background: #eef2f6;
@@ -905,14 +934,42 @@
   <!-- ==================== ADD SALE BILLING SCREEN ==================== -->
   <div id="saleScreen">
     <div class="sale-header">
-      <div style="display:flex; align-items:center; gap:10px;">
+      <div class="sale-left-meta">
         <strong style="font-size:16px;" id="saleScreenTitle">Sale Billing</strong>
-        <span style="font-size:12px; color:#64748b;" id="saleScreenSub">Fill details & save bill</span>
+
+        <span id="bizNameDisplayWrap" class="perm-inline-chip" style="display:none;">
+          <span>🏪 <span id="bizNameText"></span></span>
+          <button type="button" class="perm-inline-edit" onclick="enableEditBizName()">Edit</button>
+        </span>
+        <span id="bizNameEditorWrap" class="perm-inline-form">
+          <button type="button" id="bizNameTriggerBtn" class="link-blue" onclick="focusBizNameInput()">+ Business Name</button>
+          <input type="text" id="bizNameInput" class="perm-inline-input" placeholder="Enter Business / Showroom Name" style="width:185px;" />
+          <button type="button" class="btn btn-primary btn-sm" onclick="saveBizName()">Save</button>
+        </span>
       </div>
 
       <div class="support-center-links">
-        <a href="https://wa.me/918865919649" target="_blank" rel="noopener" class="support-wa-link">💬 8865919649</a>
-        <a href="mailto:vs4539876@gmail.com" class="support-mail-link">✉️ vs4539876@gmail.com</a>
+        <!-- Permanent Business Number -->
+        <span id="bizPhoneDisplayWrap" class="perm-inline-chip" style="display:none;">
+          <span>📞 <span id="bizPhoneText"></span></span>
+          <button type="button" class="perm-inline-edit" onclick="enableEditBizPhone()">Edit</button>
+        </span>
+        <span id="bizPhoneEditorWrap" class="perm-inline-form">
+          <button type="button" class="link-blue" onclick="focusBizPhoneInput()">+ Add Number</button>
+          <input type="tel" id="bizPhoneInput" class="perm-inline-input" placeholder="Business Number" style="width:145px;" />
+          <button type="button" class="btn btn-primary btn-sm" onclick="saveBizPhone()">Save</button>
+        </span>
+
+        <!-- Permanent Business Email -->
+        <span id="bizEmailDisplayWrap" class="perm-inline-chip" style="display:none;">
+          <span>✉️ <span id="bizEmailText"></span></span>
+          <button type="button" class="perm-inline-edit" onclick="enableEditBizEmail()">Edit</button>
+        </span>
+        <span id="bizEmailEditorWrap" class="perm-inline-form">
+          <button type="button" class="link-blue" onclick="focusBizEmailInput()">+ Add Email</button>
+          <input type="email" id="bizEmailInput" class="perm-inline-input" placeholder="Business Email" style="width:175px;" />
+          <button type="button" class="btn btn-primary btn-sm" onclick="saveBizEmail()">Save</button>
+        </span>
       </div>
 
       <div style="display:flex; align-items:center; gap:8px;">
@@ -946,13 +1003,13 @@
             <div class="bal-hint" id="partyBalHint">BAL: ₹ 0</div>
           </div>
           <div class="field-group">
-            <label>Phone No.</label>
+            <label>Phone No. (Optional)</label>
             <input type="tel" id="partyPhone" placeholder="Customer Mobile No." maxlength="15" oninput="syncActiveTabState()" />
           </div>
           <div class="gap-spacer"></div>
           <div class="field-group">
-            <label>Staff Name *</label>
-            <input type="text" id="staffName" list="staffDatalist" placeholder="Staff handled customer" oninput="syncActiveTabState()" />
+            <label>Staff Name (Optional)</label>
+            <input type="text" id="staffName" list="staffDatalist" placeholder="Leave blank if unattended" oninput="syncActiveTabState()" />
             <datalist id="staffDatalist"></datalist>
           </div>
         </div>
@@ -1222,7 +1279,7 @@
   <div id="staffModal" class="modal-backdrop">
     <div class="modal modal-lg">
       <div class="modal-header">
-        <span>Staff Sales Report</span>
+        <span>Staff Sales & Incentive Report</span>
         <button type="button" class="close-btn" onclick="closeModal('staffModal')">&times;</button>
       </div>
       <div class="modal-body">
@@ -1248,18 +1305,28 @@
   </div>
 
   <script>
-    const STORAGE_BILLS = 'billing_app_bills_v8';
+    const STORAGE_BILLS = 'billing_app_bills_v10';
     const STORAGE_CATALOG = 'billing_app_catalog_v2';
     const STORAGE_PERM_DESC = 'billing_app_perm_desc_v2';
+    const STORAGE_BIZ_NAME = 'billing_app_biz_name_v1';
+    const STORAGE_BIZ_PHONE = 'billing_app_biz_phone_v1';
+    const STORAGE_BIZ_EMAIL = 'billing_app_biz_email_v1';
     const STORAGE_TIME_MODE = 'billing_app_time_mode_v1';
     const STORAGE_CALC_HIST = 'billing_app_calc_history_v1';
 
     let bills = JSON.parse(localStorage.getItem(STORAGE_BILLS) || '[]');
     let catalog = JSON.parse(localStorage.getItem(STORAGE_CATALOG) || 'null');
     let permanentDescription = localStorage.getItem(STORAGE_PERM_DESC) || '';
+    let permanentBizName = localStorage.getItem(STORAGE_BIZ_NAME) || '';
+    let permanentBizPhone = localStorage.getItem(STORAGE_BIZ_PHONE) || '';
+    let permanentBizEmail = localStorage.getItem(STORAGE_BIZ_EMAIL) || '';
     let timeFormatMode = localStorage.getItem(STORAGE_TIME_MODE) === '12h' ? '12h' : '24h';
     let calcHistory = JSON.parse(localStorage.getItem(STORAGE_CALC_HIST) || '[]');
+
     let isEditingPermDesc = !permanentDescription;
+    let isEditingBizName = !permanentBizName;
+    let isEditingBizPhone = !permanentBizPhone;
+    let isEditingBizEmail = !permanentBizEmail;
 
     let activeMenuBillId = null;
     let editingBillId = null;
@@ -1277,6 +1344,113 @@
         { name: 'Hoodie', price: 1299, unit: 'PCS' }
       ];
       localStorage.setItem(STORAGE_CATALOG, JSON.stringify(catalog));
+    }
+
+    function saveStorage() {
+      localStorage.setItem(STORAGE_BILLS, JSON.stringify(bills));
+      localStorage.setItem(STORAGE_CATALOG, JSON.stringify(catalog));
+      localStorage.setItem(STORAGE_PERM_DESC, permanentDescription);
+      localStorage.setItem(STORAGE_BIZ_NAME, permanentBizName);
+      localStorage.setItem(STORAGE_BIZ_PHONE, permanentBizPhone);
+      localStorage.setItem(STORAGE_BIZ_EMAIL, permanentBizEmail);
+      localStorage.setItem(STORAGE_TIME_MODE, timeFormatMode);
+      localStorage.setItem(STORAGE_CALC_HIST, JSON.stringify(calcHistory));
+    }
+
+    /* ---------------- PERMANENT BUSINESS NAME, NUMBER & EMAIL ---------------- */
+    function renderPermanentBusinessHeaderUI() {
+      const bnDisp = document.getElementById('bizNameDisplayWrap');
+      const bnEdit = document.getElementById('bizNameEditorWrap');
+      const bnText = document.getElementById('bizNameText');
+      const bnInput = document.getElementById('bizNameInput');
+      bnInput.value = permanentBizName;
+      if (permanentBizName && !isEditingBizName) {
+        bnText.textContent = permanentBizName;
+        bnDisp.style.display = 'inline-flex';
+        bnEdit.style.display = 'none';
+      } else {
+        bnDisp.style.display = 'none';
+        bnEdit.style.display = 'inline-flex';
+      }
+
+      const bpDisp = document.getElementById('bizPhoneDisplayWrap');
+      const bpEdit = document.getElementById('bizPhoneEditorWrap');
+      const bpText = document.getElementById('bizPhoneText');
+      const bpInput = document.getElementById('bizPhoneInput');
+      bpInput.value = permanentBizPhone;
+      if (permanentBizPhone && !isEditingBizPhone) {
+        bpText.textContent = permanentBizPhone;
+        bpDisp.style.display = 'inline-flex';
+        bpEdit.style.display = 'none';
+      } else {
+        bpDisp.style.display = 'none';
+        bpEdit.style.display = 'inline-flex';
+      }
+
+      const beDisp = document.getElementById('bizEmailDisplayWrap');
+      const beEdit = document.getElementById('bizEmailEditorWrap');
+      const beText = document.getElementById('bizEmailText');
+      const beInput = document.getElementById('bizEmailInput');
+      beInput.value = permanentBizEmail;
+      if (permanentBizEmail && !isEditingBizEmail) {
+        beText.textContent = permanentBizEmail;
+        beDisp.style.display = 'inline-flex';
+        beEdit.style.display = 'none';
+      } else {
+        beDisp.style.display = 'none';
+        beEdit.style.display = 'inline-flex';
+      }
+    }
+
+    function focusBizNameInput() {
+      isEditingBizName = true;
+      renderPermanentBusinessHeaderUI();
+      document.getElementById('bizNameInput').focus();
+    }
+    function saveBizName() {
+      permanentBizName = document.getElementById('bizNameInput').value.trim();
+      isEditingBizName = !permanentBizName;
+      saveStorage();
+      renderPermanentBusinessHeaderUI();
+    }
+    function enableEditBizName() {
+      isEditingBizName = true;
+      renderPermanentBusinessHeaderUI();
+      document.getElementById('bizNameInput').focus();
+    }
+
+    function focusBizPhoneInput() {
+      isEditingBizPhone = true;
+      renderPermanentBusinessHeaderUI();
+      document.getElementById('bizPhoneInput').focus();
+    }
+    function saveBizPhone() {
+      permanentBizPhone = document.getElementById('bizPhoneInput').value.trim();
+      isEditingBizPhone = !permanentBizPhone;
+      saveStorage();
+      renderPermanentBusinessHeaderUI();
+    }
+    function enableEditBizPhone() {
+      isEditingBizPhone = true;
+      renderPermanentBusinessHeaderUI();
+      document.getElementById('bizPhoneInput').focus();
+    }
+
+    function focusBizEmailInput() {
+      isEditingBizEmail = true;
+      renderPermanentBusinessHeaderUI();
+      document.getElementById('bizEmailInput').focus();
+    }
+    function saveBizEmail() {
+      permanentBizEmail = document.getElementById('bizEmailInput').value.trim();
+      isEditingBizEmail = !permanentBizEmail;
+      saveStorage();
+      renderPermanentBusinessHeaderUI();
+    }
+    function enableEditBizEmail() {
+      isEditingBizEmail = true;
+      renderPermanentBusinessHeaderUI();
+      document.getElementById('bizEmailInput').focus();
     }
 
     function renderPaymentSelectOptions(selectedType) {
@@ -1382,7 +1556,6 @@
         .map(n => String(n).padStart(2, '0')).join(':');
     }
 
-    // Real-time 1-second clock tick
     setInterval(() => {
       if (!isLiveClockActive) return;
       const saleScreen = document.getElementById('saleScreen');
@@ -1402,14 +1575,6 @@
       }
     }, 1000);
 
-    function saveStorage() {
-      localStorage.setItem(STORAGE_BILLS, JSON.stringify(bills));
-      localStorage.setItem(STORAGE_CATALOG, JSON.stringify(catalog));
-      localStorage.setItem(STORAGE_PERM_DESC, permanentDescription);
-      localStorage.setItem(STORAGE_TIME_MODE, timeFormatMode);
-      localStorage.setItem(STORAGE_CALC_HIST, JSON.stringify(calcHistory));
-    }
-
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, m => ({
         '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
@@ -1419,7 +1584,7 @@
     function refreshDatalists() {
       const pList = document.getElementById('productDatalist');
       pList.innerHTML = catalog.map(c => `<option value="${escapeHtml(c.name)}">₹${c.price} (${c.unit})</option>`).join('');
-      const staffSet = [...new Set(bills.map(b => b.staffName).filter(Boolean))];
+      const staffSet = [...new Set(bills.map(b => (b.staffName || '').trim()).filter(Boolean))];
       document.getElementById('staffDatalist').innerHTML = staffSet.map(s => `<option value="${escapeHtml(s)}"></option>`).join('');
     }
 
@@ -1734,12 +1899,19 @@
     }
 
     function buildBillSummaryText(b) {
+      const bizName = b.businessName || permanentBizName;
+      const bizPhone = b.businessPhone || permanentBizPhone;
+      const bizEmail = b.businessEmail || permanentBizEmail;
+      const bizContact = [bizPhone ? `Phone: ${bizPhone}` : '', bizEmail ? `Email: ${bizEmail}` : ''].filter(Boolean).join(' | ');
+
       const itemsText = (b.items || []).map(i => `• ${i.name} x ${i.qty} ${i.unit} = ₹${i.amount}`).join('\n');
       const payText = (b.payments && b.payments.length > 0)
         ? b.payments.map(p => `${p.type}: ₹${p.amount}`).join(', ')
         : b.paymentType;
       const timeText = b.time ? ` | Time: ${formatTimeByMode(b.time)}` : '';
       return [
+        bizName ? `${bizName}` : '',
+        bizContact,
         `BILL #${b.billNo} | Date: ${formatDateDDMMYYYY(b.date)}${timeText}`,
         `Party: ${b.partyName}${b.phone ? ' (' + b.phone + ')' : ''}`,
         itemsText,
@@ -1769,6 +1941,10 @@
       b.printedAtTime = nowTime24;
       saveStorage();
 
+      const bizName = b.businessName || permanentBizName;
+      const bizPhone = b.businessPhone || permanentBizPhone;
+      const bizEmail = b.businessEmail || permanentBizEmail;
+
       const displayTime = formatTimeByMode(nowTime24 || b.time);
       const rowsHtml = (b.items || []).map((i, idx) => `
         <tr>
@@ -1781,10 +1957,13 @@
       `).join('');
 
       document.getElementById('printInvoiceView').innerHTML = `
-        <div style="display:flex; justify-content:space-between; border-bottom:2px solid #1e293b; padding-bottom:10px; margin-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; border-bottom:2px solid #1e293b; padding-bottom:10px; margin-bottom:14px; gap:12px;">
           <div>
-            <h2 style="font-size:20px;">SALE INVOICE #${escapeHtml(b.billNo)}</h2>
+            ${bizName ? `<div style="font-size:18px; font-weight:800; color:#0f172a; margin-bottom:2px;">${escapeHtml(bizName)}</div>` : ''}
+            <h2 style="font-size:16px;">SALE INVOICE #${escapeHtml(b.billNo)}</h2>
             <div style="font-size:12px; color:#475569;">Date: ${formatDateDDMMYYYY(b.date)} | Time: <strong>${escapeHtml(displayTime)}</strong></div>
+            ${bizPhone ? `<div style="font-size:12px; color:#334155;">Phone: <strong>${escapeHtml(bizPhone)}</strong></div>` : ''}
+            ${bizEmail ? `<div style="font-size:12px; color:#334155;">Email: <strong>${escapeHtml(bizEmail)}</strong></div>` : ''}
           </div>
           <div style="text-align:right; font-size:13px;">
             <div><strong>Party:</strong> ${escapeHtml(b.partyName)}</div>
@@ -1901,7 +2080,7 @@
       URL.revokeObjectURL(url);
     }
 
-    /* ---------------- CATALOG & STAFF ---------------- */
+    /* ---------------- CATALOG & STAFF (WITH 'blank' FOR UNATTENDED SALES) ---------------- */
     function openCatalogModal() {
       renderCatalogList();
       document.getElementById('catalogModal').style.display = 'flex';
@@ -1944,22 +2123,37 @@
     function openStaffModal() {
       const map = {};
       bills.forEach(b => {
-        const s = (b.staffName || 'Unassigned').trim();
-        if (!map[s]) map[s] = { count: 0, total: 0, received: 0, balance: 0 };
-        map[s].count += 1;
-        map[s].total += Number(b.total || 0);
-        map[s].received += Number(b.received || 0);
-        map[s].balance += Number(b.balance || 0);
+        const rawStaff = (b.staffName || '').trim();
+        const key = rawStaff ? rawStaff : '__BLANK__';
+        if (!map[key]) {
+          map[key] = {
+            displayName: rawStaff ? rawStaff : 'blank',
+            isBlank: !rawStaff,
+            count: 0,
+            total: 0,
+            received: 0,
+            balance: 0
+          };
+        }
+        map[key].count += 1;
+        map[key].total += Number(b.total || 0);
+        map[key].received += Number(b.received || 0);
+        map[key].balance += Number(b.balance || 0);
       });
 
-      const entries = Object.entries(map).sort((a, b) => b[1].total - a[1].total);
+      const entries = Object.values(map).sort((a, b) => {
+        if (a.isBlank) return 1;
+        if (b.isBlank) return -1;
+        return b.total - a.total;
+      });
+
       const tbody = document.getElementById('staffReportBody');
       if (entries.length === 0) {
         tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#64748b;">No sales data yet.</td></tr>';
       } else {
-        tbody.innerHTML = entries.map(([name, d]) => `
-          <tr>
-            <td><strong>${escapeHtml(name)}</strong></td>
+        tbody.innerHTML = entries.map(d => `
+          <tr style="${d.isBlank ? 'background:#fffbeb;' : ''}">
+            <td><strong style="${d.isBlank ? 'color:#92400e; font-style:italic;' : ''}">${escapeHtml(d.displayName)}</strong></td>
             <td>${d.count}</td>
             <td><strong>${formatINR(d.total)}</strong></td>
             <td class="text-green">${formatINR(d.received)}</td>
@@ -2004,7 +2198,7 @@
       editingBillId = null;
       originalBillTotalBeforeEdit = 0;
       document.getElementById('saleScreenTitle').textContent = 'Sale Billing';
-      document.getElementById('saleScreenSub').textContent = 'Fill details & save bill';
+      renderPermanentBusinessHeaderUI();
 
       if (saleTabs.length === 0) {
         saleTabs = [createBlankTabState(getNextBillNo())];
@@ -2069,7 +2263,7 @@
       originalBillTotalBeforeEdit = Number(b.total || 0);
 
       document.getElementById('saleScreenTitle').textContent = `Edit Sale Bill #${b.billNo}`;
-      document.getElementById('saleScreenSub').textContent = 'Changes update Total, Received, Balance & Status in Transactions';
+      renderPermanentBusinessHeaderUI();
 
       const editState = {
         tabLabel: `Edit #${b.billNo}`,
@@ -2549,7 +2743,6 @@
       const total = Number(document.getElementById('grandTotalInput').value || 0);
 
       if (!partyName) return alert('Please enter Party (Customer) Name.');
-      if (!staffName) return alert('Please enter Staff Name.');
       if (total <= 0) return alert('Please add at least one item with amount.');
 
       const { effectiveReceived, balance } = computeEffectiveReceivedAndBalance(total);
@@ -2565,6 +2758,9 @@
         partyName,
         phone,
         staffName,
+        businessName: permanentBizName,
+        businessPhone: permanentBizPhone,
+        businessEmail: permanentBizEmail,
         country: st.country,
         payments,
         paymentType: paymentTypeSummary,
@@ -2618,6 +2814,7 @@
 
     // Init
     refreshDatalists();
+    renderPermanentBusinessHeaderUI();
     updateTimeModeButtonsUI();
     renderCalcHistory();
     renderDashboard();
