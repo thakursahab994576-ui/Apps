@@ -72,16 +72,17 @@
     }
     .btn-blue-plus:hover { background: #1d4ed8; }
     .btn-calc-icon {
-      background: #f1f5f9;
-      color: #1e293b;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      padding: 5px 10px;
-      font-size: 15px;
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 3px 5px;
       cursor: pointer;
-      line-height: 1.1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
     }
-    .btn-calc-icon:hover { background: #e2e8f0; }
+    .btn-calc-icon:hover { background: #e5e7eb; }
     .btn-close-x {
       background: #fee2e2;
       color: #dc2626;
@@ -394,6 +395,46 @@
     .meta-row { display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 8px; }
     .meta-row label { font-size: 12px; color: #64748b; text-align: right; font-weight: 600; }
 
+    .time-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .time-input-wrap input[type="time"] {
+      flex: 1;
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      font-size: 13px;
+    }
+    .mode-12-24-group {
+      display: inline-flex;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      overflow: hidden;
+      background: #f8fafc;
+    }
+    .mode-12-24-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      cursor: pointer;
+    }
+    .mode-12-24-btn.active {
+      background: #2563eb;
+      color: #fff;
+    }
+    .time-preview-hint {
+      font-size: 11px;
+      color: #2563eb;
+      font-weight: 600;
+      margin-top: 2px;
+      text-align: right;
+    }
+
     /* Billing Items Table */
     .items-card {
       background: #fff;
@@ -591,7 +632,7 @@
     }
     .calc-key:hover { background: #f1f5f9; }
     .calc-key.op { background: #dbeafe; color: #1d4ed8; }
-    .calc-key.eq { background: #2563eb; color: #fff; }
+    .calc-key.eq { background: #e85d1a; color: #fff; }
     .calc-key.clr { background: #fee2e2; color: #dc2626; }
 
     /* Print Invoice Overlay */
@@ -715,7 +756,20 @@
       </div>
 
       <div style="display:flex; align-items:center; gap:8px;">
-        <button type="button" class="btn-calc-icon" title="Open Calculator" onclick="openCalcModal()">🧮</button>
+        <button type="button" class="btn-calc-icon" title="Open Calculator" onclick="openCalcModal()">
+          <svg width="24" height="24" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="24" cy="24" r="23" fill="#e5e7eb" />
+            <circle cx="15" cy="15" r="5.5" fill="#ffffff" />
+            <path d="M12.8 12.8L17.2 17.2M17.2 12.8L12.8 17.2" stroke="#111827" stroke-width="2" stroke-linecap="round" />
+            <circle cx="15" cy="33" r="5.5" fill="#ffffff" />
+            <line x1="12" y1="33" x2="18" y2="33" stroke="#111827" stroke-width="2" stroke-linecap="round" />
+            <circle cx="15" cy="29.8" r="1.2" fill="#111827" />
+            <circle cx="15" cy="36.2" r="1.2" fill="#111827" />
+            <rect x="24" y="10" width="12" height="28" rx="6" fill="#ea580c" />
+            <line x1="27.2" y1="22.2" x2="32.8" y2="22.2" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+            <line x1="27.2" y1="25.8" x2="32.8" y2="25.8" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+        </button>
         <button type="button" class="btn-close-x" title="Close Sale Billing" onclick="closeSaleScreen()">✕</button>
       </div>
     </div>
@@ -754,7 +808,16 @@
           </div>
           <div class="meta-row">
             <label>Bill Time</label>
-            <input type="time" id="billTime" step="1" style="padding:7px 10px; border:1px solid #cbd5e1; border-radius:5px;" onchange="syncActiveTabState()" />
+            <div>
+              <div class="time-input-wrap">
+                <input type="time" id="billTime" step="1" onchange="onBillTimeChanged()" />
+                <div class="mode-12-24-group" title="Switch Time Format">
+                  <button type="button" id="btnMode12h" class="mode-12-24-btn" onclick="setTimeFormatMode('12h')">12h</button>
+                  <button type="button" id="btnMode24h" class="mode-12-24-btn active" onclick="setTimeFormatMode('24h')">24h</button>
+                </div>
+              </div>
+              <div class="time-preview-hint" id="billTimeFormattedHint"></div>
+            </div>
           </div>
           <div class="meta-row">
             <label>State of supply</label>
@@ -992,13 +1055,15 @@
   </div>
 
   <script>
-    const STORAGE_BILLS = 'billing_app_bills_v6';
+    const STORAGE_BILLS = 'billing_app_bills_v7';
     const STORAGE_CATALOG = 'billing_app_catalog_v2';
     const STORAGE_PERM_DESC = 'billing_app_perm_desc_v2';
+    const STORAGE_TIME_MODE = 'billing_app_time_mode_v1';
 
     let bills = JSON.parse(localStorage.getItem(STORAGE_BILLS) || '[]');
     let catalog = JSON.parse(localStorage.getItem(STORAGE_CATALOG) || 'null');
     let permanentDescription = localStorage.getItem(STORAGE_PERM_DESC) || '';
+    let timeFormatMode = localStorage.getItem(STORAGE_TIME_MODE) === '12h' ? '12h' : '24h';
     let isEditingPermDesc = !permanentDescription;
 
     let activeMenuBillId = null;
@@ -1018,6 +1083,12 @@
       localStorage.setItem(STORAGE_CATALOG, JSON.stringify(catalog));
     }
 
+    function renderPaymentSelectOptions(selectedType) {
+      const modes = ['Cash', 'UPI', 'Online', 'Card', 'Cheque'];
+      const normalized = selectedType === 'UPI / Online' ? 'UPI' : (selectedType || 'Cash');
+      return modes.map(m => `<option value="${m}" ${normalized === m ? 'selected' : ''}>${m}</option>`).join('');
+    }
+
     function formatINR(num) {
       return '₹ ' + Number(num || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
     }
@@ -1029,17 +1100,46 @@
       return `${parts[2]}-${parts[1]}-${parts[0]}`;
     }
 
-    function formatTime12Hour(time24) {
+    function formatTimeByMode(time24, forcedMode) {
       if (!time24) return '';
       const parts = time24.split(':');
       let h = parseInt(parts[0], 10);
-      const m = parts[1] || '00';
-      const s = parts[2] ? `:${parts[2]}` : '';
+      const m = String(parts[1] || '00').padStart(2, '0');
+      const s = parts[2] !== undefined ? `:${String(parts[2]).padStart(2, '0')}` : '';
       if (isNaN(h)) return time24;
+
+      const mode = forcedMode || timeFormatMode;
+      if (mode === '24h') {
+        return `${String(h).padStart(2, '0')}:${m}${s}`;
+      }
       const ampm = h >= 12 ? 'PM' : 'AM';
-      h = h % 12;
-      if (h === 0) h = 12;
-      return `${String(h).padStart(2, '0')}:${m}${s} ${ampm}`;
+      let h12 = h % 12;
+      if (h12 === 0) h12 = 12;
+      return `${String(h12).padStart(2, '0')}:${m}${s} ${ampm}`;
+    }
+
+    function updateTimeModeButtonsUI() {
+      document.getElementById('btnMode12h').classList.toggle('active', timeFormatMode === '12h');
+      document.getElementById('btnMode24h').classList.toggle('active', timeFormatMode === '24h');
+      const rawTime = document.getElementById('billTime').value;
+      const hint = document.getElementById('billTimeFormattedHint');
+      if (rawTime) {
+        hint.textContent = `Display (${timeFormatMode}): ${formatTimeByMode(rawTime, timeFormatMode)}`;
+      } else {
+        hint.textContent = '';
+      }
+    }
+
+    function setTimeFormatMode(mode) {
+      timeFormatMode = mode === '12h' ? '12h' : '24h';
+      localStorage.setItem(STORAGE_TIME_MODE, timeFormatMode);
+      updateTimeModeButtonsUI();
+      renderDashboard();
+    }
+
+    function onBillTimeChanged() {
+      updateTimeModeButtonsUI();
+      syncActiveTabState();
     }
 
     function todayISO() {
@@ -1056,6 +1156,7 @@
       localStorage.setItem(STORAGE_BILLS, JSON.stringify(bills));
       localStorage.setItem(STORAGE_CATALOG, JSON.stringify(catalog));
       localStorage.setItem(STORAGE_PERM_DESC, permanentDescription);
+      localStorage.setItem(STORAGE_TIME_MODE, timeFormatMode);
     }
 
     function escapeHtml(str) {
@@ -1181,9 +1282,11 @@
           ? b.payments.map(p => `${escapeHtml(p.type)} (₹${p.amount})`).join(' + ')
           : escapeHtml(b.paymentType || 'Cash');
 
+        const timeLabel = b.time ? `<div style="font-size:11px; color:#64748b;">${escapeHtml(formatTimeByMode(b.time))}</div>` : '';
+
         return `
           <tr>
-            <td>${formatDateDDMMYYYY(b.date)}</td>
+            <td>${formatDateDDMMYYYY(b.date)}${timeLabel}</td>
             <td><strong>#${escapeHtml(b.billNo)}</strong></td>
             <td>${escapeHtml(b.partyName)}</td>
             <td>${escapeHtml(b.phone || '-')}</td>
@@ -1248,7 +1351,7 @@
       const payText = (b.payments && b.payments.length > 0)
         ? b.payments.map(p => `${p.type}: ₹${p.amount}`).join(', ')
         : b.paymentType;
-      const timeText = b.time ? ` | Time: ${formatTime12Hour(b.time)}` : '';
+      const timeText = b.time ? ` | Time: ${formatTimeByMode(b.time)}` : '';
       return [
         `BILL #${b.billNo} | Date: ${formatDateDDMMYYYY(b.date)}${timeText}`,
         `Party: ${b.partyName}${b.phone ? ' (' + b.phone + ')' : ''}`,
@@ -1279,7 +1382,7 @@
       b.printedAtTime = nowTime24;
       saveStorage();
 
-      const displayTime = formatTime12Hour(nowTime24 || b.time);
+      const displayTime = formatTimeByMode(nowTime24 || b.time);
       const rowsHtml = (b.items || []).map((i, idx) => `
         <tr>
           <td style="padding:8px; border:1px solid #cbd5e1;">${idx + 1}</td>
@@ -1340,7 +1443,7 @@
       `).join('');
 
       document.getElementById('printInvoiceView').innerHTML = `
-        <h2 style="margin-bottom:12px;">SALES REPORT (${formatTime12Hour(currentTimeHHMMSS())})</h2>
+        <h2 style="margin-bottom:12px;">SALES REPORT (${formatTimeByMode(currentTimeHHMMSS())})</h2>
         <table style="width:100%; border-collapse:collapse; font-size:12px;">
           <thead>
             <tr style="background:#f1f5f9;">
@@ -1628,6 +1731,7 @@
       document.getElementById('billNumber').value = st.billNumber;
       document.getElementById('billDate').value = st.billDate;
       document.getElementById('billTime').value = st.billTime || currentTimeHHMMSS();
+      updateTimeModeButtonsUI();
       document.getElementById('stateOfSupply').value = st.country;
       document.getElementById('roundOffCheck').checked = st.roundOff;
       document.getElementById('manualAdjInput').value = st.manualAdj;
@@ -1716,10 +1820,7 @@
       wrap.innerHTML = list.map((p, idx) => `
         <div class="payment-row-item">
           <select class="pay-type-sel" onchange="syncActiveTabState()" style="flex:1;">
-            <option value="Cash" ${p.type === 'Cash' ? 'selected' : ''}>Cash</option>
-            <option value="UPI / Online" ${p.type === 'UPI / Online' ? 'selected' : ''}>UPI / Online</option>
-            <option value="Card" ${p.type === 'Card' ? 'selected' : ''}>Card</option>
-            <option value="Cheque" ${p.type === 'Cheque' ? 'selected' : ''}>Cheque</option>
+            ${renderPaymentSelectOptions(p.type)}
           </select>
           ${isSplit
             ? `<input type="number" class="pay-amt-sel" value="${Number(p.amount || 0)}" min="0" step="any" placeholder="₹ Amt" oninput="onSplitPaymentChange()" style="width:110px;" />`
@@ -1731,14 +1832,13 @@
 
     function addPaymentSplitRow() {
       const current = readPaymentsFromDOM();
-      const total = Number(document.getElementById('grandTotalInput').value || 0);
       const isTicked = document.getElementById('receivedTickBtn').dataset.checked === '1';
       const currentRec = Number(document.getElementById('receivedInput').value || 0);
 
       if (current.length === 1 && isTicked && currentRec > 0) {
         current[0].amount = currentRec;
       }
-      current.push({ type: 'UPI / Online', amount: 0 });
+      current.push({ type: 'UPI', amount: 0 });
       renderPaymentSplitsList(current);
       syncActiveTabState();
     }
@@ -2123,6 +2223,7 @@
 
     // Init
     refreshDatalists();
+    updateTimeModeButtonsUI();
     renderDashboard();
   </script>
 </body>
