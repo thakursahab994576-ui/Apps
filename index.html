@@ -992,7 +992,7 @@
   </div>
 
   <script>
-    const STORAGE_BILLS = 'billing_app_bills_v5';
+    const STORAGE_BILLS = 'billing_app_bills_v6';
     const STORAGE_CATALOG = 'billing_app_catalog_v2';
     const STORAGE_PERM_DESC = 'billing_app_perm_desc_v2';
 
@@ -1646,9 +1646,7 @@
       st.items.forEach(item => appendItemRowElement(item));
       ensureTrailingBlankRow();
 
-      const payWrap = document.getElementById('paymentSplitsContainer');
-      payWrap.innerHTML = '';
-      st.payments.forEach(p => appendPaymentSplitElement(p));
+      renderPaymentSplitsList(st.payments);
 
       recalculateBill();
     }
@@ -1701,38 +1699,72 @@
       wrap.appendChild(div);
     }
 
-    /* ---------------- PAYMENT TYPES ---------------- */
+    /* ---------------- PAYMENT TYPES (AMOUNT ONLY WHEN 2+ MODES) ---------------- */
+    function readPaymentsFromDOM() {
+      const rows = [...document.querySelectorAll('#paymentSplitsContainer .payment-row-item')];
+      return rows.map(r => ({
+        type: r.querySelector('.pay-type-sel').value,
+        amount: Number(r.querySelector('.pay-amt-sel')?.value || 0)
+      }));
+    }
+
+    function renderPaymentSplitsList(paymentsArr) {
+      const wrap = document.getElementById('paymentSplitsContainer');
+      const list = (paymentsArr && paymentsArr.length > 0) ? paymentsArr : [{ type: 'Cash', amount: 0 }];
+      const isSplit = list.length > 1;
+
+      wrap.innerHTML = list.map((p, idx) => `
+        <div class="payment-row-item">
+          <select class="pay-type-sel" onchange="syncActiveTabState()" style="flex:1;">
+            <option value="Cash" ${p.type === 'Cash' ? 'selected' : ''}>Cash</option>
+            <option value="UPI / Online" ${p.type === 'UPI / Online' ? 'selected' : ''}>UPI / Online</option>
+            <option value="Card" ${p.type === 'Card' ? 'selected' : ''}>Card</option>
+            <option value="Cheque" ${p.type === 'Cheque' ? 'selected' : ''}>Cheque</option>
+          </select>
+          ${isSplit
+            ? `<input type="number" class="pay-amt-sel" value="${Number(p.amount || 0)}" min="0" step="any" placeholder="₹ Amt" oninput="onSplitPaymentChange()" style="width:110px;" />`
+            : ''}
+          ${idx > 0 ? `<button type="button" class="close-btn" onclick="removePaymentSplitRow(${idx})">&times;</button>` : ''}
+        </div>
+      `).join('');
+    }
+
     function addPaymentSplitRow() {
-      appendPaymentSplitElement({ type: 'UPI / Online', amount: 0 });
+      const current = readPaymentsFromDOM();
+      const total = Number(document.getElementById('grandTotalInput').value || 0);
+      const isTicked = document.getElementById('receivedTickBtn').dataset.checked === '1';
+      const currentRec = Number(document.getElementById('receivedInput').value || 0);
+
+      if (current.length === 1 && isTicked && currentRec > 0) {
+        current[0].amount = currentRec;
+      }
+      current.push({ type: 'UPI / Online', amount: 0 });
+      renderPaymentSplitsList(current);
       syncActiveTabState();
     }
 
-    function appendPaymentSplitElement(p) {
-      const wrap = document.getElementById('paymentSplitsContainer');
-      const isFirst = wrap.children.length === 0;
-      const div = document.createElement('div');
-      div.className = 'payment-row-item';
-      div.innerHTML = `
-        <select class="pay-type-sel" onchange="syncActiveTabState()" style="flex:1;">
-          <option value="Cash" ${p.type === 'Cash' ? 'selected' : ''}>Cash</option>
-          <option value="UPI / Online" ${p.type === 'UPI / Online' ? 'selected' : ''}>UPI / Online</option>
-          <option value="Card" ${p.type === 'Card' ? 'selected' : ''}>Card</option>
-          <option value="Cheque" ${p.type === 'Cheque' ? 'selected' : ''}>Cheque</option>
-        </select>
-        <input type="number" class="pay-amt-sel" value="${Number(p.amount || 0)}" min="0" step="any" placeholder="₹ Amt" oninput="onSplitPaymentChange()" style="width:110px;" />
-        ${!isFirst ? `<button type="button" class="close-btn" onclick="this.parentElement.remove(); onSplitPaymentChange();">&times;</button>` : ''}
-      `;
-      wrap.appendChild(div);
+    function removePaymentSplitRow(idx) {
+      const current = readPaymentsFromDOM();
+      current.splice(idx, 1);
+      renderPaymentSplitsList(current);
+      onSplitPaymentChange();
+    }
+
+    function getSplitPaymentsSum() {
+      const rows = [...document.querySelectorAll('#paymentSplitsContainer .payment-row-item')];
+      if (rows.length <= 1) return null;
+      return rows.reduce((acc, r) => acc + Number(r.querySelector('.pay-amt-sel')?.value || 0), 0);
     }
 
     function onSplitPaymentChange() {
-      const rows = [...document.querySelectorAll('#paymentSplitsContainer .payment-row-item')];
-      if (rows.length > 1) {
-        const sum = rows.reduce((acc, r) => acc + Number(r.querySelector('.pay-amt-sel').value || 0), 0);
+      const splitSum = getSplitPaymentsSum();
+      if (splitSum !== null) {
+        const isTicked = document.getElementById('receivedTickBtn').dataset.checked === '1';
         const recInput = document.getElementById('receivedInput');
-        recInput.value = sum;
+        if (isTicked) {
+          recInput.value = splitSum;
+        }
         recInput.dataset.manual = '1';
-        if (sum > 0) setReceivedTickUI(true);
         updateBalanceDisplay();
       }
       syncActiveTabState();
@@ -1863,17 +1895,21 @@
 
       const total = Number(document.getElementById('grandTotalInput').value || 0);
       const recInput = document.getElementById('receivedInput');
+      const splitSum = getSplitPaymentsSum();
 
-      if (nextChecked) {
-        if (Number(recInput.value || 0) <= 0) {
-          recInput.value = total;
-        }
-        recInput.dataset.manual = '1';
+      if (splitSum !== null) {
+        recInput.value = nextChecked ? splitSum : 0;
       } else {
-        recInput.value = 0;
-        recInput.dataset.manual = '1';
+        if (nextChecked) {
+          if (Number(recInput.value || 0) <= 0) {
+            recInput.value = total;
+          }
+        } else {
+          recInput.value = 0;
+        }
       }
 
+      recInput.dataset.manual = '1';
       updateBalanceDisplay();
       syncActiveTabState();
     }
@@ -1940,12 +1976,19 @@
 
     function computeEffectiveReceivedAndBalance(total) {
       const isTicked = document.getElementById('receivedTickBtn').dataset.checked === '1';
-      const rawRec = Math.max(0, Number(document.getElementById('receivedInput').value || 0));
+      const splitSum = getSplitPaymentsSum();
 
       if (!isTicked) {
         return { effectiveReceived: 0, balance: total };
       }
 
+      if (splitSum !== null) {
+        const effectiveRec = Math.min(total, Math.max(0, splitSum));
+        const balance = Math.max(0, total - effectiveRec);
+        return { effectiveReceived: effectiveRec, balance };
+      }
+
+      const rawRec = Math.max(0, Number(document.getElementById('receivedInput').value || 0));
       const effectiveRec = rawRec > 0 ? Math.min(total, rawRec) : total;
       const balance = Math.max(0, total - effectiveRec);
       return { effectiveReceived: effectiveRec, balance };
@@ -1953,6 +1996,14 @@
 
     function updateBalanceDisplay() {
       const total = Number(document.getElementById('grandTotalInput').value || 0);
+      const isTicked = document.getElementById('receivedTickBtn').dataset.checked === '1';
+      const splitSum = getSplitPaymentsSum();
+      const recInput = document.getElementById('receivedInput');
+
+      if (splitSum !== null) {
+        recInput.value = isTicked ? splitSum : 0;
+      }
+
       const { balance } = computeEffectiveReceivedAndBalance(total);
       document.getElementById('balanceDueText').textContent = formatINR(balance);
       document.getElementById('partyBalHint').textContent = `BAL: ${formatINR(balance)}`;
@@ -1985,11 +2036,7 @@
         amount: Number(tr.querySelector('.item-amt').value || 0)
       }));
 
-      st.payments = [...document.querySelectorAll('#paymentSplitsContainer .payment-row-item')].map(r => ({
-        type: r.querySelector('.pay-type-sel').value,
-        amount: Number(r.querySelector('.pay-amt-sel').value || 0)
-      }));
-
+      st.payments = readPaymentsFromDOM();
       st.extraDescriptions = [...document.querySelectorAll('.extra-desc-input')].map(i => i.value.trim()).filter(Boolean);
       renderSaleTabsBar();
     }
