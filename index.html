@@ -399,13 +399,16 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
     }
     .time-input-wrap input[type="time"] {
       flex: 1;
+      min-width: 115px;
       padding: 7px 10px;
       border: 1px solid #cbd5e1;
       border-radius: 5px;
       font-size: 13px;
+      font-variant-numeric: tabular-nums;
     }
     .mode-12-24-group {
       display: inline-flex;
@@ -427,12 +430,41 @@
       background: #2563eb;
       color: #fff;
     }
-    .time-preview-hint {
+    .live-clock-chip {
+      border: 1px solid #bbf7d0;
+      background: #dcfce7;
+      color: #15803d;
+      border-radius: 5px;
+      padding: 5px 8px;
       font-size: 11px;
-      color: #2563eb;
-      font-weight: 600;
-      margin-top: 2px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .live-clock-chip.paused {
+      background: #fef3c7;
+      border-color: #fde68a;
+      color: #92400e;
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #16a34a;
+      display: inline-block;
+    }
+    .live-clock-chip.paused .live-dot {
+      background: #d97706;
+    }
+    .time-preview-hint {
+      font-size: 12px;
+      color: #0f172a;
+      font-weight: 700;
+      margin-top: 3px;
       text-align: right;
+      font-variant-numeric: tabular-nums;
     }
 
     /* Billing Items Table */
@@ -589,7 +621,7 @@
       box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
       overflow: hidden;
     }
-    .modal-calc { max-width: 310px; }
+    .modal-calc { max-width: 560px; }
     .modal-lg { max-width: 680px; }
     .modal-header {
       padding: 14px 18px;
@@ -600,40 +632,154 @@
       font-weight: 700;
       font-size: 15px;
     }
-    .modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; max-height: 70vh; overflow-y: auto; }
+    .modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; max-height: 75vh; overflow-y: auto; }
     .modal-footer { padding: 12px 18px; border-top: 1px solid #e5e7eb; display: flex; justify-content: flex-end; gap: 8px; }
     .close-btn { background: none; border: none; font-size: 20px; cursor: pointer; color: #64748b; }
 
-    /* Mini Calculator */
+    /* Professional Calculator */
+    .pro-calc-layout {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 14px;
+    }
+    @media (max-width: 560px) {
+      .pro-calc-layout { grid-template-columns: 1fr; }
+    }
+    .calc-screen-wrap {
+      background: #0f172a;
+      color: #fff;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      border: 1px solid #1e293b;
+    }
+    .calc-top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+    .calc-expr-line {
+      font-size: 12px;
+      color: #cbd5e1;
+      text-align: right;
+      min-height: 16px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
     .calc-screen {
       width: 100%;
-      padding: 10px 12px;
-      font-size: 20px;
-      font-weight: 700;
+      padding: 4px 0 0;
+      font-size: 24px;
+      font-weight: 800;
       text-align: right;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      background: #f8fafc;
-      margin-bottom: 10px;
+      border: none;
+      background: transparent;
+      color: #fff;
+      outline: none;
+      font-variant-numeric: tabular-nums;
     }
+    .calc-mem-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .calc-mem-btn {
+      padding: 6px 0;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 5px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      cursor: pointer;
+    }
+    .calc-mem-btn:hover { background: #e2e8f0; }
     .calc-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
+      gap: 7px;
     }
     .calc-key {
-      padding: 12px 0;
+      padding: 11px 0;
       font-size: 15px;
       font-weight: 700;
       border: 1px solid #e2e8f0;
       border-radius: 6px;
       background: #fff;
       cursor: pointer;
+      color: #0f172a;
     }
     .calc-key:hover { background: #f1f5f9; }
-    .calc-key.op { background: #dbeafe; color: #1d4ed8; }
-    .calc-key.eq { background: #e85d1a; color: #fff; }
-    .calc-key.clr { background: #fee2e2; color: #dc2626; }
+    .calc-key.op { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .calc-key.op:hover { background: #dbeafe; }
+    .calc-key.eq { background: #ea580c; color: #fff; border-color: #ea580c; }
+    .calc-key.eq:hover { background: #c2410c; }
+    .calc-key.clr { background: #fee2e2; color: #dc2626; border-color: #fecaca; }
+
+    .calc-history-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 250px;
+    }
+    .calc-history-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+    }
+    .calc-history-list {
+      flex: 1;
+      overflow-y: auto;
+      max-height: 270px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .calc-hist-item {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 7px 9px;
+      cursor: pointer;
+      text-align: right;
+    }
+    .calc-hist-item:hover {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+    .calc-hist-expr {
+      font-size: 11px;
+      color: #64748b;
+      word-break: break-all;
+    }
+    .calc-hist-res {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-top: 2px;
+    }
+    .calc-hist-empty {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 12px;
+      padding: 36px 8px;
+    }
 
     /* Print Invoice Overlay */
     #printInvoiceView {
@@ -665,6 +811,20 @@
       </div>
       <div class="top-actions">
         <button class="btn btn-sale-soft" onclick="openSaleScreen()">+ Add Sale</button>
+        <button type="button" class="btn-calc-icon" title="Open Professional Calculator" onclick="openCalcModal()">
+          <svg width="24" height="24" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="24" cy="24" r="23" fill="#e5e7eb" />
+            <circle cx="15" cy="15" r="5.5" fill="#ffffff" />
+            <path d="M12.8 12.8L17.2 17.2M17.2 12.8L12.8 17.2" stroke="#111827" stroke-width="2" stroke-linecap="round" />
+            <circle cx="15" cy="33" r="5.5" fill="#ffffff" />
+            <line x1="12" y1="33" x2="18" y2="33" stroke="#111827" stroke-width="2" stroke-linecap="round" />
+            <circle cx="15" cy="29.8" r="1.2" fill="#111827" />
+            <circle cx="15" cy="36.2" r="1.2" fill="#111827" />
+            <rect x="24" y="10" width="12" height="28" rx="6" fill="#ea580c" />
+            <line x1="27.2" y1="22.2" x2="32.8" y2="22.2" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+            <line x1="27.2" y1="25.8" x2="32.8" y2="25.8" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+        </button>
         <button class="btn btn-outline" onclick="openStaffModal()">Staff</button>
         <button class="btn btn-outline" onclick="openCatalogModal()">+ Add Item</button>
       </div>
@@ -756,7 +916,7 @@
       </div>
 
       <div style="display:flex; align-items:center; gap:8px;">
-        <button type="button" class="btn-calc-icon" title="Open Calculator" onclick="openCalcModal()">
+        <button type="button" class="btn-calc-icon" title="Open Professional Calculator" onclick="openCalcModal()">
           <svg width="24" height="24" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
             <circle cx="24" cy="24" r="23" fill="#e5e7eb" />
             <circle cx="15" cy="15" r="5.5" fill="#ffffff" />
@@ -810,11 +970,15 @@
             <label>Bill Time</label>
             <div>
               <div class="time-input-wrap">
-                <input type="time" id="billTime" step="1" onchange="onBillTimeChanged()" />
+                <input type="time" id="billTime" step="1" onchange="onBillTimeManualChange()" />
                 <div class="mode-12-24-group" title="Switch Time Format">
                   <button type="button" id="btnMode12h" class="mode-12-24-btn" onclick="setTimeFormatMode('12h')">12h</button>
                   <button type="button" id="btnMode24h" class="mode-12-24-btn active" onclick="setTimeFormatMode('24h')">24h</button>
                 </div>
+                <button type="button" id="btnLiveClockToggle" class="live-clock-chip" onclick="toggleLiveClock()" title="Real-time clock status">
+                  <span class="live-dot"></span>
+                  <span id="liveClockStatusLabel">LIVE</span>
+                </button>
               </div>
               <div class="time-preview-hint" id="billTimeFormattedHint"></div>
             </div>
@@ -955,34 +1119,63 @@
   <div id="calcModal" class="modal-backdrop">
     <div class="modal modal-calc">
       <div class="modal-header">
-        <span>Calculator</span>
+        <span>Professional Calculator</span>
         <button type="button" class="close-btn" onclick="closeModal('calcModal')">&times;</button>
       </div>
       <div class="modal-body">
-        <input type="text" id="calcDisplay" class="calc-screen" readonly value="0" />
-        <div class="calc-grid">
-          <button type="button" class="calc-key clr" onclick="calcClear()">C</button>
-          <button type="button" class="calc-key op" onclick="calcAppend('/')">÷</button>
-          <button type="button" class="calc-key op" onclick="calcAppend('*')">×</button>
-          <button type="button" class="calc-key op" onclick="calcBackspace()">⌫</button>
+        <div class="pro-calc-layout">
+          <div>
+            <div class="calc-screen-wrap">
+              <div class="calc-top-meta">
+                <span id="calcMemBadge">MEM: 0</span>
+                <span id="calcModeBadge">STD</span>
+              </div>
+              <div class="calc-expr-line" id="calcExprDisplay"></div>
+              <input type="text" id="calcDisplay" class="calc-screen" readonly value="0" />
+            </div>
 
-          <button type="button" class="calc-key" onclick="calcAppend('7')">7</button>
-          <button type="button" class="calc-key" onclick="calcAppend('8')">8</button>
-          <button type="button" class="calc-key" onclick="calcAppend('9')">9</button>
-          <button type="button" class="calc-key op" onclick="calcAppend('-')">−</button>
+            <div class="calc-mem-row">
+              <button type="button" class="calc-mem-btn" onclick="calcMemClear()">MC</button>
+              <button type="button" class="calc-mem-btn" onclick="calcMemRecall()">MR</button>
+              <button type="button" class="calc-mem-btn" onclick="calcMemAdd()">M+</button>
+              <button type="button" class="calc-mem-btn" onclick="calcMemSub()">M-</button>
+            </div>
 
-          <button type="button" class="calc-key" onclick="calcAppend('4')">4</button>
-          <button type="button" class="calc-key" onclick="calcAppend('5')">5</button>
-          <button type="button" class="calc-key" onclick="calcAppend('6')">6</button>
-          <button type="button" class="calc-key op" onclick="calcAppend('+')">+</button>
+            <div class="calc-grid">
+              <button type="button" class="calc-key clr" onclick="calcClear()">C</button>
+              <button type="button" class="calc-key op" onclick="calcToggleSign()">±</button>
+              <button type="button" class="calc-key op" onclick="calcPercent()">%</button>
+              <button type="button" class="calc-key op" onclick="calcBackspace()">⌫</button>
 
-          <button type="button" class="calc-key" onclick="calcAppend('1')">1</button>
-          <button type="button" class="calc-key" onclick="calcAppend('2')">2</button>
-          <button type="button" class="calc-key" onclick="calcAppend('3')">3</button>
-          <button type="button" class="calc-key eq" rowspan="2" onclick="calcEvaluate()">=</button>
+              <button type="button" class="calc-key" onclick="calcAppend('7')">7</button>
+              <button type="button" class="calc-key" onclick="calcAppend('8')">8</button>
+              <button type="button" class="calc-key" onclick="calcAppend('9')">9</button>
+              <button type="button" class="calc-key op" onclick="calcAppend('/')">÷</button>
 
-          <button type="button" class="calc-key" style="grid-column: span 2;" onclick="calcAppend('0')">0</button>
-          <button type="button" class="calc-key" onclick="calcAppend('.')">.</button>
+              <button type="button" class="calc-key" onclick="calcAppend('4')">4</button>
+              <button type="button" class="calc-key" onclick="calcAppend('5')">5</button>
+              <button type="button" class="calc-key" onclick="calcAppend('6')">6</button>
+              <button type="button" class="calc-key op" onclick="calcAppend('*')">×</button>
+
+              <button type="button" class="calc-key" onclick="calcAppend('1')">1</button>
+              <button type="button" class="calc-key" onclick="calcAppend('2')">2</button>
+              <button type="button" class="calc-key" onclick="calcAppend('3')">3</button>
+              <button type="button" class="calc-key op" onclick="calcAppend('-')">−</button>
+
+              <button type="button" class="calc-key" onclick="calcAppend('0')">0</button>
+              <button type="button" class="calc-key" onclick="calcAppend('.')">.</button>
+              <button type="button" class="calc-key op" onclick="calcAppend('+')">+</button>
+              <button type="button" class="calc-key eq" onclick="calcEvaluate()">=</button>
+            </div>
+          </div>
+
+          <div class="calc-history-box">
+            <div class="calc-history-head">
+              <span>History</span>
+              <button type="button" class="link-blue" onclick="clearCalcHistory()">Clear</button>
+            </div>
+            <div class="calc-history-list" id="calcHistoryList"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -1055,15 +1248,17 @@
   </div>
 
   <script>
-    const STORAGE_BILLS = 'billing_app_bills_v7';
+    const STORAGE_BILLS = 'billing_app_bills_v8';
     const STORAGE_CATALOG = 'billing_app_catalog_v2';
     const STORAGE_PERM_DESC = 'billing_app_perm_desc_v2';
     const STORAGE_TIME_MODE = 'billing_app_time_mode_v1';
+    const STORAGE_CALC_HIST = 'billing_app_calc_history_v1';
 
     let bills = JSON.parse(localStorage.getItem(STORAGE_BILLS) || '[]');
     let catalog = JSON.parse(localStorage.getItem(STORAGE_CATALOG) || 'null');
     let permanentDescription = localStorage.getItem(STORAGE_PERM_DESC) || '';
     let timeFormatMode = localStorage.getItem(STORAGE_TIME_MODE) === '12h' ? '12h' : '24h';
+    let calcHistory = JSON.parse(localStorage.getItem(STORAGE_CALC_HIST) || '[]');
     let isEditingPermDesc = !permanentDescription;
 
     let activeMenuBillId = null;
@@ -1072,6 +1267,7 @@
 
     let saleTabs = [];
     let activeTabIndex = 0;
+    let isLiveClockActive = true;
 
     if (!catalog) {
       catalog = [
@@ -1105,7 +1301,7 @@
       const parts = time24.split(':');
       let h = parseInt(parts[0], 10);
       const m = String(parts[1] || '00').padStart(2, '0');
-      const s = parts[2] !== undefined ? `:${String(parts[2]).padStart(2, '0')}` : '';
+      const s = parts[2] !== undefined ? `:${String(Math.floor(Number(parts[2] || 0))).padStart(2, '0')}` : ':00';
       if (isNaN(h)) return time24;
 
       const mode = forcedMode || timeFormatMode;
@@ -1118,13 +1314,23 @@
       return `${String(h12).padStart(2, '0')}:${m}${s} ${ampm}`;
     }
 
+    function updateLiveClockChipUI() {
+      const chip = document.getElementById('btnLiveClockToggle');
+      const label = document.getElementById('liveClockStatusLabel');
+      if (!chip || !label) return;
+      chip.classList.toggle('paused', !isLiveClockActive);
+      label.textContent = isLiveClockActive ? 'LIVE' : 'MANUAL';
+    }
+
     function updateTimeModeButtonsUI() {
       document.getElementById('btnMode12h').classList.toggle('active', timeFormatMode === '12h');
       document.getElementById('btnMode24h').classList.toggle('active', timeFormatMode === '24h');
+      updateLiveClockChipUI();
+
       const rawTime = document.getElementById('billTime').value;
       const hint = document.getElementById('billTimeFormattedHint');
       if (rawTime) {
-        hint.textContent = `Display (${timeFormatMode}): ${formatTimeByMode(rawTime, timeFormatMode)}`;
+        hint.textContent = `${timeFormatMode.toUpperCase()}: ${formatTimeByMode(rawTime, timeFormatMode)}`;
       } else {
         hint.textContent = '';
       }
@@ -1137,13 +1343,37 @@
       renderDashboard();
     }
 
-    function onBillTimeChanged() {
+    function toggleLiveClock() {
+      isLiveClockActive = !isLiveClockActive;
+      if (isLiveClockActive) {
+        const nowTime = currentTimeHHMMSS();
+        document.getElementById('billTime').value = nowTime;
+        if (saleTabs[activeTabIndex]) {
+          saleTabs[activeTabIndex].billTime = nowTime;
+          saleTabs[activeTabIndex].isLiveClock = true;
+        }
+      } else if (saleTabs[activeTabIndex]) {
+        saleTabs[activeTabIndex].isLiveClock = false;
+      }
+      updateTimeModeButtonsUI();
+      syncActiveTabState();
+    }
+
+    function onBillTimeManualChange() {
+      isLiveClockActive = false;
+      if (saleTabs[activeTabIndex]) {
+        saleTabs[activeTabIndex].isLiveClock = false;
+      }
       updateTimeModeButtonsUI();
       syncActiveTabState();
     }
 
     function todayISO() {
-      return new Date().toISOString().split('T')[0];
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
     }
 
     function currentTimeHHMMSS() {
@@ -1152,11 +1382,32 @@
         .map(n => String(n).padStart(2, '0')).join(':');
     }
 
+    // Real-time 1-second clock tick
+    setInterval(() => {
+      if (!isLiveClockActive) return;
+      const saleScreen = document.getElementById('saleScreen');
+      if (!saleScreen || saleScreen.style.display === 'none') return;
+      const timeInput = document.getElementById('billTime');
+      if (!timeInput || document.activeElement === timeInput) return;
+
+      const nowTime = currentTimeHHMMSS();
+      timeInput.value = nowTime;
+      if (saleTabs[activeTabIndex]) {
+        saleTabs[activeTabIndex].billTime = nowTime;
+        saleTabs[activeTabIndex].isLiveClock = true;
+      }
+      const hint = document.getElementById('billTimeFormattedHint');
+      if (hint) {
+        hint.textContent = `${timeFormatMode.toUpperCase()}: ${formatTimeByMode(nowTime, timeFormatMode)}`;
+      }
+    }, 1000);
+
     function saveStorage() {
       localStorage.setItem(STORAGE_BILLS, JSON.stringify(bills));
       localStorage.setItem(STORAGE_CATALOG, JSON.stringify(catalog));
       localStorage.setItem(STORAGE_PERM_DESC, permanentDescription);
       localStorage.setItem(STORAGE_TIME_MODE, timeFormatMode);
+      localStorage.setItem(STORAGE_CALC_HIST, JSON.stringify(calcHistory));
     }
 
     function escapeHtml(str) {
@@ -1172,38 +1423,174 @@
       document.getElementById('staffDatalist').innerHTML = staffSet.map(s => `<option value="${escapeHtml(s)}"></option>`).join('');
     }
 
-    /* ---------------- CALCULATOR ---------------- */
+    /* ---------------- PROFESSIONAL CALCULATOR ---------------- */
     let calcExpr = '';
+    let calcMemory = 0;
+
+    function updateCalcMemBadge() {
+      const badge = document.getElementById('calcMemBadge');
+      if (badge) badge.textContent = `MEM: ${calcMemory}`;
+    }
+
+    function renderCalcHistory() {
+      const listEl = document.getElementById('calcHistoryList');
+      if (!listEl) return;
+      if (!calcHistory.length) {
+        listEl.innerHTML = '<div class="calc-hist-empty">No calculations yet</div>';
+        return;
+      }
+      listEl.innerHTML = calcHistory.map((item, idx) => `
+        <div class="calc-hist-item" onclick="useCalcHistoryItem(${idx})" title="Click to load result">
+          <div class="calc-hist-expr">${escapeHtml(item.expr)}</div>
+          <div class="calc-hist-res">= ${escapeHtml(String(item.result))}</div>
+        </div>
+      `).join('');
+    }
+
+    function useCalcHistoryItem(idx) {
+      const item = calcHistory[idx];
+      if (!item) return;
+      calcExpr = String(item.result);
+      document.getElementById('calcExprDisplay').textContent = item.expr;
+      document.getElementById('calcDisplay').value = calcExpr;
+    }
+
+    function clearCalcHistory() {
+      calcHistory = [];
+      saveStorage();
+      renderCalcHistory();
+    }
+
     function openCalcModal() {
       calcExpr = '';
+      document.getElementById('calcExprDisplay').textContent = '';
       document.getElementById('calcDisplay').value = '0';
+      updateCalcMemBadge();
+      renderCalcHistory();
       document.getElementById('calcModal').style.display = 'flex';
     }
+
     function calcAppend(ch) {
-      if (calcExpr === '0' && ch !== '.') calcExpr = '';
-      calcExpr += ch;
+      const ops = ['+', '-', '*', '/'];
+      if (calcExpr === '0' && ch !== '.' && !ops.includes(ch)) {
+        calcExpr = '';
+      }
+      const lastChar = calcExpr.slice(-1);
+      if (ops.includes(lastChar) && ops.includes(ch)) {
+        calcExpr = calcExpr.slice(0, -1) + ch;
+      } else if (!calcExpr && ops.includes(ch) && ch !== '-') {
+        return;
+      } else {
+        calcExpr += ch;
+      }
       document.getElementById('calcDisplay').value = calcExpr || '0';
     }
+
     function calcClear() {
       calcExpr = '';
+      document.getElementById('calcExprDisplay').textContent = '';
       document.getElementById('calcDisplay').value = '0';
     }
+
     function calcBackspace() {
       calcExpr = calcExpr.slice(0, -1);
       document.getElementById('calcDisplay').value = calcExpr || '0';
     }
-    function calcEvaluate() {
+
+    function calcToggleSign() {
+      const cur = Number(calcExpr || document.getElementById('calcDisplay').value || 0);
+      if (!isNaN(cur) && cur !== 0) {
+        calcExpr = String(cur * -1);
+        document.getElementById('calcDisplay').value = calcExpr;
+      }
+    }
+
+    function calcPercent() {
       if (!calcExpr) return;
       try {
         const safe = calcExpr.replace(/[^0-9+\-*/().]/g, '');
-        const res = Function('"use strict";return (' + safe + ')')();
-        calcExpr = String(Number.isFinite(res) ? Math.round(res * 100) / 100 : 'Error');
+        const res = Function('"use strict";return (' + safe + ')')() / 100;
+        const clean = Math.round(res * 1000000) / 1000000;
+        document.getElementById('calcExprDisplay').textContent = `${calcExpr} %`;
+        calcExpr = String(clean);
         document.getElementById('calcDisplay').value = calcExpr;
+      } catch {
+        document.getElementById('calcDisplay').value = 'Error';
+      }
+    }
+
+    function calcEvaluate() {
+      if (!calcExpr) return;
+      try {
+        const cleanExpr = calcExpr.replace(/[+\-*/.]+$/, '');
+        if (!cleanExpr) return;
+        const safe = cleanExpr.replace(/[^0-9+\-*/().]/g, '');
+        const res = Function('"use strict";return (' + safe + ')')();
+        if (!Number.isFinite(res)) {
+          document.getElementById('calcDisplay').value = 'Error';
+          calcExpr = '';
+          return;
+        }
+        const rounded = Math.round(res * 1000000) / 1000000;
+        document.getElementById('calcExprDisplay').textContent = cleanExpr;
+        calcExpr = String(rounded);
+        document.getElementById('calcDisplay').value = calcExpr;
+
+        calcHistory.unshift({ expr: cleanExpr, result: rounded, at: currentTimeHHMMSS() });
+        if (calcHistory.length > 40) calcHistory.length = 40;
+        saveStorage();
+        renderCalcHistory();
       } catch {
         calcExpr = '';
         document.getElementById('calcDisplay').value = 'Error';
       }
     }
+
+    function calcMemClear() {
+      calcMemory = 0;
+      updateCalcMemBadge();
+    }
+
+    function calcMemRecall() {
+      calcExpr = String(calcMemory);
+      document.getElementById('calcDisplay').value = calcExpr;
+    }
+
+    function calcMemAdd() {
+      const val = Number(calcExpr || document.getElementById('calcDisplay').value || 0);
+      if (!isNaN(val)) {
+        calcMemory = Math.round((calcMemory + val) * 1000000) / 1000000;
+        updateCalcMemBadge();
+      }
+    }
+
+    function calcMemSub() {
+      const val = Number(calcExpr || document.getElementById('calcDisplay').value || 0);
+      if (!isNaN(val)) {
+        calcMemory = Math.round((calcMemory - val) * 1000000) / 1000000;
+        updateCalcMemBadge();
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const modal = document.getElementById('calcModal');
+      if (!modal || modal.style.display !== 'flex') return;
+      if (/^[0-9+\-*/.]$/.test(e.key)) {
+        e.preventDefault();
+        calcAppend(e.key);
+      } else if (e.key === 'Enter' || e.key === '=') {
+        e.preventDefault();
+        calcEvaluate();
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        calcBackspace();
+      } else if (e.key === 'Escape') {
+        closeModal('calcModal');
+      } else if (e.key === '%') {
+        e.preventDefault();
+        calcPercent();
+      }
+    });
 
     /* ---------------- DASHBOARD ---------------- */
     function applyPresetDate() {
@@ -1599,6 +1986,7 @@
         billNumber: String(customBillNo),
         billDate: todayISO(),
         billTime: currentTimeHHMMSS(),
+        isLiveClock: true,
         country: '',
         items: [{ name: '', qty: 1, unit: 'PCS', price: 0, disc: 0, tax: 0, amount: 0 }],
         payments: [{ type: 'Cash', amount: 0 }],
@@ -1691,6 +2079,7 @@
         billNumber: b.billNo || '',
         billDate: b.date || todayISO(),
         billTime: b.time || currentTimeHHMMSS(),
+        isLiveClock: false,
         country: b.country || '',
         items: (b.items && b.items.length) ? b.items.map(i => ({
           name: i.name, qty: i.qty, unit: i.unit || 'PCS', price: i.price, disc: i.disc || 0, tax: i.tax || 0, amount: i.amount
@@ -1724,6 +2113,11 @@
     function loadTabIntoForm(idx) {
       const st = saleTabs[idx];
       if (!st) return;
+
+      isLiveClockActive = st.isLiveClock !== undefined ? Boolean(st.isLiveClock) : true;
+      if (isLiveClockActive) {
+        st.billTime = currentTimeHHMMSS();
+      }
 
       document.getElementById('partyName').value = st.partyName;
       document.getElementById('partyPhone').value = st.partyPhone;
@@ -2119,6 +2513,7 @@
       st.billNumber = document.getElementById('billNumber').value;
       st.billDate = document.getElementById('billDate').value;
       st.billTime = document.getElementById('billTime').value;
+      st.isLiveClock = isLiveClockActive;
       st.country = document.getElementById('stateOfSupply').value;
       st.roundOff = document.getElementById('roundOffCheck').checked;
       st.manualAdj = Number(document.getElementById('manualAdjInput').value || 0);
@@ -2150,7 +2545,7 @@
       const phone = st.partyPhone.trim();
       const billNo = st.billNumber.trim();
       const date = st.billDate || todayISO();
-      const time = shouldPrint ? currentTimeHHMMSS() : (st.billTime || currentTimeHHMMSS());
+      const time = isLiveClockActive ? currentTimeHHMMSS() : (st.billTime || currentTimeHHMMSS());
       const total = Number(document.getElementById('grandTotalInput').value || 0);
 
       if (!partyName) return alert('Please enter Party (Customer) Name.');
@@ -2224,6 +2619,7 @@
     // Init
     refreshDatalists();
     updateTimeModeButtonsUI();
+    renderCalcHistory();
     renderDashboard();
   </script>
 </body>
