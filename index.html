@@ -489,7 +489,7 @@
     }
     .party-row {
       display: grid;
-      grid-template-columns: 1.15fr 1fr 24px 1.15fr;
+      grid-template-columns: 1.25fr 1fr 18px 1.15fr;
       gap: 10px;
       align-items: start;
     }
@@ -497,7 +497,7 @@
       .party-row { grid-template-columns: 1fr; gap: 12px; }
       .gap-spacer { display: none; }
     }
-    .field-group { display: flex; flex-direction: column; gap: 4px; }
+    .field-group { display: flex; flex-direction: column; gap: 4px; position: relative; }
     .field-group label { font-size: 12px; font-weight: 600; color: #475569; }
     .field-group input, .field-group select, .field-group textarea {
       padding: 9px 10px;
@@ -512,7 +512,78 @@
       border-color: #2563eb;
       box-shadow: 0 0 0 2px rgba(37,99,235,0.12);
     }
-    .bal-hint { font-size: 11px; font-weight: 700; color: #dc2626; margin-top: 2px; }
+
+    /* Customer Search Dropdown on Party (Customer Name) */
+    .party-search-dropdown {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      margin-top: 3px;
+      background: #fff;
+      border: 1px solid #93c5fd;
+      border-radius: 8px;
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.16);
+      z-index: 60;
+      max-height: 230px;
+      overflow-y: auto;
+    }
+    .party-search-dropdown.open {
+      display: block;
+    }
+    .party-search-item {
+      padding: 8px 11px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .party-search-item:last-child {
+      border-bottom: none;
+    }
+    .party-search-item:hover {
+      background: #eff6ff;
+    }
+    .party-item-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .party-item-sub {
+      font-size: 11px;
+      color: #475569;
+      margin-top: 2px;
+    }
+    .party-item-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 10px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      white-space: nowrap;
+    }
+    .party-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 2px;
+      flex-wrap: wrap;
+    }
+    .bal-hint { font-size: 11px; font-weight: 700; color: #dc2626; }
+    .reg-customer-badge {
+      font-size: 10px;
+      font-weight: 700;
+      color: #15803d;
+      background: #dcfce7;
+      padding: 1px 7px;
+      border-radius: 10px;
+    }
+
     .bill-meta { display: flex; flex-direction: column; gap: 10px; }
     .meta-row { display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 8px; }
     .meta-row label { font-size: 12px; color: #64748b; text-align: right; font-weight: 600; }
@@ -1104,10 +1175,21 @@
     <div class="sale-body">
       <div class="sale-top-grid">
         <div class="party-row">
-          <div class="field-group">
+          <div class="field-group" id="partySearchGroup">
             <label>Party (Customer Name) *</label>
-            <input type="text" id="partyName" placeholder="Enter Customer Name" oninput="syncActiveTabState()" />
-            <div class="bal-hint" id="partyBalHint">BAL: ₹ 0</div>
+            <input
+              type="text"
+              id="partyName"
+              placeholder="Name or Mobile No. search..."
+              autocomplete="off"
+              onfocus="handlePartySearchInput()"
+              oninput="handlePartySearchInput()"
+            />
+            <div id="partySearchDropdown" class="party-search-dropdown"></div>
+            <div class="party-status-row">
+              <div class="bal-hint" id="partyBalHint">BAL: ₹ 0</div>
+              <span class="reg-customer-badge" id="regularCustomerBadge" style="display:none;">Regular Customer</span>
+            </div>
           </div>
           <div class="field-group">
             <label>Phone No. (Optional)</label>
@@ -1418,6 +1500,7 @@
     const STORAGE_BIZ_EMAIL = 'billing_app_biz_email_v1';
     const STORAGE_TIME_MODE = 'billing_app_time_mode_v1';
     const STORAGE_CALC_HIST = 'billing_app_calc_history_v1';
+    const STORAGE_CUSTOMERS = 'billing_app_customers_v1';
 
     function safeJsonParse(key, fallback) {
       try {
@@ -1432,6 +1515,9 @@
 
     let bills = safeJsonParse(STORAGE_BILLS, []);
     if (!Array.isArray(bills)) bills = [];
+
+    let regularCustomers = safeJsonParse(STORAGE_CUSTOMERS, []);
+    if (!Array.isArray(regularCustomers)) regularCustomers = [];
 
     let catalog = safeJsonParse(STORAGE_CATALOG, null);
     let permanentDescription = localStorage.getItem(STORAGE_PERM_DESC) || '';
@@ -1468,6 +1554,7 @@
     function saveStorage() {
       try {
         localStorage.setItem(STORAGE_BILLS, JSON.stringify(bills));
+        localStorage.setItem(STORAGE_CUSTOMERS, JSON.stringify(regularCustomers));
         localStorage.setItem(STORAGE_CATALOG, JSON.stringify(catalog));
         localStorage.setItem(STORAGE_PERM_DESC, permanentDescription);
         localStorage.setItem(STORAGE_BIZ_NAME, permanentBizName);
@@ -1479,6 +1566,181 @@
         console.error(err);
       }
     }
+
+    /* ---------------- REGULAR CUSTOMERS & LIVE SEARCH (NAME OR NUMBER) ---------------- */
+    function normalizePhone(ph) {
+      return String(ph || '').replace(/\D/g, '');
+    }
+
+    function registerRegularCustomer(name, phone) {
+      const cleanName = String(name || '').trim();
+      const cleanPhone = String(phone || '').trim();
+      const digits = normalizePhone(cleanPhone);
+      if (!cleanName && !digits) return;
+
+      const idx = regularCustomers.findIndex(c => {
+        const cDigits = normalizePhone(c.phone);
+        if (digits && cDigits && cDigits === digits) return true;
+        if (cleanName && c.name.toLowerCase() === cleanName.toLowerCase()) return true;
+        return false;
+      });
+
+      if (idx >= 0) {
+        if (cleanName) regularCustomers[idx].name = cleanName;
+        if (cleanPhone) regularCustomers[idx].phone = cleanPhone;
+        regularCustomers[idx].lastBillAt = Date.now();
+      } else {
+        regularCustomers.unshift({
+          id: 'cust_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name: cleanName || cleanPhone,
+          phone: cleanPhone,
+          createdAt: Date.now(),
+          lastBillAt: Date.now()
+        });
+      }
+      saveStorage();
+    }
+
+    function getCustomerDirectory() {
+      const map = new Map();
+
+      const upsert = (name, phone, balanceDue = 0, isRegistered = false) => {
+        const cleanName = String(name || '').trim();
+        const cleanPhone = String(phone || '').trim();
+        const digits = normalizePhone(cleanPhone);
+        const key = digits ? `ph:${digits}` : (cleanName ? `nm:${cleanName.toLowerCase()}` : '');
+        if (!key) return;
+
+        const existing = map.get(key);
+        if (existing) {
+          if (cleanName) existing.name = cleanName;
+          if (cleanPhone) existing.phone = cleanPhone;
+          existing.billCount += 1;
+          existing.totalBalance += Number(balanceDue || 0);
+          if (isRegistered) existing.isRegular = true;
+        } else {
+          map.set(key, {
+            key,
+            name: cleanName || cleanPhone,
+            phone: cleanPhone,
+            digits,
+            billCount: isRegistered ? 0 : 1,
+            totalBalance: Number(balanceDue || 0),
+            isRegular: isRegistered
+          });
+        }
+      };
+
+      regularCustomers.forEach(c => upsert(c.name, c.phone, 0, true));
+
+      bills.forEach(b => {
+        const digits = normalizePhone(b.phone);
+        const nameKey = (b.partyName || '').trim().toLowerCase();
+        const matchKey = digits && map.has(`ph:${digits}`)
+          ? `ph:${digits}`
+          : (nameKey && map.has(`nm:${nameKey}`) ? `nm:${nameKey}` : null);
+
+        if (matchKey) {
+          const item = map.get(matchKey);
+          if (b.partyName && b.partyName.trim()) item.name = b.partyName.trim();
+          if (b.phone && b.phone.trim()) item.phone = b.phone.trim();
+          item.billCount += 1;
+          item.totalBalance += Number(b.balance || 0);
+        } else {
+          upsert(b.partyName, b.phone, b.balance, false);
+        }
+      });
+
+      return [...map.values()];
+    }
+
+    function findMatchingCustomerByInput(rawVal) {
+      const q = String(rawVal || '').trim().toLowerCase();
+      const qDigits = normalizePhone(rawVal);
+      if (!q && !qDigits) return [];
+
+      const dir = getCustomerDirectory();
+      return dir.filter(c => {
+        const nMatch = q && c.name.toLowerCase().includes(q);
+        const pMatch = qDigits && c.digits.includes(qDigits);
+        const rawPhoneMatch = q && c.phone.toLowerCase().includes(q);
+        return nMatch || pMatch || rawPhoneMatch;
+      }).slice(0, 8);
+    }
+
+    function updateRegularCustomerIndicator() {
+      const nameVal = (document.getElementById('partyName')?.value || '').trim().toLowerCase();
+      const phoneDigits = normalizePhone(document.getElementById('partyPhone')?.value || '');
+      const badge = document.getElementById('regularCustomerBadge');
+      if (!badge) return;
+
+      const isKnown = getCustomerDirectory().some(c =>
+        (phoneDigits && c.digits === phoneDigits) ||
+        (nameVal && c.name.toLowerCase() === nameVal)
+      );
+      badge.style.display = isKnown ? 'inline-block' : 'none';
+    }
+
+    function renderPartySearchDropdown() {
+      const dropdown = document.getElementById('partySearchDropdown');
+      const inputEl = document.getElementById('partyName');
+      if (!dropdown || !inputEl) return;
+
+      const matches = findMatchingCustomerByInput(inputEl.value);
+      if (!matches.length) {
+        dropdown.classList.remove('open');
+        dropdown.innerHTML = '';
+        return;
+      }
+
+      dropdown.innerHTML = matches.map((m, i) => `
+        <div class="party-search-item" data-idx="${i}" onmousedown="selectCustomerFromDropdown(event, ${i})">
+          <div>
+            <div class="party-item-name">${escapeHtml(m.name)}</div>
+            <div class="party-item-sub">
+              ${m.phone ? `📞 ${escapeHtml(m.phone)}` : 'No phone saved'}
+              ${m.billCount > 0 ? ` • ${m.billCount} bill${m.billCount > 1 ? 's' : ''}` : ''}
+              ${m.totalBalance > 0 ? ` • <span style="color:#dc2626; font-weight:700;">Due: ${formatINR(m.totalBalance)}</span>` : ''}
+            </div>
+          </div>
+          <span class="party-item-tag">${m.isRegular || m.billCount > 0 ? 'AUTO-FILL' : 'MATCH'}</span>
+        </div>
+      `).join('');
+
+      dropdown._matches = matches;
+      dropdown.classList.add('open');
+    }
+
+    function selectCustomerFromDropdown(e, idx) {
+      e.preventDefault();
+      const dropdown = document.getElementById('partySearchDropdown');
+      const matches = dropdown?._matches || [];
+      const chosen = matches[idx];
+      if (!chosen) return;
+
+      document.getElementById('partyName').value = chosen.name || '';
+      if (chosen.phone) {
+        document.getElementById('partyPhone').value = chosen.phone;
+      }
+
+      dropdown.classList.remove('open');
+      updateRegularCustomerIndicator();
+      syncActiveTabState();
+    }
+
+    function handlePartySearchInput() {
+      renderPartySearchDropdown();
+      updateRegularCustomerIndicator();
+      syncActiveTabState();
+    }
+
+    document.addEventListener('click', (e) => {
+      const grp = document.getElementById('partySearchGroup');
+      const dd = document.getElementById('partySearchDropdown');
+      if (dd && (!grp || !grp.contains(e.target))) {
+        dd.classList.remove('open');
+      }
+    });
 
     function focusSaleSection() {
       document.getElementById('saleScreen').style.display = 'none';
@@ -2462,6 +2724,9 @@
 
       document.getElementById('partyName').value = st.partyName || '';
       document.getElementById('partyPhone').value = st.partyPhone || '';
+      document.getElementById('partySearchDropdown').classList.remove('open');
+      updateRegularCustomerIndicator();
+
       document.getElementById('staffName').value = st.staffName || '';
       document.getElementById('billNumber').value = st.billNumber || String(getNextBillNo());
       document.getElementById('billDate').value = st.billDate || todayISO();
@@ -2894,6 +3159,8 @@
 
       if (!partyName) return alert('Please enter Party (Customer) Name.');
       if (total <= 0) return alert('Please add at least one item with amount.');
+
+      registerRegularCustomer(partyName, phone);
 
       const { effectiveReceived, balance } = computeEffectiveReceivedAndBalance(total);
       const cleanedItems = st.items.filter(i => i.name.trim() !== '' || Number(i.amount || 0) > 0);
