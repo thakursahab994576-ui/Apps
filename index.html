@@ -3,10 +3,97 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Billing & Sale Invoices App</title>
+  <title>Billing & Inventory Management App</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
     body { background: #f2f4f7; color: #1f2937; font-size: 14px; }
+
+    /* App Shell with Left Sidebar */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+    .left-sidebar {
+      width: 224px;
+      flex-shrink: 0;
+      background: #0f172a;
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 40;
+      border-right: 1px solid #1e293b;
+    }
+    .sidebar-brand {
+      padding: 15px 16px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+      border-bottom: 1px solid #1e293b;
+      letter-spacing: 0.3px;
+    }
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      padding: 8px 8px;
+      gap: 4px;
+    }
+    .nav-item-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      padding: 10px 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      transition: 0.15s;
+      white-space: nowrap;
+    }
+    .nav-item-btn:hover {
+      background: #1e293b;
+      color: #fff;
+    }
+    .nav-item-btn.active {
+      background: #2563eb;
+      color: #fff;
+    }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (max-width: 780px) {
+      .app-shell { flex-direction: column; }
+      .left-sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        border-right: none;
+        border-bottom: 1px solid #1e293b;
+      }
+      .sidebar-nav {
+        flex-direction: row;
+        overflow-x: auto;
+        padding: 8px;
+      }
+      .nav-item-btn {
+        width: auto;
+        padding: 8px 11px;
+        font-size: 12px;
+      }
+    }
 
     /* Top Bar */
     .topbar {
@@ -158,18 +245,19 @@
     }
 
     /* Summary Card */
-    .container { padding: 16px 18px; max-width: 1400px; margin: 0 auto; }
+    .container { padding: 16px 18px; max-width: 1400px; width: 100%; margin: 0 auto; }
     .summary-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; align-items: stretch; }
     .summary-card {
       background: #fff;
       border: 1px solid #e5e7eb;
       border-radius: 10px;
       padding: 16px 20px;
-      min-width: 280px;
+      min-width: 240px;
+      flex: 1;
       box-shadow: 0 1px 2px rgba(0,0,0,0.04);
     }
     .summary-label { font-size: 13px; color: #6b7280; font-weight: 500; }
-    .summary-amount { font-size: 28px; font-weight: 800; color: #111827; margin: 6px 0 8px; }
+    .summary-amount { font-size: 26px; font-weight: 800; color: #111827; margin: 6px 0 8px; }
     .summary-sub {
       font-size: 13px;
       color: #4b5563;
@@ -183,13 +271,14 @@
     .text-red { color: #dc2626; }
     .divider-v { width: 1px; height: 14px; background: #d1d5db; display: inline-block; }
 
-    /* Transactions Table */
+    /* Transactions & Section Cards */
     .card {
       background: #fff;
       border: 1px solid #e5e7eb;
       border-radius: 10px;
       overflow: visible;
       box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+      margin-bottom: 16px;
     }
     .card-header {
       padding: 12px 16px;
@@ -201,8 +290,8 @@
       gap: 10px;
     }
     .card-title { font-size: 15px; font-weight: 700; color: #111827; }
-    .table-wrap { width: 100%; overflow-x: auto; min-height: 160px; }
-    table { width: 100%; border-collapse: collapse; min-width: 760px; }
+    .table-wrap { width: 100%; overflow-x: auto; min-height: 120px; }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; }
     th, td {
       padding: 11px 14px;
       text-align: left;
@@ -211,6 +300,28 @@
     }
     th { background: #f8fafc; color: #64748b; font-weight: 600; white-space: nowrap; }
     tbody tr:hover { background: #f8fafc; }
+    .low-stock-row { background: #fef2f2 !important; }
+    .red-mark-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #dc2626;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 10px;
+    }
+    .ok-stock-badge {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 10px;
+    }
+
     .badge {
       display: inline-block;
       padding: 3px 9px;
@@ -221,6 +332,39 @@
     .badge-paid { background: #dcfce7; color: #166534; }
     .badge-partial { background: #fef3c7; color: #92400e; }
     .badge-unpaid { background: #fee2e2; color: #991b1b; }
+
+    /* Form Grid for Stock & Incentive */
+    .form-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      padding: 16px;
+    }
+    .field-group { display: flex; flex-direction: column; gap: 4px; }
+    .field-group label { font-size: 12px; font-weight: 600; color: #475569; }
+    .field-group input, .field-group select, .field-group textarea {
+      padding: 9px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      font-size: 13px;
+      outline: none;
+      background: #fff;
+      width: 100%;
+    }
+    .field-group input:focus, .field-group select:focus, .field-group textarea:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37,99,235,0.12);
+    }
+    .gst-preview-banner {
+      margin: 0 16px 14px;
+      padding: 10px 14px;
+      border-radius: 7px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      font-size: 12px;
+      color: #1e3a8a;
+      font-weight: 600;
+    }
 
     /* Three Dots Action Menu */
     .dots-btn {
@@ -264,7 +408,7 @@
 
     .empty-state {
       text-align: center;
-      padding: 50px 20px;
+      padding: 40px 20px;
       color: #6b7280;
     }
     .empty-state h4 { color: #374151; margin: 8px 0 4px; font-size: 15px; }
@@ -403,21 +547,6 @@
     @media (max-width: 720px) {
       .party-row { grid-template-columns: 1fr; gap: 12px; }
       .gap-spacer { display: none; }
-    }
-    .field-group { display: flex; flex-direction: column; gap: 4px; }
-    .field-group label { font-size: 12px; font-weight: 600; color: #475569; }
-    .field-group input, .field-group select, .field-group textarea {
-      padding: 9px 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 5px;
-      font-size: 13px;
-      outline: none;
-      background: #fff;
-      width: 100%;
-    }
-    .field-group input:focus, .field-group select:focus, .field-group textarea:focus {
-      border-color: #2563eb;
-      box-shadow: 0 0 0 2px rgba(37,99,235,0.12);
     }
     .bal-hint { font-size: 11px; font-weight: 700; color: #dc2626; margin-top: 2px; }
     .bill-meta { display: flex; flex-direction: column; gap: 10px; }
@@ -665,6 +794,38 @@
     .modal-footer { padding: 12px 18px; border-top: 1px solid #e5e7eb; display: flex; justify-content: flex-end; gap: 8px; }
     .close-btn { background: none; border: none; font-size: 20px; cursor: pointer; color: #64748b; }
 
+    /* Support Icon Buttons (Hidden Email & WhatsApp Details) */
+    .support-icon-grid {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      padding: 18px 8px;
+      flex-wrap: wrap;
+    }
+    .support-app-btn {
+      width: 92px;
+      height: 92px;
+      border-radius: 18px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .support-app-btn:hover {
+      background: #eff6ff;
+      border-color: #2563eb;
+      transform: translateY(-2px);
+    }
+
     /* Professional Calculator */
     .pro-calc-layout {
       display: grid;
@@ -824,111 +985,453 @@
     @media print {
       .no-print { display: none !important; }
       body { background: #fff; }
-      #dashboardScreen, #saleScreen, .modal-backdrop { display: none !important; }
+      .app-shell, #saleScreen, .modal-backdrop { display: none !important; }
       #printInvoiceView { display: block !important; border: none; margin: 0; padding: 10px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- ==================== DASHBOARD SCREEN ==================== -->
-  <div id="dashboardScreen">
-    <div class="topbar no-print">
-      <div class="brand">BILLING SOLUTIONS</div>
-      <div class="search-box">
-        <input type="text" id="globalSearch" placeholder="Search Transactions (Party, Bill No, Payment...)" oninput="renderDashboard()" />
-      </div>
-      <div class="top-actions">
-        <button class="btn btn-sale-soft" onclick="openSaleScreen()">+ Add Sale</button>
-        <button type="button" class="btn-calc-icon" title="Open Professional Calculator" onclick="openCalcModal()">
-          <svg width="24" height="24" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="24" cy="24" r="23" fill="#e5e7eb" />
-            <circle cx="15" cy="15" r="5.5" fill="#ffffff" />
-            <path d="M12.8 12.8L17.2 17.2M17.2 12.8L12.8 17.2" stroke="#111827" stroke-width="2" stroke-linecap="round" />
-            <circle cx="15" cy="33" r="5.5" fill="#ffffff" />
-            <line x1="12" y1="33" x2="18" y2="33" stroke="#111827" stroke-width="2" stroke-linecap="round" />
-            <circle cx="15" cy="29.8" r="1.2" fill="#111827" />
-            <circle cx="15" cy="36.2" r="1.2" fill="#111827" />
-            <rect x="24" y="10" width="12" height="28" rx="6" fill="#ea580c" />
-            <line x1="27.2" y1="22.2" x2="32.8" y2="22.2" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
-            <line x1="27.2" y1="25.8" x2="32.8" y2="25.8" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
-          </svg>
+  <div class="app-shell">
+    <!-- ==================== LEFT SIDEBAR (ALL 8 FUNCTIONS IN ONE COLUMN) ==================== -->
+    <aside class="left-sidebar no-print">
+      <div class="sidebar-brand">BILLING & STOCK</div>
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-item-btn" id="nav-add-stock" onclick="selectSidebarSection('add-stock')">
+          <span>📦</span> <span>Add Stock</span>
         </button>
-        <button class="btn btn-outline" onclick="openStaffModal()">Staff</button>
-        <button class="btn btn-outline" onclick="openCatalogModal()">+ Add Item</button>
-      </div>
-    </div>
+        <button type="button" class="nav-item-btn" id="nav-view-stock" onclick="selectSidebarSection('view-stock')">
+          <span>📋</span> <span>View Stock</span>
+        </button>
+        <button type="button" class="nav-item-btn" id="nav-view-sale" onclick="selectSidebarSection('view-sale')">
+          <span>📊</span> <span>View Sale</span>
+        </button>
+        <button type="button" class="nav-item-btn active" id="nav-sale" onclick="selectSidebarSection('sale')">
+          <span>🧾</span> <span>Sale</span>
+        </button>
+        <button type="button" class="nav-item-btn" id="nav-staff-incentive" onclick="selectSidebarSection('staff-incentive')">
+          <span>🎯</span> <span>Staff Incentive</span>
+        </button>
+        <button type="button" class="nav-item-btn" id="nav-customer" onclick="selectSidebarSection('customer')">
+          <span>👥</span> <span>Customer</span>
+        </button>
+        <button type="button" class="nav-item-btn" id="nav-calculator" onclick="selectSidebarSection('calculator')">
+          <span>🧮</span> <span>Calculator</span>
+        </button>
+        <button type="button" class="nav-item-btn" id="nav-support" onclick="selectSidebarSection('support')">
+          <span>🎧</span> <span>Customer Support</span>
+        </button>
+      </nav>
+    </aside>
 
-    <div class="page-header no-print">
-      <div class="page-title">Sale Invoices</div>
-      <button class="btn btn-sale-solid" onclick="openSaleScreen()">+ Add Sale</button>
-    </div>
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <div class="main-content">
 
-    <div class="filter-bar no-print">
-      <strong>Filter by:</strong>
-      <select id="dateFilterPreset" class="filter-pill" onchange="applyPresetDate()">
-        <option value="today">Today</option>
-        <option value="month">This Month</option>
-        <option value="all" selected>All Time</option>
-      </select>
-      <input type="date" id="filterFrom" class="filter-pill" onchange="renderDashboard()" />
-      <span>To</span>
-      <input type="date" id="filterTo" class="filter-pill" onchange="renderDashboard()" />
-      <button class="btn btn-outline btn-sm" onclick="exportExcel()">Export Excel</button>
-      <button class="btn btn-outline btn-sm" onclick="printDashboardReport()">Print Report</button>
-    </div>
+      <!-- 4. SALE DASHBOARD SCREEN -->
+      <div id="dashboardScreen">
+        <div class="topbar no-print">
+          <div class="brand">BILLING SOLUTIONS</div>
+          <div class="search-box">
+            <input type="text" id="globalSearch" placeholder="Search Transactions (Party, Bill No, Payment...)" oninput="renderDashboard()" />
+          </div>
+          <div class="top-actions">
+            <button type="button" class="btn btn-sale-soft" onclick="openSaleScreen()">+ Add Sale</button>
+            <button type="button" class="btn-calc-icon" title="Open Professional Calculator" onclick="openCalcModal()">
+              <svg width="24" height="24" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="24" cy="24" r="23" fill="#e5e7eb" />
+                <circle cx="15" cy="15" r="5.5" fill="#ffffff" />
+                <path d="M12.8 12.8L17.2 17.2M17.2 12.8L12.8 17.2" stroke="#111827" stroke-width="2" stroke-linecap="round" />
+                <circle cx="15" cy="33" r="5.5" fill="#ffffff" />
+                <line x1="12" y1="33" x2="18" y2="33" stroke="#111827" stroke-width="2" stroke-linecap="round" />
+                <circle cx="15" cy="29.8" r="1.2" fill="#111827" />
+                <circle cx="15" cy="36.2" r="1.2" fill="#111827" />
+                <rect x="24" y="10" width="12" height="28" rx="6" fill="#ea580c" />
+                <line x1="27.2" y1="22.2" x2="32.8" y2="22.2" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+                <line x1="27.2" y1="25.8" x2="32.8" y2="25.8" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+              </svg>
+            </button>
+            <button type="button" class="btn btn-outline" onclick="openStaffModal()">Staff</button>
+            <button type="button" class="btn btn-outline" onclick="openCatalogModal()">+ Add Item</button>
+          </div>
+        </div>
 
-    <div class="container">
-      <div class="summary-row">
-        <div class="summary-card">
-          <div class="summary-label">Total Sales Amount</div>
-          <div class="summary-amount" id="dashTotalSales">₹ 0</div>
-          <div class="summary-sub">
-            <span>Received: <strong class="text-green" id="dashReceived">₹ 0</strong></span>
-            <span class="divider-v"></span>
-            <span>Balance: <strong class="text-red" id="dashBalance">₹ 0</strong></span>
+        <div class="page-header no-print">
+          <div class="page-title">Sale Invoices</div>
+          <button type="button" class="btn btn-sale-solid" onclick="openSaleScreen()">+ Add Sale</button>
+        </div>
+
+        <div class="filter-bar no-print">
+          <strong>Filter by:</strong>
+          <select id="dateFilterPreset" class="filter-pill" onchange="applyPresetDate()">
+            <option value="today">Today</option>
+            <option value="month">This Month</option>
+            <option value="all" selected>All Time</option>
+          </select>
+          <input type="date" id="filterFrom" class="filter-pill" onchange="renderDashboard()" />
+          <span>To</span>
+          <input type="date" id="filterTo" class="filter-pill" onchange="renderDashboard()" />
+          <button type="button" class="btn btn-outline btn-sm" onclick="exportExcel()">Export Excel</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="printDashboardReport()">Print Report</button>
+        </div>
+
+        <div class="container">
+          <div class="summary-row">
+            <div class="summary-card">
+              <div class="summary-label">Total Sales Amount</div>
+              <div class="summary-amount" id="dashTotalSales">₹ 0</div>
+              <div class="summary-sub">
+                <span>Received: <strong class="text-green" id="dashReceived">₹ 0</strong></span>
+                <span class="divider-v"></span>
+                <span>Balance: <strong class="text-red" id="dashBalance">₹ 0</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Transactions</div>
+              <div id="txnCount" style="font-size:12px; color:#64748b;">0 invoices</div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Invoice No</th>
+                    <th>Party Name</th>
+                    <th>Phone</th>
+                    <th>Payment Type</th>
+                    <th>Amount</th>
+                    <th>Balance</th>
+                    <th>Status</th>
+                    <th class="no-print">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="txnBody"></tbody>
+              </table>
+              <div id="emptyState" class="empty-state">
+                <div style="font-size:32px;">⚠️</div>
+                <h4>No Transaction Found</h4>
+                <p>Click <strong>+ Add Sale</strong> to create your first bill.</p>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">Transactions</div>
-          <div id="txnCount" style="font-size:12px; color:#64748b;">0 invoices</div>
+      <!-- 1. ADD STOCK SECTION -->
+      <div id="addStockScreen" style="display:none;">
+        <div class="page-header no-print">
+          <div class="page-title">Add Stock (Purchase & Pricing)</div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="selectSidebarSection('view-stock')">View Stock →</button>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Invoice No</th>
-                <th>Party Name</th>
-                <th>Phone</th>
-                <th>Payment Type</th>
-                <th>Amount</th>
-                <th>Balance</th>
-                <th>Status</th>
-                <th class="no-print">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="txnBody"></tbody>
-          </table>
-          <div id="emptyState" class="empty-state">
-            <div style="font-size:32px;">⚠️</div>
-            <h4>No Transaction Found</h4>
-            <p>Click <strong>+ Add Sale</strong> to create your first bill.</p>
+        <div class="container">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">New Stock Entry</div>
+            </div>
+            <div class="form-grid-4">
+              <div class="field-group">
+                <label>Item Name *</label>
+                <input type="text" id="stkItemName" placeholder="e.g., T-Shirt" oninput="updateStockGstPreview()" />
+              </div>
+              <div class="field-group">
+                <label>Purchase Price (₹) *</label>
+                <input type="number" id="stkPurchasePrice" placeholder="500" min="0" step="any" oninput="updateStockGstPreview()" />
+              </div>
+              <div class="field-group">
+                <label>Sale Price (₹) *</label>
+                <input type="number" id="stkSalePrice" placeholder="1000" min="0" step="any" oninput="updateStockGstPreview()" />
+              </div>
+              <div class="field-group">
+                <label>Stock Qty *</label>
+                <input type="number" id="stkQty" placeholder="50" min="0" step="any" />
+              </div>
+              <div class="field-group">
+                <label>Unit</label>
+                <select id="stkUnit">
+                  <option value="PCS">PCS</option>
+                  <option value="PAIR">PAIR</option>
+                  <option value="BOX">BOX</option>
+                  <option value="NONE">NONE</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label>GST % (Use - for Less, e.g. -5 or 5)</label>
+                <input type="number" id="stkGst" placeholder="-5 or 5" step="any" oninput="updateStockGstPreview()" />
+              </div>
+            </div>
+            <div class="gst-preview-banner" id="stkGstPreview">
+              GST Rule: Minus sign (-5) means GST is deducted so final sale price matches ₹1000 (Base ₹952.38 + GST -₹47.62). Without minus sign (5), GST is added on top.
+            </div>
+            <div style="padding:0 16px 16px; display:flex; gap:10px; justify-content:flex-end;">
+              <button type="button" class="btn btn-primary" onclick="saveStockEntry()">+ Add to Stock</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Recent Added Stock Entries</div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Item Name</th>
+                    <th>Purchase Price</th>
+                    <th>Sale Price</th>
+                    <th>GST %</th>
+                    <th>Added Qty</th>
+                    <th>Unit</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="addStockHistoryBody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
+
+      <!-- 2. VIEW STOCK SECTION -->
+      <div id="viewStockScreen" style="display:none;">
+        <div class="page-header no-print">
+          <div class="page-title">View Stock (Live Inventory & Low Stock Alert)</div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="selectSidebarSection('add-stock')">+ Add Stock</button>
+        </div>
+        <div class="container">
+          <div class="summary-row">
+            <div class="summary-card">
+              <div class="summary-label">Total Stock Added</div>
+              <div class="summary-amount" id="viewStkAddedTotal">0</div>
+            </div>
+            <div class="summary-card">
+              <div class="summary-label">Total Sold Qty</div>
+              <div class="summary-amount text-red" id="viewStkSoldTotal">0</div>
+            </div>
+            <div class="summary-card">
+              <div class="summary-label">Remaining Stock</div>
+              <div class="summary-amount text-green" id="viewStkLeftTotal">0</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Stock Summary (Red Mark when Remaining ≤ 10)</div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Item Name</th>
+                    <th>Added Qty</th>
+                    <th>Sold Qty</th>
+                    <th>Remaining Qty</th>
+                    <th>Purchase Rate</th>
+                    <th>Sale Price</th>
+                    <th>GST %</th>
+                    <th>Stock Status</th>
+                  </tr>
+                </thead>
+                <tbody id="viewStockBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. VIEW SALE SECTION -->
+      <div id="viewSaleScreen" style="display:none;">
+        <div class="page-header no-print">
+          <div class="page-title">View Sale (Day / Month / Year Wise)</div>
+          <button type="button" class="btn btn-sale-solid btn-sm" onclick="openSaleScreen()">+ Add Sale</button>
+        </div>
+        <div class="filter-bar no-print">
+          <strong>Period:</strong>
+          <select id="vsPeriodType" class="filter-pill" onchange="renderViewSale()">
+            <option value="day" selected>Day Wise</option>
+            <option value="month">Month Wise</option>
+            <option value="year">Year Wise</option>
+          </select>
+          <input type="date" id="vsDateFilter" class="filter-pill" onchange="renderViewSale()" />
+          <input type="month" id="vsMonthFilter" class="filter-pill" style="display:none;" onchange="renderViewSale()" />
+          <select id="vsYearFilter" class="filter-pill" style="display:none;" onchange="renderViewSale()"></select>
+        </div>
+        <div class="container">
+          <div class="summary-row">
+            <div class="summary-card">
+              <div class="summary-label">Filtered Sales Total</div>
+              <div class="summary-amount" id="vsTotalAmt">₹ 0</div>
+              <div class="summary-sub">
+                <span>Bills: <strong id="vsBillCount">0</strong></span>
+                <span class="divider-v"></span>
+                <span>Received: <strong class="text-green" id="vsRecAmt">₹ 0</strong></span>
+                <span class="divider-v"></span>
+                <span>Balance: <strong class="text-red" id="vsBalAmt">₹ 0</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Sales Breakdown</div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Period</th>
+                    <th>Bills Count</th>
+                    <th>Total Sales</th>
+                    <th>Received</th>
+                    <th>Balance</th>
+                  </tr>
+                </thead>
+                <tbody id="vsSummaryBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Matching Sale Bills</div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Invoice No</th>
+                    <th>Customer</th>
+                    <th>Staff</th>
+                    <th>Amount</th>
+                    <th>Received</th>
+                    <th>Balance</th>
+                  </tr>
+                </thead>
+                <tbody id="vsBillsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. STAFF INCENTIVE SECTION -->
+      <div id="staffIncentiveScreen" style="display:none;">
+        <div class="page-header no-print">
+          <div class="page-title">Staff Incentive & Target Tracker</div>
+        </div>
+        <div class="container">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Add / Set Staff Target</div>
+            </div>
+            <div class="form-grid-4">
+              <div class="field-group">
+                <label>Staff Name *</label>
+                <input type="text" id="incStaffName" placeholder="Enter Staff Name" />
+              </div>
+              <div class="field-group">
+                <label>Target Amount (₹) *</label>
+                <input type="number" id="incStaffTarget" placeholder="50000" min="0" step="any" />
+              </div>
+              <div class="field-group">
+                <label>Incentive % (Optional)</label>
+                <input type="number" id="incStaffPct" placeholder="5" min="0" step="any" />
+              </div>
+              <div class="field-group" style="justify-content:flex-end;">
+                <button type="button" class="btn btn-primary" onclick="saveStaffTargetEntry()">Save Staff Target</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Staff Target, Achieved & Backlog Report</div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Staff Name</th>
+                    <th>Bills Count</th>
+                    <th>Target (₹)</th>
+                    <th>Achieved Sale (₹)</th>
+                    <th>Backlog Target (₹)</th>
+                    <th>Est. Incentive (₹)</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="incentiveTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. CUSTOMER DIRECTORY & BILL HISTORY SECTION -->
+      <div id="customerScreen" style="display:none;">
+        <div class="page-header no-print">
+          <div class="page-title">Customers & Old Bills Lookup</div>
+        </div>
+        <div class="filter-bar no-print">
+          <strong>Search:</strong>
+          <input type="text" id="custSearchInput" class="filter-pill" style="min-width:260px;" placeholder="Customer Name, Phone No., or Invoice No..." oninput="renderCustomerSection()" />
+        </div>
+        <div class="container">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Registered Customers</div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Customer Name</th>
+                    <th>Phone No.</th>
+                    <th>Total Bills</th>
+                    <th>Total Business (₹)</th>
+                    <th>Pending Balance (₹)</th>
+                  </tr>
+                </thead>
+                <tbody id="custDirectoryBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Customer Bills History</div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Invoice No</th>
+                    <th>Customer</th>
+                    <th>Phone</th>
+                    <th>Items</th>
+                    <th>Amount</th>
+                    <th>Balance</th>
+                  </tr>
+                </thead>
+                <tbody id="custBillsHistoryBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
     </div>
   </div>
 
   <!-- Shared Action Menu (Three Dots) -->
   <div id="sharedDotsMenu" class="dots-menu no-print">
-    <button class="dots-item" id="menuEditBtn">✏️ Edit</button>
-    <button class="dots-item" id="menuPrintBtn">🖨️ Print</button>
-    <button class="dots-item" id="menuShareBtn">📤 Share</button>
-    <button class="dots-item danger" id="menuDeleteBtn">🗑️ Delete</button>
+    <button type="button" class="dots-item" id="menuEditBtn">✏️ Edit</button>
+    <button type="button" class="dots-item" id="menuPrintBtn">🖨️ Print</button>
+    <button type="button" class="dots-item" id="menuShareBtn">📤 Share</button>
+    <button type="button" class="dots-item danger" id="menuDeleteBtn">🗑️ Delete</button>
   </div>
 
   <!-- ==================== ADD SALE BILLING SCREEN ==================== -->
@@ -949,7 +1452,6 @@
       </div>
 
       <div class="support-center-links">
-        <!-- Permanent Business Number -->
         <span id="bizPhoneDisplayWrap" class="perm-inline-chip" style="display:none;">
           <span>📞 <span id="bizPhoneText"></span></span>
           <button type="button" class="perm-inline-edit" onclick="enableEditBizPhone()">Edit</button>
@@ -960,7 +1462,6 @@
           <button type="button" class="btn btn-primary btn-sm" onclick="saveBizPhone()">Save</button>
         </span>
 
-        <!-- Permanent Business Email -->
         <span id="bizEmailDisplayWrap" class="perm-inline-chip" style="display:none;">
           <span>✉️ <span id="bizEmailText"></span></span>
           <button type="button" class="perm-inline-edit" onclick="enableEditBizEmail()">Edit</button>
@@ -991,7 +1492,6 @@
       </div>
     </div>
 
-    <!-- Multi-Customer Billing Tabs + Blue (+) Button Next to Tabs -->
     <div class="sale-tabs-bar" id="saleTabsBar"></div>
 
     <div class="sale-body">
@@ -1063,7 +1563,6 @@
         </div>
       </div>
 
-      <!-- Product Items Table -->
       <div class="items-card">
         <table class="items-table">
           <thead>
@@ -1093,10 +1592,8 @@
         </div>
       </div>
 
-      <!-- Payment, Description & Totals -->
       <div class="sale-bottom-grid">
         <div style="display:flex; flex-direction:column; gap:14px;">
-          <!-- Payment Types -->
           <div class="field-group">
             <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
               <label>Payment Type</label>
@@ -1105,7 +1602,6 @@
             <div id="paymentSplitsContainer"></div>
           </div>
 
-          <!-- Permanent & Extra Descriptions -->
           <div class="field-group">
             <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
               <label>Description / Notes</label>
@@ -1119,7 +1615,7 @@
             </div>
 
             <div id="permDescEditorWrap" style="margin-top:4px;">
-              <textarea id="permDescInput" rows="2" placeholder="Write note to save permanently across all bills (e.g., No exchange, no refund)..." oninput="syncActiveTabState()"></textarea>
+              <textarea id="permDescInput" rows="2" placeholder="Write note to save permanently across all bills..." oninput="syncActiveTabState()"></textarea>
               <button type="button" class="btn btn-primary btn-sm" style="margin-top:6px;" onclick="savePermanentDesc()">Save Permanently</button>
             </div>
 
@@ -1127,7 +1623,6 @@
           </div>
         </div>
 
-        <!-- Right Totals -->
         <div class="totals-box">
           <div class="total-line">
             <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
@@ -1238,6 +1733,34 @@
     </div>
   </div>
 
+  <!-- 8. CUSTOMER SUPPORT MODAL (ONLY ICONS, EMAIL & WHATSAPP DETAILS HIDDEN) -->
+  <div id="supportModal" class="modal-backdrop">
+    <div class="modal" style="max-width:360px;">
+      <div class="modal-header">
+        <span>Customer Support</span>
+        <button type="button" class="close-btn" onclick="closeModal('supportModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="support-icon-grid">
+          <a href="mailto:vs4539876@gmail.com" class="support-app-btn" title="Send Email">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="2" y="4" width="20" height="16" rx="3" fill="#2563eb"/>
+              <path d="M4 6.5L12 12.5L20 6.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Email</span>
+          </a>
+          <a href="https://wa.me/918865919649" target="_blank" rel="noopener" class="support-app-btn" title="Message on WhatsApp">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="12" r="10" fill="#16a34a"/>
+              <path d="M16.4 14.5C16.2 15 15.3 15.5 14.8 15.6C14.3 15.7 13.7 15.7 11.7 14.9C9.3 13.9 7.8 11.5 7.7 11.3C7.6 11.1 6.8 10 6.8 8.9C6.8 7.8 7.4 7.2 7.6 7C7.8 6.8 8.1 6.7 8.3 6.7H8.9C9.1 6.7 9.4 6.7 9.6 7.2C9.8 7.7 10.3 8.9 10.4 9C10.5 9.1 10.5 9.3 10.4 9.5C10.3 9.7 10.2 9.8 10.1 10C9.9 10.2 9.8 10.3 9.6 10.5C9.5 10.6 9.3 10.8 9.5 11.1C9.7 11.4 10.3 12.4 11.2 13.2C12.4 14.2 13.3 14.5 13.6 14.6C13.9 14.7 14.1 14.7 14.3 14.5C14.5 14.3 15.1 13.6 15.3 13.3C15.5 13 15.7 13.1 16 13.2C16.3 13.3 17.5 13.9 17.7 14C17.9 14.1 18.1 14.2 18.1 14.3C18.1 14.4 16.6 14 16.4 14.5Z" fill="#ffffff"/>
+            </svg>
+            <span>WhatsApp</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="catalogModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-header">
@@ -1305,8 +1828,10 @@
   </div>
 
   <script>
-    const STORAGE_BILLS = 'billing_app_bills_v10';
-    const STORAGE_CATALOG = 'billing_app_catalog_v2';
+    const STORAGE_BILLS = 'billing_app_bills_v11';
+    const STORAGE_CATALOG = 'billing_app_catalog_v3';
+    const STORAGE_STOCK_ENTRIES = 'billing_app_stock_entries_v1';
+    const STORAGE_STAFF_TARGETS = 'billing_app_staff_targets_v1';
     const STORAGE_PERM_DESC = 'billing_app_perm_desc_v2';
     const STORAGE_BIZ_NAME = 'billing_app_biz_name_v1';
     const STORAGE_BIZ_PHONE = 'billing_app_biz_phone_v1';
@@ -1316,6 +1841,9 @@
 
     let bills = JSON.parse(localStorage.getItem(STORAGE_BILLS) || '[]');
     let catalog = JSON.parse(localStorage.getItem(STORAGE_CATALOG) || 'null');
+    let stockEntries = JSON.parse(localStorage.getItem(STORAGE_STOCK_ENTRIES) || '[]');
+    let staffTargets = JSON.parse(localStorage.getItem(STORAGE_STAFF_TARGETS) || '[]');
+
     let permanentDescription = localStorage.getItem(STORAGE_PERM_DESC) || '';
     let permanentBizName = localStorage.getItem(STORAGE_BIZ_NAME) || '';
     let permanentBizPhone = localStorage.getItem(STORAGE_BIZ_PHONE) || '';
@@ -1338,10 +1866,10 @@
 
     if (!catalog) {
       catalog = [
-        { name: 'T-Shirt', price: 799, unit: 'PCS' },
-        { name: 'Shoes', price: 1999, unit: 'PAIR' },
-        { name: 'Tracksuit', price: 1499, unit: 'PCS' },
-        { name: 'Hoodie', price: 1299, unit: 'PCS' }
+        { name: 'T-Shirt', price: 1000, unit: 'PCS', gst: -5, purchasePrice: 500 },
+        { name: 'Shoes', price: 1999, unit: 'PAIR', gst: 5, purchasePrice: 1200 },
+        { name: 'Tracksuit', price: 1499, unit: 'PCS', gst: 5, purchasePrice: 900 },
+        { name: 'Hoodie', price: 1299, unit: 'PCS', gst: 5, purchasePrice: 750 }
       ];
       localStorage.setItem(STORAGE_CATALOG, JSON.stringify(catalog));
     }
@@ -1349,12 +1877,528 @@
     function saveStorage() {
       localStorage.setItem(STORAGE_BILLS, JSON.stringify(bills));
       localStorage.setItem(STORAGE_CATALOG, JSON.stringify(catalog));
+      localStorage.setItem(STORAGE_STOCK_ENTRIES, JSON.stringify(stockEntries));
+      localStorage.setItem(STORAGE_STAFF_TARGETS, JSON.stringify(staffTargets));
       localStorage.setItem(STORAGE_PERM_DESC, permanentDescription);
       localStorage.setItem(STORAGE_BIZ_NAME, permanentBizName);
       localStorage.setItem(STORAGE_BIZ_PHONE, permanentBizPhone);
       localStorage.setItem(STORAGE_BIZ_EMAIL, permanentBizEmail);
       localStorage.setItem(STORAGE_TIME_MODE, timeFormatMode);
       localStorage.setItem(STORAGE_CALC_HIST, JSON.stringify(calcHistory));
+    }
+
+    /* ---------------- LEFT SIDEBAR NAVIGATION ---------------- */
+    function setActiveNavButton(key) {
+      document.querySelectorAll('.nav-item-btn').forEach(btn => btn.classList.remove('active'));
+      const el = document.getElementById('nav-' + key);
+      if (el) el.classList.add('active');
+    }
+
+    function hideAllMainSections() {
+      document.getElementById('saleScreen').style.display = 'none';
+      document.getElementById('dashboardScreen').style.display = 'none';
+      document.getElementById('addStockScreen').style.display = 'none';
+      document.getElementById('viewStockScreen').style.display = 'none';
+      document.getElementById('viewSaleScreen').style.display = 'none';
+      document.getElementById('staffIncentiveScreen').style.display = 'none';
+      document.getElementById('customerScreen').style.display = 'none';
+    }
+
+    function selectSidebarSection(section) {
+      if (section === 'calculator') {
+        openCalcModal();
+        return;
+      }
+      if (section === 'support') {
+        document.getElementById('supportModal').style.display = 'flex';
+        return;
+      }
+
+      setActiveNavButton(section);
+      hideAllMainSections();
+
+      if (section === 'sale') {
+        document.getElementById('dashboardScreen').style.display = 'block';
+        renderDashboard();
+      } else if (section === 'add-stock') {
+        document.getElementById('addStockScreen').style.display = 'block';
+        updateStockGstPreview();
+        renderAddStockHistory();
+      } else if (section === 'view-stock') {
+        document.getElementById('viewStockScreen').style.display = 'block';
+        renderViewStock();
+      } else if (section === 'view-sale') {
+        document.getElementById('viewSaleScreen').style.display = 'block';
+        initViewSaleFilters();
+        renderViewSale();
+      } else if (section === 'staff-incentive') {
+        document.getElementById('staffIncentiveScreen').style.display = 'block';
+        renderStaffIncentiveSection();
+      } else if (section === 'customer') {
+        document.getElementById('customerScreen').style.display = 'block';
+        renderCustomerSection();
+      }
+    }
+
+    /* ---------------- GST HELPER (+ FOR ADD, - FOR LESS IN FINAL AMOUNT) ---------------- */
+    function computeItemAmountWithGst(qty, price, disc, gstSigned) {
+      const q = Number(qty || 0);
+      const p = Number(price || 0);
+      const d = Number(disc || 0);
+      const g = Number(gstSigned || 0);
+
+      const baseAfterDisc = (q * p) * (1 - d / 100);
+      if (g < 0) {
+        // Minus GST means the entered price is inclusive and GST% is deducted from it
+        const absG = Math.abs(g);
+        const netBeforeTax = baseAfterDisc / (1 + absG / 100);
+        const taxDeduction = baseAfterDisc - netBeforeTax;
+        return Math.max(0, baseAfterDisc - taxDeduction);
+      }
+      return Math.max(0, baseAfterDisc * (1 + g / 100));
+    }
+
+    function computeUnitPriceFromTargetAmount(targetAmt, qty, disc, gstSigned) {
+      const q = Math.max(1, Number(qty || 1));
+      const d = Number(disc || 0);
+      const g = Number(gstSigned || 0);
+      const discFactor = 1 - d / 100;
+      if (discFactor <= 0) return 0;
+
+      if (g < 0) {
+        const absG = Math.abs(g);
+        const taxFactor = 1 + absG / 100;
+        const rawUnit = (targetAmt * taxFactor) / (q * discFactor);
+        return Math.round(rawUnit * 100) / 100;
+      }
+      const taxFactor = 1 + g / 100;
+      const denom = q * discFactor * taxFactor;
+      return denom > 0 ? Math.round((targetAmt / denom) * 100) / 100 : 0;
+    }
+
+    /* ---------------- 1. ADD STOCK & 2. VIEW STOCK ---------------- */
+    function updateStockGstPreview() {
+      const salePrice = Number(document.getElementById('stkSalePrice').value || 0);
+      const gst = Number(document.getElementById('stkGst').value || 0);
+      const banner = document.getElementById('stkGstPreview');
+      if (!banner) return;
+
+      if (gst < 0) {
+        const absG = Math.abs(gst);
+        const base = salePrice / (1 + absG / 100);
+        const lessAmt = salePrice - base;
+        banner.textContent = `Minus GST (${gst}%): Sale Price ₹${salePrice.toFixed(2)} → Base ₹${base.toFixed(2)} & GST Less -₹${lessAmt.toFixed(2)} (Net Amount ₹${(salePrice - lessAmt).toFixed(2)}).`;
+      } else if (gst > 0) {
+        const addAmt = salePrice * (gst / 100);
+        banner.textContent = `Plus GST (+${gst}%): Sale Price ₹${salePrice.toFixed(2)} + GST ₹${addAmt.toFixed(2)} = ₹${(salePrice + addAmt).toFixed(2)}.`;
+      } else {
+        banner.textContent = `GST 0%: Final Amount = ₹${salePrice.toFixed(2)}.`;
+      }
+    }
+
+    function saveStockEntry() {
+      const name = document.getElementById('stkItemName').value.trim();
+      const purchasePrice = Number(document.getElementById('stkPurchasePrice').value || 0);
+      const salePrice = Number(document.getElementById('stkSalePrice').value || 0);
+      const qty = Number(document.getElementById('stkQty').value || 0);
+      const unit = document.getElementById('stkUnit').value;
+      const gstRaw = document.getElementById('stkGst').value.trim();
+      const gst = gstRaw === '' ? 0 : Number(gstRaw);
+
+      if (!name) return alert('Please enter Item Name.');
+      if (qty <= 0) return alert('Please enter Stock Qty greater than 0.');
+
+      stockEntries.push({
+        id: 'stk_' + Date.now(),
+        name,
+        purchasePrice,
+        salePrice,
+        qty,
+        unit,
+        gst,
+        date: todayISO()
+      });
+
+      const existingIdx = catalog.findIndex(c => c.name.toLowerCase() === name.toLowerCase());
+      if (existingIdx >= 0) {
+        catalog[existingIdx].price = salePrice;
+        catalog[existingIdx].unit = unit;
+        catalog[existingIdx].gst = gst;
+        catalog[existingIdx].purchasePrice = purchasePrice;
+      } else {
+        catalog.push({ name, price: salePrice, unit, gst, purchasePrice });
+      }
+
+      document.getElementById('stkItemName').value = '';
+      document.getElementById('stkPurchasePrice').value = '';
+      document.getElementById('stkSalePrice').value = '';
+      document.getElementById('stkQty').value = '';
+      document.getElementById('stkGst').value = '';
+
+      saveStorage();
+      refreshDatalists();
+      updateStockGstPreview();
+      renderAddStockHistory();
+    }
+
+    function deleteStockEntry(id) {
+      stockEntries = stockEntries.filter(s => s.id !== id);
+      saveStorage();
+      renderAddStockHistory();
+    }
+
+    function renderAddStockHistory() {
+      const tbody = document.getElementById('addStockHistoryBody');
+      if (!tbody) return;
+      if (stockEntries.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#64748b;">No stock entries added yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = stockEntries.slice().reverse().map(s => `
+        <tr>
+          <td><strong>${escapeHtml(s.name)}</strong></td>
+          <td>${formatINR(s.purchasePrice)}</td>
+          <td>${formatINR(s.salePrice)}</td>
+          <td>${s.gst > 0 ? '+' + s.gst + '%' : (s.gst + '%')}</td>
+          <td><strong>${s.qty}</strong></td>
+          <td>${escapeHtml(s.unit)}</td>
+          <td><button type="button" class="btn btn-danger btn-sm" onclick="deleteStockEntry('${s.id}')">Delete</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function computeSoldQtyByItemMap() {
+      const soldMap = {};
+      bills.forEach(b => {
+        (b.items || []).forEach(item => {
+          const key = (item.name || '').trim().toLowerCase();
+          if (!key) return;
+          soldMap[key] = (soldMap[key] || 0) + Number(item.qty || 0);
+        });
+      });
+      return soldMap;
+    }
+
+    function renderViewStock() {
+      const soldMap = computeSoldQtyByItemMap();
+      const itemMap = {};
+
+      stockEntries.forEach(s => {
+        const key = s.name.trim().toLowerCase();
+        if (!itemMap[key]) {
+          itemMap[key] = {
+            name: s.name,
+            added: 0,
+            purchasePrice: s.purchasePrice,
+            salePrice: s.salePrice,
+            gst: s.gst,
+            unit: s.unit
+          };
+        }
+        itemMap[key].added += Number(s.qty || 0);
+        itemMap[key].purchasePrice = s.purchasePrice;
+        itemMap[key].salePrice = s.salePrice;
+        itemMap[key].gst = s.gst;
+        itemMap[key].unit = s.unit;
+      });
+
+      const list = Object.values(itemMap);
+      let totalAdded = 0, totalSold = 0, totalLeft = 0;
+
+      const tbody = document.getElementById('viewStockBody');
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:#64748b;">No stock available. Use Add Stock first.</td></tr>';
+      } else {
+        tbody.innerHTML = list.map(it => {
+          const sold = Number(soldMap[it.name.trim().toLowerCase()] || 0);
+          const left = it.added - sold;
+          totalAdded += it.added;
+          totalSold += sold;
+          totalLeft += left;
+
+          const isLow = left <= 10;
+          return `
+            <tr class="${isLow ? 'low-stock-row' : ''}">
+              <td><strong>${escapeHtml(it.name)}</strong></td>
+              <td>${it.added} ${escapeHtml(it.unit)}</td>
+              <td>${sold} ${escapeHtml(it.unit)}</td>
+              <td><strong class="${isLow ? 'text-red' : 'text-green'}">${left} ${escapeHtml(it.unit)}</strong></td>
+              <td>${formatINR(it.purchasePrice)}</td>
+              <td>${formatINR(it.salePrice)}</td>
+              <td>${it.gst > 0 ? '+' + it.gst + '%' : (it.gst + '%')}</td>
+              <td>
+                ${isLow
+                  ? `<span class="red-mark-badge">🔴 RED MARK — Low Stock (${left} left)</span>`
+                  : `<span class="ok-stock-badge">In Stock</span>`}
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('viewStkAddedTotal').textContent = totalAdded;
+      document.getElementById('viewStkSoldTotal').textContent = totalSold;
+      document.getElementById('viewStkLeftTotal').textContent = totalLeft;
+    }
+
+    /* ---------------- 3. VIEW SALE (DAY / MONTH / YEAR WISE) ---------------- */
+    function initViewSaleFilters() {
+      const dateEl = document.getElementById('vsDateFilter');
+      const monthEl = document.getElementById('vsMonthFilter');
+      const yearEl = document.getElementById('vsYearFilter');
+      if (!dateEl.value) dateEl.value = todayISO();
+      if (!monthEl.value) monthEl.value = todayISO().slice(0, 7);
+
+      const years = new Set([String(new Date().getFullYear())]);
+      bills.forEach(b => {
+        if (b.date && b.date.length >= 4) years.add(b.date.slice(0, 4));
+      });
+      const currentSelectedYear = yearEl.value || String(new Date().getFullYear());
+      yearEl.innerHTML = [...years].sort().reverse().map(y => `<option value="${y}" ${y === currentSelectedYear ? 'selected' : ''}>${y}</option>`).join('');
+    }
+
+    function renderViewSale() {
+      const type = document.getElementById('vsPeriodType').value;
+      const dateEl = document.getElementById('vsDateFilter');
+      const monthEl = document.getElementById('vsMonthFilter');
+      const yearEl = document.getElementById('vsYearFilter');
+
+      dateEl.style.display = type === 'day' ? 'inline-block' : 'none';
+      monthEl.style.display = type === 'month' ? 'inline-block' : 'none';
+      yearEl.style.display = type === 'year' ? 'inline-block' : 'none';
+
+      let filtered = bills;
+      if (type === 'day' && dateEl.value) {
+        filtered = bills.filter(b => b.date === dateEl.value);
+      } else if (type === 'month' && monthEl.value) {
+        filtered = bills.filter(b => (b.date || '').startsWith(monthEl.value));
+      } else if (type === 'year' && yearEl.value) {
+        filtered = bills.filter(b => (b.date || '').startsWith(yearEl.value));
+      }
+
+      let sumTotal = 0, sumRec = 0, sumBal = 0;
+      const groupMap = {};
+
+      filtered.forEach(b => {
+        const tot = Number(b.total || 0);
+        const rec = Number(b.received || 0);
+        const bal = Number(b.balance || 0);
+        sumTotal += tot;
+        sumRec += rec;
+        sumBal += bal;
+
+        let key = b.date || '';
+        if (type === 'month') key = (b.date || '').slice(0, 7);
+        else if (type === 'year') key = (b.date || '').slice(0, 4);
+
+        if (!groupMap[key]) groupMap[key] = { period: key, count: 0, total: 0, rec: 0, bal: 0 };
+        groupMap[key].count += 1;
+        groupMap[key].total += tot;
+        groupMap[key].rec += rec;
+        groupMap[key].bal += bal;
+      });
+
+      document.getElementById('vsTotalAmt').textContent = formatINR(sumTotal);
+      document.getElementById('vsBillCount').textContent = filtered.length;
+      document.getElementById('vsRecAmt').textContent = formatINR(sumRec);
+      document.getElementById('vsBalAmt').textContent = formatINR(sumBal);
+
+      const summaryRows = Object.values(groupMap).sort((a, b) => b.period.localeCompare(a.period));
+      const sumBody = document.getElementById('vsSummaryBody');
+      if (summaryRows.length === 0) {
+        sumBody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#64748b;">No sales in selected period.</td></tr>';
+      } else {
+        sumBody.innerHTML = summaryRows.map(r => `
+          <tr>
+            <td><strong>${escapeHtml(r.period)}</strong></td>
+            <td>${r.count}</td>
+            <td><strong>${formatINR(r.total)}</strong></td>
+            <td class="text-green">${formatINR(r.rec)}</td>
+            <td class="text-red">${formatINR(r.bal)}</td>
+          </tr>
+        `).join('');
+      }
+
+      const billsBody = document.getElementById('vsBillsBody');
+      if (filtered.length === 0) {
+        billsBody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#64748b;">No bills found.</td></tr>';
+      } else {
+        billsBody.innerHTML = filtered.slice().reverse().map(b => `
+          <tr>
+            <td>${formatDateDDMMYYYY(b.date)}</td>
+            <td><strong>#${escapeHtml(b.billNo)}</strong></td>
+            <td>${escapeHtml(b.partyName)}</td>
+            <td>${escapeHtml((b.staffName || '').trim() || 'blank')}</td>
+            <td><strong>${formatINR(b.total)}</strong></td>
+            <td class="text-green">${formatINR(b.received)}</td>
+            <td class="text-red">${formatINR(b.balance)}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    /* ---------------- 5. STAFF INCENTIVE & TARGET TRACKER ---------------- */
+    function saveStaffTargetEntry() {
+      const name = document.getElementById('incStaffName').value.trim();
+      const target = Number(document.getElementById('incStaffTarget').value || 0);
+      const pct = Number(document.getElementById('incStaffPct').value || 0);
+      if (!name) return alert('Please enter Staff Name.');
+      if (target <= 0) return alert('Please enter Target Amount.');
+
+      const existingIdx = staffTargets.findIndex(s => s.name.toLowerCase() === name.toLowerCase());
+      if (existingIdx >= 0) {
+        staffTargets[existingIdx].target = target;
+        staffTargets[existingIdx].pct = pct;
+      } else {
+        staffTargets.push({ name, target, pct });
+      }
+
+      document.getElementById('incStaffName').value = '';
+      document.getElementById('incStaffTarget').value = '';
+      document.getElementById('incStaffPct').value = '';
+      saveStorage();
+      renderStaffIncentiveSection();
+    }
+
+    function deleteStaffTarget(name) {
+      staffTargets = staffTargets.filter(s => s.name.toLowerCase() !== name.toLowerCase());
+      saveStorage();
+      renderStaffIncentiveSection();
+    }
+
+    function renderStaffIncentiveSection() {
+      const salesByStaff = {};
+      bills.forEach(b => {
+        const raw = (b.staffName || '').trim();
+        const key = raw ? raw.toLowerCase() : '__blank__';
+        if (!salesByStaff[key]) {
+          salesByStaff[key] = { displayName: raw || 'blank', isBlank: !raw, count: 0, achieved: 0 };
+        }
+        salesByStaff[key].count += 1;
+        salesByStaff[key].achieved += Number(b.total || 0);
+      });
+
+      const merged = {};
+      staffTargets.forEach(st => {
+        const key = st.name.trim().toLowerCase();
+        merged[key] = {
+          name: st.name.trim(),
+          isBlank: false,
+          count: 0,
+          target: Number(st.target || 0),
+          achieved: 0,
+          pct: Number(st.pct || 0)
+        };
+      });
+
+      Object.entries(salesByStaff).forEach(([key, data]) => {
+        if (!merged[key]) {
+          merged[key] = {
+            name: data.displayName,
+            isBlank: data.isBlank,
+            count: data.count,
+            target: 0,
+            achieved: data.achieved,
+            pct: 0
+          };
+        } else {
+          merged[key].count = data.count;
+          merged[key].achieved = data.achieved;
+        }
+      });
+
+      const rows = Object.values(merged).sort((a, b) => {
+        if (a.isBlank) return 1;
+        if (b.isBlank) return -1;
+        return b.achieved - a.achieved;
+      });
+
+      const tbody = document.getElementById('incentiveTableBody');
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#64748b;">No staff target or sales data yet.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => {
+        const backlog = Math.max(0, r.target - r.achieved);
+        const estIncentive = (r.achieved * r.pct) / 100;
+        return `
+          <tr style="${r.isBlank ? 'background:#fffbeb;' : ''}">
+            <td><strong style="${r.isBlank ? 'color:#92400e; font-style:italic;' : ''}">${escapeHtml(r.name)}</strong></td>
+            <td>${r.count}</td>
+            <td>${r.isBlank ? '-' : formatINR(r.target)}</td>
+            <td><strong>${formatINR(r.achieved)}</strong></td>
+            <td class="text-red">${r.isBlank ? '-' : formatINR(backlog)}</td>
+            <td class="text-green">${r.isBlank ? '-' : formatINR(estIncentive)}</td>
+            <td>${r.isBlank ? '-' : `<button type="button" class="btn btn-danger btn-sm" onclick="deleteStaffTarget('${escapeHtml(r.name)}')">Remove</button>`}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /* ---------------- 6. CUSTOMER DIRECTORY & OLD BILLS ---------------- */
+    function renderCustomerSection() {
+      const q = (document.getElementById('custSearchInput')?.value || '').trim().toLowerCase();
+      const custMap = {};
+
+      bills.forEach(b => {
+        const name = (b.partyName || '').trim() || 'Unknown';
+        const phone = (b.phone || '').trim();
+        const key = `${name.toLowerCase()}|${phone}`;
+        if (!custMap[key]) {
+          custMap[key] = { name, phone, count: 0, total: 0, balance: 0 };
+        }
+        custMap[key].count += 1;
+        custMap[key].total += Number(b.total || 0);
+        custMap[key].balance += Number(b.balance || 0);
+      });
+
+      const filteredBills = bills.filter(b => {
+        if (!q) return true;
+        const itemsStr = (b.items || []).map(i => i.name).join(' ');
+        const hay = `${b.partyName} ${b.phone} ${b.billNo} ${itemsStr}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      const custList = Object.values(custMap).filter(c => {
+        if (!q) return true;
+        return `${c.name} ${c.phone}`.toLowerCase().includes(q);
+      });
+
+      const dirBody = document.getElementById('custDirectoryBody');
+      if (custList.length === 0) {
+        dirBody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#64748b;">No matching customers.</td></tr>';
+      } else {
+        dirBody.innerHTML = custList.map(c => `
+          <tr>
+            <td><strong>${escapeHtml(c.name)}</strong></td>
+            <td>${escapeHtml(c.phone || '-')}</td>
+            <td>${c.count}</td>
+            <td><strong>${formatINR(c.total)}</strong></td>
+            <td class="${c.balance > 0 ? 'text-red' : 'text-green'}">${formatINR(c.balance)}</td>
+          </tr>
+        `).join('');
+      }
+
+      const histBody = document.getElementById('custBillsHistoryBody');
+      if (filteredBills.length === 0) {
+        histBody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#64748b;">No customer bills found.</td></tr>';
+      } else {
+        histBody.innerHTML = filteredBills.slice().reverse().map(b => {
+          const itemNames = (b.items || []).map(i => `${i.name} (${i.qty})`).join(', ') || '-';
+          return `
+            <tr>
+              <td>${formatDateDDMMYYYY(b.date)}</td>
+              <td><strong>#${escapeHtml(b.billNo)}</strong></td>
+              <td>${escapeHtml(b.partyName)}</td>
+              <td>${escapeHtml(b.phone || '-')}</td>
+              <td>${escapeHtml(itemNames)}</td>
+              <td><strong>${formatINR(b.total)}</strong></td>
+              <td class="${Number(b.balance || 0) > 0 ? 'text-red' : 'text-green'}">${formatINR(b.balance)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
     }
 
     /* ---------------- PERMANENT BUSINESS NAME, NUMBER & EMAIL ---------------- */
@@ -1588,7 +2632,7 @@
       document.getElementById('staffDatalist').innerHTML = staffSet.map(s => `<option value="${escapeHtml(s)}"></option>`).join('');
     }
 
-    /* ---------------- PROFESSIONAL CALCULATOR ---------------- */
+    /* ---------------- 7. PROFESSIONAL CALCULATOR ---------------- */
     let calcExpr = '';
     let calcMemory = 0;
 
@@ -2080,7 +3124,7 @@
       URL.revokeObjectURL(url);
     }
 
-    /* ---------------- CATALOG & STAFF (WITH 'blank' FOR UNATTENDED SALES) ---------------- */
+    /* ---------------- CATALOG & STAFF MODAL ---------------- */
     function openCatalogModal() {
       renderCatalogList();
       document.getElementById('catalogModal').style.display = 'flex';
@@ -2094,7 +3138,7 @@
       }
       el.innerHTML = catalog.map((c, idx) => `
         <div style="display:flex; justify-content:space-between; align-items:center; background:#f8fafc; padding:6px 10px; border-radius:5px; font-size:13px;">
-          <span><strong>${escapeHtml(c.name)}</strong> — ₹${c.price} / ${c.unit}</span>
+          <span><strong>${escapeHtml(c.name)}</strong> — ₹${c.price} / ${c.unit} (GST: ${c.gst || 0}%)</span>
           <button type="button" class="btn btn-danger btn-sm" onclick="removeCatalogItem(${idx})">Remove</button>
         </div>
       `).join('');
@@ -2105,7 +3149,7 @@
       const price = Number(document.getElementById('catPrice').value || 0);
       const unit = document.getElementById('catUnit').value;
       if (!name) return alert('Enter item name');
-      catalog.push({ name, price, unit });
+      catalog.push({ name, price, unit, gst: 0, purchasePrice: 0 });
       document.getElementById('catName').value = '';
       document.getElementById('catPrice').value = '';
       saveStorage();
@@ -2205,7 +3249,8 @@
         activeTabIndex = 0;
       }
 
-      document.getElementById('dashboardScreen').style.display = 'none';
+      hideAllMainSections();
+      setActiveNavButton('sale');
       document.getElementById('saleScreen').style.display = 'block';
       renderSaleTabsBar();
       loadTabIntoForm(activeTabIndex);
@@ -2290,7 +3335,7 @@
       saleTabs = [editState];
       activeTabIndex = 0;
 
-      document.getElementById('dashboardScreen').style.display = 'none';
+      hideAllMainSections();
       document.getElementById('saleScreen').style.display = 'block';
       renderSaleTabsBar();
       loadTabIntoForm(0);
@@ -2301,6 +3346,7 @@
       editingBillId = null;
       document.getElementById('saleScreen').style.display = 'none';
       document.getElementById('dashboardScreen').style.display = 'block';
+      setActiveNavButton('sale');
       renderDashboard();
     }
 
@@ -2343,7 +3389,6 @@
       recalculateBill();
     }
 
-    /* ---------------- PERMANENT & EXTRA DESCRIPTION ---------------- */
     function renderPermanentDescriptionUI() {
       const displayWrap = document.getElementById('permDescDisplayWrap');
       const editorWrap = document.getElementById('permDescEditorWrap');
@@ -2391,7 +3436,6 @@
       wrap.appendChild(div);
     }
 
-    /* ---------------- PAYMENT TYPES (AMOUNT ONLY WHEN 2+ MODES) ---------------- */
     function readPaymentsFromDOM() {
       const rows = [...document.querySelectorAll('#paymentSplitsContainer .payment-row-item')];
       return rows.map(r => ({
@@ -2458,7 +3502,6 @@
       syncActiveTabState();
     }
 
-    /* ---------------- ITEM ROWS, AUTO-ADD ROW & BIDIRECTIONAL AMOUNT <-> PRICE/UNIT ---------------- */
     function addItemRow() {
       appendItemRowElement({ name: '', qty: 1, unit: 'PCS', price: 0, disc: 0, tax: 0, amount: 0 });
       recalculateBill(false);
@@ -2468,6 +3511,7 @@
       const tbody = document.getElementById('itemRowsBody');
       const idx = tbody.children.length + 1;
       const tr = document.createElement('tr');
+      const taxVal = Number(item.tax || 0);
       tr.innerHTML = `
         <td style="text-align:center; color:#64748b; font-weight:600;" class="row-num">${idx}</td>
         <td><input type="text" class="item-name" list="productDatalist" value="${escapeHtml(item.name)}" placeholder="Type T-shirt, Shoes..." onchange="onProductPick(this)" oninput="onItemRowEdited(this)" /></td>
@@ -2482,14 +3526,7 @@
         </td>
         <td><input type="number" class="item-price" value="${item.price}" min="0" step="any" oninput="onItemRowEdited(this)" /></td>
         <td><input type="number" class="item-disc" value="${item.disc || 0}" min="0" max="100" step="any" oninput="recalculateBill(false)" /></td>
-        <td>
-          <select class="item-tax" onchange="recalculateBill(false)">
-            <option value="0" ${(item.tax || 0) == 0 ? 'selected' : ''}>0%</option>
-            <option value="5" ${(item.tax || 0) == 5 ? 'selected' : ''}>5%</option>
-            <option value="12" ${(item.tax || 0) == 12 ? 'selected' : ''}>12%</option>
-            <option value="18" ${(item.tax || 0) == 18 ? 'selected' : ''}>18%</option>
-          </select>
-        </td>
+        <td><input type="number" class="item-tax" value="${taxVal}" step="any" oninput="recalculateBill(false)" title="Use minus (-) for GST less, positive for GST plus" /></td>
         <td><input type="number" class="item-amt" value="${Number(item.amount || 0).toFixed(2)}" min="0" step="any" oninput="onItemAmountEdited(this)" style="font-weight:700; text-align:right;" /></td>
         <td style="text-align:center;"><button type="button" class="dustbin-btn" title="Delete Row" onclick="deleteItemRow(this)">🗑️</button></td>
       `;
@@ -2518,6 +3555,7 @@
         const tr = input.closest('tr');
         tr.querySelector('.item-price').value = match.price;
         tr.querySelector('.item-unit').value = match.unit;
+        tr.querySelector('.item-tax').value = match.gst !== undefined ? match.gst : 0;
       }
       recalculateBill(true);
     }
@@ -2536,15 +3574,9 @@
       const newAmt = Math.max(0, Number(amtInput.value || 0));
       const qty = Math.max(1, Number(tr.querySelector('.item-qty').value || 1));
       const disc = Number(tr.querySelector('.item-disc').value || 0);
-      const tax = Number(tr.querySelector('.item-tax').value || 0);
+      const gst = Number(tr.querySelector('.item-tax').value || 0);
 
-      const discFactor = 1 - (disc / 100);
-      const taxFactor = 1 + (tax / 100);
-      const denom = qty * discFactor * taxFactor;
-
-      const unitPrice = denom > 0 ? (newAmt / denom) : 0;
-      const roundedPrice = Math.round(unitPrice * 100) / 100;
-      tr.querySelector('.item-price').value = roundedPrice;
+      tr.querySelector('.item-price').value = computeUnitPriceFromTargetAmount(newAmt, qty, disc, gst);
 
       const nameVal = tr.querySelector('.item-name').value.trim();
       const shouldAutoAdd = nameVal.length >= 2 || newAmt > 0;
@@ -2620,16 +3652,14 @@
         const qty = Number(tr.querySelector('.item-qty').value || 0);
         const price = Number(tr.querySelector('.item-price').value || 0);
         const disc = Number(tr.querySelector('.item-disc').value || 0);
-        const tax = Number(tr.querySelector('.item-tax').value || 0);
+        const gst = Number(tr.querySelector('.item-tax').value || 0);
         const amtInput = tr.querySelector('.item-amt');
 
         let amt = 0;
         if (tr === skipAmountOverwriteRow) {
           amt = Number(amtInput.value || 0);
         } else {
-          const base = qty * price;
-          const afterDisc = base - (base * disc / 100);
-          amt = afterDisc + (afterDisc * tax / 100);
+          amt = computeItemAmountWithGst(qty, price, disc, gst);
           amtInput.value = amt.toFixed(2);
         }
 
@@ -2782,6 +3812,7 @@
         saveStorage();
         document.getElementById('saleScreen').style.display = 'none';
         document.getElementById('dashboardScreen').style.display = 'block';
+        setActiveNavButton('sale');
         renderDashboard();
         if (shouldPrint) setTimeout(() => printSingleBill(savedId), 200);
         return;
@@ -2803,6 +3834,7 @@
         activeTabIndex = 0;
         document.getElementById('saleScreen').style.display = 'none';
         document.getElementById('dashboardScreen').style.display = 'block';
+        setActiveNavButton('sale');
         renderDashboard();
         if (shouldPrint) setTimeout(() => printSingleBill(savedId), 200);
       }
