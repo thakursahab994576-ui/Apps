@@ -396,22 +396,53 @@
       align-items: center;
     }
 
-    /* Chart Card */
-    .chart-box { padding: 14px 16px; }
-    .chart-legend {
+    /* Smooth Area Sale Chart Card */
+    .chart-box { padding: 16px 18px; }
+    .sale-area-hero {
       display: flex;
-      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
       flex-wrap: wrap;
-      font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 8px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
     }
-    .legend-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      display: inline-block;
-      margin-right: 5px;
+    .sale-area-left {
+      min-width: 220px;
+    }
+    .sale-area-big-amt {
+      font-size: 28px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.4px;
+    }
+    .sale-area-sub {
+      font-size: 13px;
+      color: #64748b;
+      margin-top: 3px;
+      font-weight: 600;
+    }
+    .sale-area-growth {
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sale-area-right {
+      flex: 1;
+      min-width: 280px;
+    }
+    .sale-area-footer-note {
+      text-align: right;
+      font-size: 11.5px;
+      color: #64748b;
+      margin-top: 6px;
+      font-weight: 600;
     }
 
     /* Support Cards */
@@ -952,6 +983,20 @@
       z-index: 9995;
     }
 
+    /* Salary Slip Calc Preview Box */
+    .salary-calc-box {
+      margin: 0 16px 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      font-size: 12.5px;
+      color: #0f172a;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+
     /* Modals */
     .modal-backdrop {
       position: fixed; inset: 0;
@@ -1112,12 +1157,12 @@
     .calc-hist-res { font-size: 14px; font-weight: 800; color: #0f172a; margin-top: 2px; }
     .calc-hist-empty { text-align: center; color: #94a3b8; font-size: 12px; padding: 36px 8px; }
 
-    /* Print Invoice Overlay */
+    /* Print Invoice / Slip Overlay */
     #printInvoiceView {
       display: none;
       background: #fff;
       padding: 24px;
-      max-width: 720px;
+      max-width: 760px;
       margin: 20px auto;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
@@ -1162,7 +1207,7 @@
     </div>
 
     <div class="dash-main-shell">
-      <!-- Left Navigation Bar -->
+      <!-- Left Navigation Bar (11 Sections) -->
       <aside class="left-sidenav no-print">
         <div class="sidenav-heading">Navigation</div>
 
@@ -1207,6 +1252,11 @@
 
         <button type="button" class="sidenav-btn" id="navBtn-reports" onclick="selectNavSection('reports')">
           <span class="sidenav-btn-left"><span>📊</span><span>10. Reports & Backup</span></span>
+        </button>
+
+        <button type="button" class="sidenav-btn" id="navBtn-salary-slip" onclick="selectNavSection('salary-slip')">
+          <span class="sidenav-btn-left"><span>🧾</span><span>11. Salary Slip</span></span>
+          <span class="sidenav-badge" id="navSalarySlipCount">0</span>
         </button>
       </aside>
 
@@ -1406,14 +1456,9 @@
 
             <div class="card">
               <div class="card-header">
-                <div class="card-title">Growth & Profit / Loss Chart</div>
+                <div class="card-title">Sales Trend Graph</div>
               </div>
               <div class="chart-box">
-                <div class="chart-legend">
-                  <span><i class="legend-dot" style="background:#2563eb;"></i>Sales</span>
-                  <span><i class="legend-dot" style="background:#16a34a;"></i>Profit</span>
-                  <span><i class="legend-dot" style="background:#dc2626;"></i>Loss</span>
-                </div>
                 <div id="salesPnlChartWrap" style="width:100%; overflow-x:auto;"></div>
               </div>
             </div>
@@ -1713,7 +1758,7 @@
           </div>
         </section>
 
-        <!-- 9. EXPENSES VIEW -->
+        <!-- 9. EXPENSES VIEW (Direct Text Category Input) -->
         <section id="view-expenses" class="nav-section-view">
           <div class="page-header">
             <div class="page-title">9. Expense Management</div>
@@ -1722,22 +1767,17 @@
             <div class="card">
               <div class="card-header">
                 <div class="card-title">Add Shop / Showroom Expense</div>
+                <span style="font-size:12px; color:#64748b;">Category mein jo chahein direct likh sakte hain</span>
               </div>
               <div class="form-grid-4">
                 <div class="field-group">
-                  <label>Category *</label>
-                  <select id="expCategory">
-                    <option value="Shop Rent">Shop Rent</option>
-                    <option value="Electricity Bill">Electricity Bill</option>
-                    <option value="Staff Salary">Staff Salary</option>
-                    <option value="Transport">Transport</option>
-                    <option value="Maintenance">Maintenance</option>
-                    <option value="Other">Other</option>
-                  </select>
+                  <label>Category (Direct Likhein) *</label>
+                  <input type="text" id="expCategory" list="expenseCategoryDatalist" placeholder="Type category name..." />
+                  <datalist id="expenseCategoryDatalist"></datalist>
                 </div>
                 <div class="field-group">
                   <label>Note / Details</label>
-                  <input type="text" id="expNote" placeholder="e.g., December Bijli Bill" />
+                  <input type="text" id="expNote" placeholder="e.g., December Bijli Bill / Detail" />
                 </div>
                 <div class="field-group">
                   <label>Amount (₹) *</label>
@@ -1801,6 +1841,116 @@
                 Restore Backup (JSON)
                 <input type="file" id="restoreJsonFile" accept=".json,application/json" onchange="restoreBackupJson(event)" style="display:none;" />
               </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- 11. SALARY SLIP VIEW (Month-end Staff Salary, Leaves, Half-Day, Fine, Per-Day & Net Pay) -->
+        <section id="view-salary-slip" class="nav-section-view">
+          <div class="page-header">
+            <div class="page-title">11. Staff Salary Slip (Month-End Generator)</div>
+            <span style="font-size:12px; color:#64748b;">Full leave = 1 day cut • Half day = 0.5 day cut • Fine & Advance auto-adjusted</span>
+          </div>
+
+          <div class="container">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Generate / Save Monthly Salary Slip</div>
+                <input type="month" id="slipMonthPicker" class="filter-pill" onchange="renderSalarySlipSection()" />
+              </div>
+
+              <div class="form-grid-4">
+                <div class="field-group">
+                  <label>Staff Name *</label>
+                  <input type="text" id="slipStaffName" list="staffDatalist" placeholder="Select or type staff name" oninput="onSlipStaffInput()" />
+                </div>
+                <div class="field-group">
+                  <label>Monthly Salary (₹) *</label>
+                  <input type="number" id="slipMonthlySalary" placeholder="e.g., 18000" min="0" step="any" oninput="recalculateSalarySlipPreview()" />
+                </div>
+                <div class="field-group">
+                  <label>Month Total Days</label>
+                  <input type="number" id="slipMonthDays" value="30" min="1" max="31" step="1" oninput="recalculateSalarySlipPreview()" />
+                </div>
+                <div class="field-group">
+                  <label>Paid / Present Days (Auto/Edit)</label>
+                  <input type="number" id="slipWorkingDays" value="30" min="0" max="31" step="0.5" oninput="recalculateSalarySlipPreview()" />
+                </div>
+              </div>
+
+              <div class="form-grid-4" style="padding-top:0;">
+                <div class="field-group">
+                  <label>Full Chhutti / Leaves (Days)</label>
+                  <input type="number" id="slipFullLeaves" value="0" min="0" max="31" step="0.5" oninput="recalculateSalarySlipPreview()" />
+                </div>
+                <div class="field-group">
+                  <label>Half Day Leaves (Count)</label>
+                  <input type="number" id="slipHalfDays" value="0" min="0" max="62" step="1" oninput="recalculateSalarySlipPreview()" />
+                </div>
+                <div class="field-group">
+                  <label>Fine / Penalty Amount (₹)</label>
+                  <input type="number" id="slipFineAmt" value="0" min="0" step="any" oninput="recalculateSalarySlipPreview()" />
+                </div>
+                <div class="field-group">
+                  <label>Fine Reason / Remark</label>
+                  <input type="text" id="slipFineReason" placeholder="e.g., Late arrival / Shop rule" />
+                </div>
+              </div>
+
+              <div class="form-grid-4" style="padding-top:0;">
+                <div class="field-group">
+                  <label>Incentive / Bonus (₹)</label>
+                  <input type="number" id="slipIncentiveAmt" value="0" min="0" step="any" oninput="recalculateSalarySlipPreview()" />
+                </div>
+                <div class="field-group">
+                  <label>Advance / Katoti (₹)</label>
+                  <input type="number" id="slipAdvanceAmt" value="0" min="0" step="any" oninput="recalculateSalarySlipPreview()" />
+                </div>
+                <div class="field-group">
+                  <label>Payment Mode</label>
+                  <select id="slipPayMode">
+                    <option value="Cash">Cash</option>
+                    <option value="UPI">UPI</option>
+                    <option value="Bank Transfer">Bank Transfer</option>
+                    <option value="Pending">Pending</option>
+                  </select>
+                </div>
+                <div class="field-group" style="justify-content:flex-end;">
+                  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-primary" onclick="saveSalarySlip()">+ Save Salary Slip</button>
+                    <button type="button" class="btn btn-outline" onclick="printCurrentSlipPreview()">🖨️ Print Slip</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="salary-calc-box" id="salarySlipCalcPreview"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Saved Salary Slips</div>
+                <strong class="text-green" id="totalNetSalaryPaidBadge">Total Net Salary: ₹ 0</strong>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Month / Staff</th>
+                      <th>Monthly / Per Day</th>
+                      <th>Leaves & Half-Day</th>
+                      <th>Incentive</th>
+                      <th>Fine & Advance</th>
+                      <th>Net Payable</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="salarySlipsBody"></tbody>
+                </table>
+                <div id="salarySlipsEmpty" class="empty-state" style="display:none;">
+                  <h4>No Salary Slips Generated Yet</h4>
+                  <p>Upar staff salary, chhutti, half day aur fine bhar kar <strong>Save Salary Slip</strong> dabayein.</p>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -1877,7 +2027,6 @@
       </div>
     </div>
 
-    <!-- Multi-Customer Billing Tabs + Blue (+) Button Next to Tabs -->
     <div class="sale-tabs-bar" id="saleTabsBar"></div>
 
     <div class="sale-body">
@@ -1960,7 +2109,6 @@
         </div>
       </div>
 
-      <!-- Product Items Table -->
       <div class="items-card">
         <table class="items-table">
           <thead>
@@ -1990,7 +2138,6 @@
         </div>
       </div>
 
-      <!-- Payment, Description & Totals -->
       <div class="sale-bottom-grid">
         <div style="display:flex; flex-direction:column; gap:14px;">
           <div class="field-group">
@@ -2022,7 +2169,6 @@
           </div>
         </div>
 
-        <!-- Right Totals -->
         <div class="totals-box">
           <div class="total-line">
             <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
@@ -2192,6 +2338,7 @@
     const STORAGE_STOCK = 'billing_app_stock_v5';
     const STORAGE_STAFF_TARGETS = 'billing_app_staff_targets_v1';
     const STORAGE_EXPENSES = 'billing_app_expenses_v1';
+    const STORAGE_SALARY_SLIPS = 'billing_app_salary_slips_v1';
     const STORAGE_UI_STATE = 'billing_app_ui_state_v4';
 
     const SUPPORT_EMAIL = 'vs4539876@gmail.com';
@@ -2222,6 +2369,9 @@
 
     let expenses = safeJsonParse(STORAGE_EXPENSES, []);
     if (!Array.isArray(expenses)) expenses = [];
+
+    let salarySlips = safeJsonParse(STORAGE_SALARY_SLIPS, []);
+    if (!Array.isArray(salarySlips)) salarySlips = [];
 
     let catalog = safeJsonParse(STORAGE_CATALOG, null);
     let permanentDescription = localStorage.getItem(STORAGE_PERM_DESC) || '';
@@ -2289,6 +2439,7 @@
         localStorage.setItem(STORAGE_STOCK, JSON.stringify(stockItems));
         localStorage.setItem(STORAGE_STAFF_TARGETS, JSON.stringify(staffTargets));
         localStorage.setItem(STORAGE_EXPENSES, JSON.stringify(expenses));
+        localStorage.setItem(STORAGE_SALARY_SLIPS, JSON.stringify(salarySlips));
         localStorage.setItem(STORAGE_CATALOG, JSON.stringify(catalog));
         localStorage.setItem(STORAGE_PERM_DESC, permanentDescription);
         localStorage.setItem(STORAGE_BIZ_NAME, permanentBizName);
@@ -2332,7 +2483,8 @@
         'calculator': 'view-calculator',
         'support': 'view-support',
         'expenses': 'view-expenses',
-        'reports': 'view-reports'
+        'reports': 'view-reports',
+        'salary-slip': 'view-salary-slip'
       };
 
       document.querySelectorAll('.sidenav-btn').forEach(btn => btn.classList.remove('active'));
@@ -2357,6 +2509,7 @@
       else if (activeNavKey === 'customer') renderCustomerSection();
       else if (activeNavKey === 'expenses') renderExpensesSection();
       else if (activeNavKey === 'reports') renderReportsSection();
+      else if (activeNavKey === 'salary-slip') renderSalarySlipSection();
       else renderDashboard();
     }
 
@@ -2366,6 +2519,9 @@
 
       const navCust = document.getElementById('navCustomerCount');
       if (navCust) navCust.textContent = String(getCustomerDirectory().length);
+
+      const navSlip = document.getElementById('navSalarySlipCount');
+      if (navSlip) navSlip.textContent = String(salarySlips.length);
 
       const stockLedger = computeStockLedger();
       const lowCount = stockLedger.filter(s => s.remaining <= 10).length;
@@ -2634,7 +2790,7 @@
       }).join('');
     }
 
-    /* ---------------- 3. VIEW SALE + CHART + DETAILED TRANSACTION ROWS ---------------- */
+    /* ---------------- 3. VIEW SALE + SMOOTH AREA GRAPH + DETAILED TRANSACTION ROWS ---------------- */
     function applyViewSalePreset() {
       const preset = document.getElementById('vsPreset').value;
       const fromEl = document.getElementById('vsFrom');
@@ -2734,9 +2890,10 @@
         prevSales = bills.filter(b => b.status !== 'Cancelled' && b.date >= pFrom && b.date <= pTo).reduce((s, b) => s + Number(b.total || 0), 0);
       }
 
-      const growthText = prevSales > 0
-        ? `${(((totalSales - prevSales) / prevSales) * 100).toFixed(1)}%`
-        : (totalSales > 0 ? '+100%' : '0%');
+      const hasPrevBase = prevSales > 0;
+      const growthNum = hasPrevBase ? (((totalSales - prevSales) / prevSales) * 100) : (totalSales > 0 ? 100 : 0);
+      const growthText = `${Math.abs(growthNum).toFixed(0)} %`;
+      const isNegativeGrowth = hasPrevBase && growthNum < 0;
 
       document.getElementById('vsTotalSales').textContent = formatINR(totalSales);
       document.getElementById('vsTotalCost').textContent = formatINR(totalCost);
@@ -2746,10 +2903,10 @@
       pnlEl.className = 'summary-amount ' + (profitLoss >= 0 ? 'text-green' : 'text-red');
 
       const grEl = document.getElementById('vsGrowthPct');
-      grEl.textContent = growthText;
-      grEl.className = 'summary-amount ' + (growthText.startsWith('-') ? 'text-red' : 'text-green');
+      grEl.textContent = (isNegativeGrowth ? '↓ ' : '↑ ') + growthText;
+      grEl.className = 'summary-amount ' + (isNegativeGrowth ? 'text-red' : 'text-green');
 
-      renderSalesPnlChart(activeBills);
+      renderSalesPnlChart(activeBills, totalSales, growthText, isNegativeGrowth, from, to);
 
       const priceMap = getPurchaseUnitCostMap();
       const detailRows = [];
@@ -2807,53 +2964,102 @@
       }
     }
 
-    function renderSalesPnlChart(list) {
+    function buildSmoothAreaPath(points) {
+      if (points.length === 0) return '';
+      if (points.length === 1) {
+        return `M ${points[0].x} ${points[0].y} L ${points[0].x + 1} ${points[0].y}`;
+      }
+      let d = `M ${points[0].x} ${points[0].y}`;
+      for (let i = 0; i < points.length - 1; i++) {
+        const p0 = points[i === 0 ? i : i - 1];
+        const p1 = points[i];
+        const p2 = points[i + 1];
+        const p3 = points[i + 2 < points.length ? i + 2 : i + 1];
+
+        const cp1x = p1.x + (p2.x - p0.x) / 6;
+        const cp1y = p1.y + (p2.y - p0.y) / 6;
+        const cp2x = p2.x - (p3.x - p1.x) / 6;
+        const cp2y = p2.y - (p3.y - p1.y) / 6;
+
+        d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+      }
+      return d;
+    }
+
+    function renderSalesPnlChart(list, totalSales, growthText, isNegativeGrowth, fromDate, toDate) {
       const wrap = document.getElementById('salesPnlChartWrap');
       if (!wrap) return;
 
       const byDate = new Map();
       list.forEach(b => {
         const key = b.date || todayISO();
-        const cur = byDate.get(key) || { date: key, sales: 0, cost: 0 };
+        const cur = byDate.get(key) || { date: key, sales: 0 };
         cur.sales += Number(b.total || 0);
-        cur.cost += estimateBillPurchaseCost(b);
         byDate.set(key, cur);
       });
 
-      const points = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
-      if (!points.length) {
-        wrap.innerHTML = '<div style="color:#64748b; font-size:13px; padding:18px 0;">No data to plot chart.</div>';
-        return;
+      const sorted = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+      const series = sorted.length > 0 ? sorted : [{ date: todayISO(), sales: 0 }];
+      if (series.length === 1) {
+        series.unshift({ date: 'Start', sales: 0 });
       }
 
-      const maxVal = Math.max(100, ...points.map(p => Math.max(p.sales, Math.abs(p.sales - p.cost))));
-      const barW = 54;
-      const gap = 18;
-      const chartH = 160;
-      const svgW = Math.max(360, points.length * (barW + gap) + 40);
+      const svgW = 540;
+      const svgH = 155;
+      const padL = 16;
+      const padR = 16;
+      const topY = 16;
+      const baseY = 134;
+      const plotH = baseY - topY;
+      const maxVal = Math.max(100, ...series.map(p => p.sales));
 
-      const barsSvg = points.map((p, i) => {
-        const x = 20 + i * (barW + gap);
-        const salesH = Math.round((p.sales / maxVal) * 115);
-        const pnl = p.sales - p.cost;
-        const pnlH = Math.round((Math.abs(pnl) / maxVal) * 115);
-        const pnlColor = pnl >= 0 ? '#16a34a' : '#dc2626';
-        const shortDate = p.date.slice(5);
+      const coords = series.map((p, idx) => {
+        const x = padL + (idx / Math.max(1, series.length - 1)) * (svgW - padL - padR);
+        const y = baseY - (p.sales / maxVal) * plotH;
+        return { x, y, label: p.date, val: p.sales };
+      });
 
-        return `
-          <g>
-            <rect x="${x}" y="${130 - salesH}" width="22" height="${salesH}" fill="#2563eb" rx="3" />
-            <rect x="${x + 25}" y="${130 - pnlH}" width="22" height="${pnlH}" fill="${pnlColor}" rx="3" />
-            <text x="${x + 23}" y="148" text-anchor="middle" font-size="10" fill="#475569">${escapeHtml(shortDate)}</text>
-          </g>
-        `;
-      }).join('');
+      const linePath = buildSmoothAreaPath(coords);
+      const firstX = coords[0].x.toFixed(1);
+      const lastX = coords[coords.length - 1].x.toFixed(1);
+      const areaPath = `${linePath} L ${lastX} ${baseY} L ${firstX} ${baseY} Z`;
+
+      const formattedMainAmt = '₹ ' + Number(totalSales || 0).toLocaleString('en-IN', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+      const periodLabel = (fromDate && toDate)
+        ? `Report: From ${formatDateDDMMYYYY(fromDate)} to ${formatDateDDMMYYYY(toDate)}`
+        : `Report: From ${formatDateDDMMYYYY(series[0].date) || 'Start'} to ${formatDateDDMMYYYY(series[series.length - 1].date) || 'Today'}`;
 
       wrap.innerHTML = `
-        <svg width="${svgW}" height="${chartH}" viewBox="0 0 ${svgW} ${chartH}">
-          <line x1="12" y1="130" x2="${svgW - 10}" y2="130" stroke="#cbd5e1" stroke-width="1.5" />
-          ${barsSvg}
-        </svg>
+        <div class="sale-area-hero">
+          <div class="sale-area-left">
+            <div class="sale-area-big-amt">${escapeHtml(formattedMainAmt)}</div>
+            <div class="sale-area-sub">Total Sale</div>
+            <div class="sale-area-growth ${isNegativeGrowth ? 'text-red' : 'text-green'}">
+              <span>${isNegativeGrowth ? '↓' : '↑'}</span>
+              <span>${escapeHtml(growthText)}</span>
+            </div>
+            <div style="font-size:12px; color:#64748b; font-weight:600; margin-top:2px;">Period Growth</div>
+          </div>
+
+          <div class="sale-area-right">
+            <svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%; height:155px; display:block; overflow:visible;">
+              <defs>
+                <linearGradient id="greenSaleAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#16a34a" stop-opacity="0.22" />
+                  <stop offset="100%" stop-color="#16a34a" stop-opacity="0.01" />
+                </linearGradient>
+              </defs>
+              <line x1="${padL}" y1="${baseY}" x2="${svgW - padR}" y2="${baseY}" stroke="#cbd5e1" stroke-width="1.2" />
+              <path d="${areaPath}" fill="url(#greenSaleAreaGrad)" />
+              <path d="${linePath}" fill="none" stroke="#16a34a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <div class="sale-area-footer-note">${escapeHtml(periodLabel)}</div>
+          </div>
+        </div>
       `;
     }
 
@@ -2915,7 +3121,7 @@
       renderStaffIncentiveSheet();
     }
 
-    function renderStaffIncentiveSheet() {
+    function getStaffStatsMap() {
       const statsMap = new Map();
       bills.forEach(b => {
         if (b.status === 'Cancelled') return;
@@ -2929,7 +3135,11 @@
         cur.achieved += Number(b.total || 0);
         statsMap.set(k, cur);
       });
+      return statsMap;
+    }
 
+    function renderStaffIncentiveSheet() {
+      const statsMap = getStaffStatsMap();
       const tbody = document.getElementById('staffSheetBody');
       const empty = document.getElementById('staffSheetEmpty');
 
@@ -3071,10 +3281,18 @@
     }
 
     /* ---------------- 9 & 10. EXPENSES & REPORTS / BACKUP ---------------- */
+    function refreshExpenseCategoryDatalist() {
+      const dl = document.getElementById('expenseCategoryDatalist');
+      if (!dl) return;
+      const customCats = new Set(expenses.map(e => (e.category || '').trim()).filter(Boolean));
+      dl.innerHTML = [...customCats].map(c => `<option value="${escapeHtml(c)}"></option>`).join('');
+    }
+
     function addExpenseItem() {
-      const category = document.getElementById('expCategory').value;
+      const category = (document.getElementById('expCategory').value || '').trim();
       const note = (document.getElementById('expNote').value || '').trim();
       const amount = Number(document.getElementById('expAmount').value || 0);
+      if (!category) return alert('Please type an Expense Category.');
       if (amount <= 0) return alert('Enter valid expense amount.');
       expenses.unshift({
         id: 'exp_' + Date.now(),
@@ -3083,19 +3301,23 @@
         note,
         amount
       });
+      document.getElementById('expCategory').value = '';
       document.getElementById('expNote').value = '';
       document.getElementById('expAmount').value = '';
       saveStorage();
+      refreshExpenseCategoryDatalist();
       renderExpensesSection();
     }
 
     function deleteExpenseItem(id) {
       expenses = expenses.filter(e => e.id !== id);
       saveStorage();
+      refreshExpenseCategoryDatalist();
       renderExpensesSection();
     }
 
     function renderExpensesSection() {
+      refreshExpenseCategoryDatalist();
       const total = expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
       document.getElementById('totalExpensesBadge').textContent = `Total: ${formatINR(total)}`;
       const tbody = document.getElementById('expensesBody');
@@ -3133,6 +3355,7 @@
         stockItems,
         staffTargets,
         expenses,
+        salarySlips,
         catalog,
         permanentDescription,
         permanentBizName,
@@ -3162,6 +3385,7 @@
           if (Array.isArray(data.stockItems)) stockItems = data.stockItems;
           if (Array.isArray(data.staffTargets)) staffTargets = data.staffTargets;
           if (Array.isArray(data.expenses)) expenses = data.expenses;
+          if (Array.isArray(data.salarySlips)) salarySlips = data.salarySlips;
           if (Array.isArray(data.catalog)) catalog = data.catalog;
           if (typeof data.permanentDescription === 'string') permanentDescription = data.permanentDescription;
           if (typeof data.permanentBizName === 'string') permanentBizName = data.permanentBizName;
@@ -3176,6 +3400,233 @@
         }
       };
       reader.readAsText(file);
+    }
+
+    /* ---------------- 11. SALARY SLIP GENERATOR ---------------- */
+    function currentMonthYYYYMM() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function onSlipStaffInput() {
+      const nameVal = (document.getElementById('slipStaffName')?.value || '').trim().toLowerCase();
+      if (!nameVal) return;
+      const st = staffTargets.find(s => s.name.toLowerCase() === nameVal);
+      if (st) {
+        if (Number(st.salary || 0) > 0) {
+          document.getElementById('slipMonthlySalary').value = Number(st.salary);
+        }
+        const statsMap = getStaffStatsMap();
+        const m = statsMap.get(nameVal) || { itemsSold: 0, achieved: 0 };
+        const earned = (m.achieved * Number(st.incPct || 0) / 100) + (m.itemsSold * Number(st.incFixed || 0));
+        if (earned > 0) {
+          document.getElementById('slipIncentiveAmt').value = Math.round(earned * 100) / 100;
+        }
+      }
+      recalculateSalarySlipPreview();
+    }
+
+    function computeSalarySlipData() {
+      const month = document.getElementById('slipMonthPicker')?.value || currentMonthYYYYMM();
+      const staffName = (document.getElementById('slipStaffName')?.value || '').trim();
+      const monthlySalary = Math.max(0, Number(document.getElementById('slipMonthlySalary')?.value || 0));
+      const monthDays = Math.max(1, Number(document.getElementById('slipMonthDays')?.value || 30));
+      const fullLeaves = Math.max(0, Number(document.getElementById('slipFullLeaves')?.value || 0));
+      const halfDays = Math.max(0, Number(document.getElementById('slipHalfDays')?.value || 0));
+      const fineAmt = Math.max(0, Number(document.getElementById('slipFineAmt')?.value || 0));
+      const fineReason = (document.getElementById('slipFineReason')?.value || '').trim();
+      const incentiveAmt = Math.max(0, Number(document.getElementById('slipIncentiveAmt')?.value || 0));
+      const advanceAmt = Math.max(0, Number(document.getElementById('slipAdvanceAmt')?.value || 0));
+      const payMode = document.getElementById('slipPayMode')?.value || 'Cash';
+
+      const perDaySalary = monthlySalary / monthDays;
+      const totalCutDays = fullLeaves + (halfDays * 0.5);
+      const calcWorkingDays = Math.max(0, monthDays - totalCutDays);
+
+      const workInputEl = document.getElementById('slipWorkingDays');
+      const workingDays = workInputEl && workInputEl.dataset.manual === '1'
+        ? Math.max(0, Number(workInputEl.value || 0))
+        : calcWorkingDays;
+
+      const earnedBaseSalary = perDaySalary * workingDays;
+      const leaveCutAmt = perDaySalary * Math.max(0, monthDays - workingDays);
+      const grossPay = earnedBaseSalary + incentiveAmt;
+      const netPayable = Math.max(0, grossPay - fineAmt - advanceAmt);
+
+      return {
+        month,
+        staffName,
+        monthlySalary,
+        monthDays,
+        perDaySalary,
+        fullLeaves,
+        halfDays,
+        totalCutDays,
+        workingDays,
+        leaveCutAmt,
+        earnedBaseSalary,
+        incentiveAmt,
+        fineAmt,
+        fineReason,
+        advanceAmt,
+        payMode,
+        netPayable
+      };
+    }
+
+    function recalculateSalarySlipPreview() {
+      const d = computeSalarySlipData();
+      const workEl = document.getElementById('slipWorkingDays');
+      if (workEl && workEl.dataset.manual !== '1') {
+        workEl.value = d.workingDays;
+      }
+
+      const box = document.getElementById('salarySlipCalcPreview');
+      if (!box) return;
+
+      box.innerHTML = `
+        <div><strong>Per Day Rate:</strong> ${formatINR(d.perDaySalary)}</div>
+        <div><strong>Cut Days:</strong> ${d.totalCutDays} (${d.fullLeaves} Full + ${d.halfDays} Half)</div>
+        <div><strong>Paid Days Salary:</strong> ${formatINR(d.earnedBaseSalary)}</div>
+        <div><strong>Leave Deduction:</strong> <span class="text-red">- ${formatINR(d.leaveCutAmt)}</span></div>
+        <div><strong>Fine + Advance:</strong> <span class="text-red">- ${formatINR(d.fineAmt + d.advanceAmt)}</span></div>
+        <div><strong>Net Payable:</strong> <span class="text-green" style="font-size:14px;">${formatINR(d.netPayable)}</span></div>
+      `;
+    }
+
+    function saveSalarySlip() {
+      const d = computeSalarySlipData();
+      if (!d.staffName) return alert('Please enter Staff Name.');
+      if (d.monthlySalary <= 0) return alert('Please enter Monthly Salary.');
+
+      salarySlips.unshift({
+        id: 'slip_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        createdAt: todayISO(),
+        ...d
+      });
+
+      const workEl = document.getElementById('slipWorkingDays');
+      if (workEl) workEl.dataset.manual = '0';
+
+      saveStorage();
+      updateSidebarCounts();
+      renderSalarySlipSection();
+      alert(`Salary slip saved for ${d.staffName} — Net Payable: ${formatINR(d.netPayable)}`);
+    }
+
+    function deleteSalarySlip(id) {
+      if (!confirm('Delete this salary slip?')) return;
+      salarySlips = salarySlips.filter(s => s.id !== id);
+      saveStorage();
+      updateSidebarCounts();
+      renderSalarySlipSection();
+    }
+
+    function printSlipRecord(slip) {
+      const bizName = permanentBizName || 'SHOWROOM PRO';
+      const bizContact = [permanentBizPhone ? `Phone: ${permanentBizPhone}` : '', permanentBizEmail ? `Email: ${permanentBizEmail}` : ''].filter(Boolean).join(' | ');
+
+      document.getElementById('printInvoiceView').innerHTML = `
+        <div style="border-bottom:2px solid #0f172a; padding-bottom:10px; margin-bottom:14px; display:flex; justify-content:space-between; gap:12px;">
+          <div>
+            <div style="font-size:18px; font-weight:800;">${escapeHtml(bizName)}</div>
+            <div style="font-size:12px; color:#475569;">${escapeHtml(bizContact)}</div>
+            <h2 style="font-size:15px; margin-top:6px;">STAFF SALARY SLIP — ${escapeHtml(slip.month)}</h2>
+          </div>
+          <div style="text-align:right; font-size:13px;">
+            <div><strong>Staff Name:</strong> ${escapeHtml(slip.staffName)}</div>
+            <div><strong>Payment Mode:</strong> ${escapeHtml(slip.payMode)}</div>
+            <div><strong>Date:</strong> ${formatDateDDMMYYYY(slip.createdAt || todayISO())}</div>
+          </div>
+        </div>
+
+        <table style="width:100%; border-collapse:collapse; margin-bottom:14px; font-size:13px;">
+          <tbody>
+            <tr>
+              <td style="padding:8px; border:1px solid #cbd5e1;"><strong>Monthly Salary</strong></td>
+              <td style="padding:8px; border:1px solid #cbd5e1; text-align:right;">${formatINR(slip.monthlySalary)}</td>
+              <td style="padding:8px; border:1px solid #cbd5e1;"><strong>Per Day Salary</strong></td>
+              <td style="padding:8px; border:1px solid #cbd5e1; text-align:right;">${formatINR(slip.perDaySalary)}</td>
+            </tr>
+            <tr>
+              <td style="padding:8px; border:1px solid #cbd5e1;"><strong>Month Days</strong></td>
+              <td style="padding:8px; border:1px solid #cbd5e1; text-align:right;">${slip.monthDays}</td>
+              <td style="padding:8px; border:1px solid #cbd5e1;"><strong>Paid / Working Days</strong></td>
+              <td style="padding:8px; border:1px solid #cbd5e1; text-align:right;">${slip.workingDays}</td>
+            </tr>
+            <tr>
+              <td style="padding:8px; border:1px solid #cbd5e1;"><strong>Full Leaves (Chhutti)</strong></td>
+              <td style="padding:8px; border:1px solid #cbd5e1; text-align:right;">${slip.fullLeaves} Days</td>
+              <td style="padding:8px; border:1px solid #cbd5e1;"><strong>Half Days</strong></td>
+              <td style="padding:8px; border:1px solid #cbd5e1; text-align:right;">${slip.halfDays}</td>
+            </tr>
+            <tr>
+              <td style="padding:8px; border:1px solid #cbd5e1;"><strong>Earned Base Salary</strong></td>
+              <td style="padding:8px; border:1px solid #cbd5e1; text-align:right;">${formatINR(slip.earnedBaseSalary)}</td>
+              <td style="padding:8px; border:1px solid #cbd5e1;"><strong>Incentive / Bonus</strong></td>
+              <td style="padding:8px; border:1px solid #cbd5e1; text-align:right;">+ ${formatINR(slip.incentiveAmt)}</td>
+            </tr>
+            <tr>
+              <td style="padding:8px; border:1px solid #cbd5e1;"><strong>Fine / Penalty</strong>${slip.fineReason ? `<div style="font-size:11px; color:#64748b;">${escapeHtml(slip.fineReason)}</div>` : ''}</td>
+              <td style="padding:8px; border:1px solid #cbd5e1; text-align:right; color:#dc2626;">- ${formatINR(slip.fineAmt)}</td>
+              <td style="padding:8px; border:1px solid #cbd5e1;"><strong>Advance / Katoti</strong></td>
+              <td style="padding:8px; border:1px solid #cbd5e1; text-align:right; color:#dc2626;">- ${formatINR(slip.advanceAmt)}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div style="text-align:right; font-size:16px; font-weight:800; color:#15803d;">
+          Net Payable Salary: ${formatINR(slip.netPayable)}
+        </div>
+      `;
+      window.print();
+    }
+
+    function printCurrentSlipPreview() {
+      const d = computeSalarySlipData();
+      if (!d.staffName) return alert('Please enter Staff Name first.');
+      printSlipRecord({ ...d, createdAt: todayISO() });
+    }
+
+    function printSavedSlipById(id) {
+      const sl = salarySlips.find(s => s.id === id);
+      if (!sl) return;
+      printSlipRecord(sl);
+    }
+
+    function renderSalarySlipSection() {
+      const picker = document.getElementById('slipMonthPicker');
+      if (picker && !picker.value) {
+        picker.value = currentMonthYYYYMM();
+      }
+      recalculateSalarySlipPreview();
+
+      const totalNet = salarySlips.reduce((s, x) => s + Number(x.netPayable || 0), 0);
+      document.getElementById('totalNetSalaryPaidBadge').textContent = `Total Net Salary: ${formatINR(totalNet)}`;
+
+      const tbody = document.getElementById('salarySlipsBody');
+      const empty = document.getElementById('salarySlipsEmpty');
+      if (!salarySlips.length) {
+        tbody.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+      }
+
+      empty.style.display = 'none';
+      tbody.innerHTML = salarySlips.map(sl => `
+        <tr>
+          <td><strong>${escapeHtml(sl.staffName)}</strong><div style="font-size:11px; color:#64748b;">${escapeHtml(sl.month)} • ${escapeHtml(sl.payMode)}</div></td>
+          <td>${formatINR(sl.monthlySalary)}<div style="font-size:11px; color:#64748b;">Per Day: ${formatINR(sl.perDaySalary)}</div></td>
+          <td>Full: <strong>${sl.fullLeaves}</strong> • Half: <strong>${sl.halfDays}</strong><div style="font-size:11px; color:#64748b;">Paid Days: ${sl.workingDays}/${sl.monthDays}</div></td>
+          <td class="text-green"><strong>+ ${formatINR(sl.incentiveAmt)}</strong></td>
+          <td class="text-red">Fine: ${formatINR(sl.fineAmt)}<div style="font-size:11px;">Adv: ${formatINR(sl.advanceAmt)}</div></td>
+          <td class="text-green" style="font-size:14px;"><strong>${formatINR(sl.netPayable)}</strong></td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="printSavedSlipById('${sl.id}')">🖨️</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteSalarySlip('${sl.id}')">Del</button>
+          </td>
+        </tr>
+      `).join('');
     }
 
     /* ---------------- REGULAR CUSTOMERS & LIVE SEARCH ---------------- */
@@ -3593,6 +4044,7 @@
         ...bills.map(b => (b.staffName || '').trim()).filter(Boolean)
       ]);
       document.getElementById('staffDatalist').innerHTML = [...staffSet].map(s => `<option value="${escapeHtml(s)}"></option>`).join('');
+      refreshExpenseCategoryDatalist();
     }
 
     /* ---------------- PROFESSIONAL CALCULATOR ---------------- */
@@ -4189,7 +4641,7 @@
       renderCatalogList();
     }
 
-    /* ---------------- BILLING TAB SCREEN (Clean Refresh — No Glitch) ---------------- */
+    /* ---------------- BILLING TAB SCREEN ---------------- */
     function formatInvoiceNumber(num) {
       const n = Math.max(1, parseInt(num, 10) || 1);
       return String(n).padStart(3, '0');
@@ -4958,6 +5410,7 @@
     updateTimeModeButtonsUI();
     updateStockGstPreview();
     renderCalcHistory();
+    recalculateSalarySlipPreview();
 
     const shouldRestoreSaleScreen = Boolean(
       uiState.saleOpen &&
