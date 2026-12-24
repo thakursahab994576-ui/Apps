@@ -761,6 +761,33 @@
       font-size: 13px;
       font-variant-numeric: tabular-nums;
     }
+    .time-12h-picker {
+      flex: 1;
+      min-width: 175px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 8px;
+      border: 1px solid #93c5fd;
+      border-radius: 5px;
+      background: #eff6ff;
+      font-variant-numeric: tabular-nums;
+    }
+    .time-12h-picker select,
+    .time-12h-picker input {
+      border: 1px solid #bfdbfe;
+      background: #fff;
+      border-radius: 4px;
+      padding: 3px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f172a;
+      text-align: center;
+      outline: none;
+    }
+    .time-12h-picker input {
+      width: 34px;
+    }
     .mode-12-24-group {
       display: inline-flex;
       border: 1px solid #cbd5e1;
@@ -1183,7 +1210,7 @@
     <div class="topbar no-print">
       <div class="brand">SHOWROOM PRO</div>
       <div class="search-box">
-        <input type="text" id="globalSearch" placeholder="Search Transactions (Party, Bill No, Payment...)" oninput="renderActiveNavSection()" />
+        <input type="text" id="globalSearch" placeholder="Search Transactions (Party, Bill No, Payment...)" oninput="persistFilterState(); renderActiveNavSection()" />
       </div>
       <div class="top-actions">
         <button type="button" class="btn btn-sale-soft" onclick="openSaleScreen()">+ Add Sale</button>
@@ -1429,9 +1456,9 @@
               <option value="prev_year">Previous Year</option>
               <option value="custom">Custom Date Range</option>
             </select>
-            <input type="date" id="vsFrom" class="filter-pill" onchange="renderViewSaleSection()" />
+            <input type="date" id="vsFrom" class="filter-pill" onchange="onViewSaleDateInput()" />
             <span>To</span>
-            <input type="date" id="vsTo" class="filter-pill" onchange="renderViewSaleSection()" />
+            <input type="date" id="vsTo" class="filter-pill" onchange="onViewSaleDateInput()" />
           </div>
 
           <div class="container">
@@ -1505,10 +1532,11 @@
               <option value="today">Today</option>
               <option value="month">This Month</option>
               <option value="all" selected>All Time</option>
+              <option value="custom">Custom Date</option>
             </select>
-            <input type="date" id="filterFrom" class="filter-pill" onchange="renderDashboard()" />
+            <input type="date" id="filterFrom" class="filter-pill" onchange="onSaleFilterDateInput()" />
             <span>To</span>
-            <input type="date" id="filterTo" class="filter-pill" onchange="renderDashboard()" />
+            <input type="date" id="filterTo" class="filter-pill" onchange="onSaleFilterDateInput()" />
             <button type="button" class="btn btn-outline btn-sm" onclick="exportExcel()">Export Excel</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="printDashboardReport()">Print Report</button>
           </div>
@@ -2074,6 +2102,30 @@
             <div>
               <div class="time-input-wrap">
                 <input type="time" id="billTime" step="1" onchange="onBillTimeManualChange()" />
+                <div id="time12hPicker" class="time-12h-picker" style="display:none;">
+                  <select id="t12Hour" onchange="on12hPickerChange()">
+                    <option value="01">01</option>
+                    <option value="02">02</option>
+                    <option value="03">03</option>
+                    <option value="04">04</option>
+                    <option value="05">05</option>
+                    <option value="06">06</option>
+                    <option value="07">07</option>
+                    <option value="08">08</option>
+                    <option value="09">09</option>
+                    <option value="10">10</option>
+                    <option value="11">11</option>
+                    <option value="12">12</option>
+                  </select>
+                  <span>:</span>
+                  <input type="number" id="t12Min" min="0" max="59" value="00" oninput="on12hPickerChange()" title="Minute (00-59)" />
+                  <span>:</span>
+                  <input type="number" id="t12Sec" min="0" max="59" value="00" oninput="on12hPickerChange()" title="Second (00-59)" />
+                  <select id="t12Period" onchange="on12hPickerChange()">
+                    <option value="AM">AM</option>
+                    <option value="PM">PM</option>
+                  </select>
+                </div>
                 <div class="mode-12-24-group" title="Switch Time Format">
                   <button type="button" id="btnMode12h" class="mode-12-24-btn" onclick="setTimeFormatMode('12h')">12h</button>
                   <button type="button" id="btnMode24h" class="mode-12-24-btn active" onclick="setTimeFormatMode('24h')">24h</button>
@@ -2339,7 +2391,7 @@
     const STORAGE_STAFF_TARGETS = 'billing_app_staff_targets_v1';
     const STORAGE_EXPENSES = 'billing_app_expenses_v1';
     const STORAGE_SALARY_SLIPS = 'billing_app_salary_slips_v1';
-    const STORAGE_UI_STATE = 'billing_app_ui_state_v4';
+    const STORAGE_UI_STATE = 'billing_app_ui_state_v5';
 
     const SUPPORT_EMAIL = 'vs4539876@gmail.com';
     const SUPPORT_WHATSAPP = '8865919649';
@@ -2386,8 +2438,14 @@
       saleOpen: false,
       activeNavKey: 'sale',
       saleTabs: [],
-      activeTabIndex: 0
+      activeTabIndex: 0,
+      saleFilter: { preset: 'all', from: '', to: '' },
+      viewSaleFilter: { preset: 'all', from: '', to: '' },
+      globalSearch: ''
     });
+
+    if (!uiState.saleFilter) uiState.saleFilter = { preset: 'all', from: '', to: '' };
+    if (!uiState.viewSaleFilter) uiState.viewSaleFilter = { preset: 'all', from: '', to: '' };
 
     let isEditingPermDesc = !permanentDescription;
     let isEditingBizName = !permanentBizName;
@@ -2412,6 +2470,44 @@
         { name: 'Shoes', price: 1999, unit: 'PAIR', gstType: 'IGST', gst: 5, purchasePrice: 1200 }
       ];
       localStorage.setItem(STORAGE_CATALOG, JSON.stringify(catalog));
+    }
+
+    function persistFilterState() {
+      uiState.saleFilter = {
+        preset: document.getElementById('dateFilterPreset')?.value || 'all',
+        from: document.getElementById('filterFrom')?.value || '',
+        to: document.getElementById('filterTo')?.value || ''
+      };
+      uiState.viewSaleFilter = {
+        preset: document.getElementById('vsPreset')?.value || 'all',
+        from: document.getElementById('vsFrom')?.value || '',
+        to: document.getElementById('vsTo')?.value || ''
+      };
+      uiState.globalSearch = document.getElementById('globalSearch')?.value || '';
+      persistUiState();
+    }
+
+    function restoreFilterInputsFromState() {
+      const sf = uiState.saleFilter || { preset: 'all', from: '', to: '' };
+      const presetEl = document.getElementById('dateFilterPreset');
+      const fromEl = document.getElementById('filterFrom');
+      const toEl = document.getElementById('filterTo');
+      if (presetEl) presetEl.value = sf.preset || 'all';
+      if (fromEl) fromEl.value = sf.from || '';
+      if (toEl) toEl.value = sf.to || '';
+
+      const vsf = uiState.viewSaleFilter || { preset: 'all', from: '', to: '' };
+      const vsPresetEl = document.getElementById('vsPreset');
+      const vsFromEl = document.getElementById('vsFrom');
+      const vsToEl = document.getElementById('vsTo');
+      if (vsPresetEl) vsPresetEl.value = vsf.preset || 'all';
+      if (vsFromEl) vsFromEl.value = vsf.from || '';
+      if (vsToEl) vsToEl.value = vsf.to || '';
+
+      const gsEl = document.getElementById('globalSearch');
+      if (gsEl && typeof uiState.globalSearch === 'string') {
+        gsEl.value = uiState.globalSearch;
+      }
     }
 
     function getStockBatchKey(name, salePrice) {
@@ -2453,7 +2549,10 @@
           saleOpen: isSaleScreenCurrentlyOpen(),
           activeNavKey,
           saleTabs,
-          activeTabIndex
+          activeTabIndex,
+          saleFilter: uiState.saleFilter,
+          viewSaleFilter: uiState.viewSaleFilter,
+          globalSearch: uiState.globalSearch || ''
         }));
       } catch (err) {
         console.error(err);
@@ -2487,6 +2586,7 @@
       } else {
         uiState.saleOpen = false;
       }
+      persistFilterState();
       persistUiState();
     });
 
@@ -2645,8 +2745,6 @@
       const parsedGst = parseGstRate(gstRaw, gstType);
       const batchKey = getStockBatchKey(name, finalSalePrice);
 
-      // Match strictly by Item Name + Final Sale Price so different selling prices stay separate,
-      // while same selling price (even if purchase price changed from 500 to 600) merges into same selling-price stock!
       const existingIdx = stockItems.findIndex(s => getStockBatchKey(s.name, s.finalSalePrice ?? s.salePrice) === batchKey);
 
       if (existingIdx >= 0) {
@@ -2872,7 +2970,7 @@
       }).join('');
     }
 
-    /* ---------------- 3. VIEW SALE + SMOOTH AREA GRAPH + DETAILED TRANSACTION ROWS ---------------- */
+    /* ---------------- 3. VIEW SALE + SMOOTH AREA GRAPH + PERSISTENT DATE FILTER ---------------- */
     function applyViewSalePreset() {
       const preset = document.getElementById('vsPreset').value;
       const fromEl = document.getElementById('vsFrom');
@@ -2911,6 +3009,16 @@
         fromEl.value = '';
         toEl.value = '';
       }
+      persistFilterState();
+      renderViewSaleSection();
+    }
+
+    function onViewSaleDateInput() {
+      const presetEl = document.getElementById('vsPreset');
+      if (presetEl && presetEl.value !== 'custom') {
+        presetEl.value = 'custom';
+      }
+      persistFilterState();
       renderViewSaleSection();
     }
 
@@ -4003,22 +4111,72 @@
       return `${parts[2]}-${parts[1]}-${parts[0]}`;
     }
 
+    function parse24hParts(time24) {
+      const parts = String(time24 || '00:00:00').split(':');
+      const h = Math.min(23, Math.max(0, parseInt(parts[0], 10) || 0));
+      const m = Math.min(59, Math.max(0, parseInt(parts[1], 10) || 0));
+      const s = Math.min(59, Math.max(0, parseInt(parts[2], 10) || 0));
+      return { h, m, s };
+    }
+
+    function convert12hTo24hString(h12, min, sec, period) {
+      let h = Math.min(12, Math.max(1, parseInt(h12, 10) || 12));
+      const m = Math.min(59, Math.max(0, parseInt(min, 10) || 0));
+      const s = Math.min(59, Math.max(0, parseInt(sec, 10) || 0));
+      const isPM = String(period || 'AM').toUpperCase() === 'PM';
+
+      if (isPM) {
+        h = h === 12 ? 12 : h + 12;
+      } else {
+        h = h === 12 ? 0 : h;
+      }
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function sync12hPickerFrom24h(time24) {
+      const hourSel = document.getElementById('t12Hour');
+      const minInp = document.getElementById('t12Min');
+      const secInp = document.getElementById('t12Sec');
+      const perSel = document.getElementById('t12Period');
+      if (!hourSel || !minInp || !secInp || !perSel) return;
+
+      const { h, m, s } = parse24hParts(time24);
+      const period = h >= 12 ? 'PM' : 'AM';
+      let h12 = h % 12;
+      if (h12 === 0) h12 = 12;
+
+      hourSel.value = String(h12).padStart(2, '0');
+      if (document.activeElement !== minInp) minInp.value = String(m).padStart(2, '0');
+      if (document.activeElement !== secInp) secInp.value = String(s).padStart(2, '0');
+      perSel.value = period;
+    }
+
+    function on12hPickerChange() {
+      const hourSel = document.getElementById('t12Hour');
+      const minInp = document.getElementById('t12Min');
+      const secInp = document.getElementById('t12Sec');
+      const perSel = document.getElementById('t12Period');
+      if (!hourSel || !minInp || !secInp || !perSel) return;
+
+      const time24 = convert12hTo24hString(hourSel.value, minInp.value, secInp.value, perSel.value);
+      document.getElementById('billTime').value = time24;
+      onBillTimeManualChange();
+    }
+
     function formatTimeByMode(time24, forcedMode) {
       if (!time24) return '';
-      const parts = String(time24).split(':');
-      let h = parseInt(parts[0], 10);
-      const m = String(parts[1] || '00').padStart(2, '0');
-      const s = parts[2] !== undefined ? `:${String(Math.floor(Number(parts[2] || 0))).padStart(2, '0')}` : ':00';
-      if (isNaN(h)) return time24;
+      const { h, m, s } = parse24hParts(time24);
+      const mm = String(m).padStart(2, '0');
+      const ss = String(s).padStart(2, '0');
 
       const mode = forcedMode || timeFormatMode;
       if (mode === '24h') {
-        return `${String(h).padStart(2, '0')}:${m}${s}`;
+        return `${String(h).padStart(2, '0')}:${mm}:${ss}`;
       }
       const ampm = h >= 12 ? 'PM' : 'AM';
       let h12 = h % 12;
       if (h12 === 0) h12 = 12;
-      return `${String(h12).padStart(2, '0')}:${m}${s} ${ampm}`;
+      return `${String(h12).padStart(2, '0')}:${mm}:${ss} ${ampm}`;
     }
 
     function updateLiveClockChipUI() {
@@ -4032,11 +4190,23 @@
     function updateTimeModeButtonsUI() {
       const b12 = document.getElementById('btnMode12h');
       const b24 = document.getElementById('btnMode24h');
+      const t24Input = document.getElementById('billTime');
+      const t12Picker = document.getElementById('time12hPicker');
+
       if (b12) b12.classList.toggle('active', timeFormatMode === '12h');
       if (b24) b24.classList.toggle('active', timeFormatMode === '24h');
       updateLiveClockChipUI();
 
-      const rawTime = document.getElementById('billTime')?.value;
+      const rawTime = t24Input?.value || currentTimeHHMMSS();
+      if (timeFormatMode === '12h') {
+        if (t24Input) t24Input.style.display = 'none';
+        if (t12Picker) t12Picker.style.display = 'inline-flex';
+        sync12hPickerFrom24h(rawTime);
+      } else {
+        if (t24Input) t24Input.style.display = 'block';
+        if (t12Picker) t12Picker.style.display = 'none';
+      }
+
       const hint = document.getElementById('billTimeFormattedHint');
       if (hint) {
         hint.textContent = rawTime ? `${timeFormatMode.toUpperCase()}: ${formatTimeByMode(rawTime, timeFormatMode)}` : '';
@@ -4093,13 +4263,23 @@
       if (!isLiveClockActive) return;
       if (!isSaleScreenCurrentlyOpen()) return;
       const timeInput = document.getElementById('billTime');
-      if (!timeInput || document.activeElement === timeInput) return;
+      const minInp = document.getElementById('t12Min');
+      const secInp = document.getElementById('t12Sec');
+      const isEditingAnyTime = (
+        (timeInput && document.activeElement === timeInput) ||
+        (minInp && document.activeElement === minInp) ||
+        (secInp && document.activeElement === secInp)
+      );
+      if (isEditingAnyTime) return;
 
       const nowTime = currentTimeHHMMSS();
-      timeInput.value = nowTime;
+      if (timeInput) timeInput.value = nowTime;
       if (saleTabs[activeTabIndex]) {
         saleTabs[activeTabIndex].billTime = nowTime;
         saleTabs[activeTabIndex].isLiveClock = true;
+      }
+      if (timeFormatMode === '12h') {
+        sync12hPickerFrom24h(nowTime);
       }
       const hint = document.getElementById('billTimeFormattedHint');
       if (hint) {
@@ -4299,7 +4479,7 @@
       }
     });
 
-    /* ---------------- SALE DASHBOARD ---------------- */
+    /* ---------------- SALE DASHBOARD & PERSISTENT DATE FILTER ---------------- */
     function applyPresetDate() {
       const preset = document.getElementById('dateFilterPreset').value;
       const fromEl = document.getElementById('filterFrom');
@@ -4313,10 +4493,20 @@
         const m = String(now.getMonth() + 1).padStart(2, '0');
         fromEl.value = `${y}-${m}-01`;
         toEl.value = todayISO();
-      } else {
+      } else if (preset === 'all') {
         fromEl.value = '';
         toEl.value = '';
       }
+      persistFilterState();
+      renderDashboard();
+    }
+
+    function onSaleFilterDateInput() {
+      const presetEl = document.getElementById('dateFilterPreset');
+      if (presetEl && presetEl.value !== 'custom') {
+        presetEl.value = 'custom';
+      }
+      persistFilterState();
       renderDashboard();
     }
 
@@ -5207,14 +5397,11 @@
         recInput.value = nextChecked ? splitSum : 0;
       } else {
         if (nextChecked) {
-          if (Number(recInput.value || 0) <= 0) {
-            recInput.value = total;
-          }
+          recInput.value = total;
         } else {
           recInput.value = 0;
         }
       }
-
       recInput.dataset.manual = '1';
       updateBalanceDisplay();
       syncActiveTabState();
@@ -5222,218 +5409,253 @@
 
     function onReceivedManualInput() {
       const recInput = document.getElementById('receivedInput');
-      recInput.dataset.manual = '1';
       const val = Number(recInput.value || 0);
-      setReceivedTickUI(val > 0);
+      const total = Number(document.getElementById('grandTotalInput').value || 0);
+      recInput.dataset.manual = '1';
+      setReceivedTickUI(val > 0 && val >= total && total > 0);
       updateBalanceDisplay();
       syncActiveTabState();
     }
 
-    function recalculateBill(allowAutoAddRow = false, skipAmountOverwriteRow = null, shouldSync = true) {
-      const rows = [...document.getElementById('itemRowsBody').children];
-      let sumQty = 0;
-      let totalBaseAmt = 0;
-      let totalTaxAmt = 0;
-      let totalFinalItemsAmt = 0;
-
-      const taxGroups = new Map();
-
-      rows.forEach(tr => {
-        const name = tr.querySelector('.item-name').value.trim();
-        const qty = Number(tr.querySelector('.item-qty').value || 0);
-        const unit = tr.querySelector('.item-unit').value;
-        const price = Number(tr.querySelector('.item-price').value || 0);
-        const disc = Number(tr.querySelector('.item-disc').value || 0);
-        const gstType = tr.querySelector('.item-gst-type').value;
-        const taxRaw = tr.querySelector('.item-tax').value;
-        const amtInput = tr.querySelector('.item-amt');
-
-        const bd = computeInclusiveItemBreakdown(qty, price, disc, gstType, taxRaw, unit);
-
-        if (tr === skipAmountOverwriteRow) {
-          const manualFinal = Number(amtInput.value || 0);
-          bd.finalAmount = manualFinal;
-          const factor = 1 + (bd.rate / 100);
-          bd.taxableAmount = factor > 0 ? (manualFinal / factor) : manualFinal;
-          bd.taxAmount = manualFinal - bd.taxableAmount;
-        } else {
-          amtInput.value = bd.finalAmount.toFixed(2);
-        }
-
-        if (name !== '' || bd.finalAmount !== 0) {
-          sumQty += qty;
-        }
-
-        totalBaseAmt += bd.taxableAmount;
-        totalTaxAmt += bd.taxAmount;
-        totalFinalItemsAmt += bd.finalAmount;
-
-        if (bd.rate > 0 || bd.taxAmount > 0) {
-          const prev = taxGroups.get(bd.type) || { type: bd.type, amount: 0, rates: new Set() };
-          prev.amount += bd.taxAmount;
-          if (bd.rate > 0) prev.rates.add(bd.rate);
-          taxGroups.set(bd.type, prev);
-        }
-      });
-
+    function recalculateBill(allowAutoAddRow = false, skipAmtFormatRow = null, shouldSync = true) {
       if (allowAutoAddRow) {
         ensureTrailingBlankRow();
       }
 
-      document.getElementById('sumQty').textContent = sumQty;
-      document.getElementById('sumSub').textContent = totalBaseAmt.toFixed(2);
+      const rows = [...document.querySelectorAll('#itemRowsBody tr')];
+      let totalQty = 0;
+      let totalBaseTaxable = 0;
+      let totalFinalItems = 0;
+      const gstGroups = new Map();
 
-      const gstContainer = document.getElementById('gstBreakdownContainer');
-      const taxBreakdownList = [];
+      rows.forEach((tr, idx) => {
+        tr.querySelector('.row-num').textContent = idx + 1;
+        const qty = Number(tr.querySelector('.item-qty').value || 0);
+        const unit = tr.querySelector('.item-unit').value || 'PCS';
+        const price = Number(tr.querySelector('.item-price').value || 0);
+        const disc = Number(tr.querySelector('.item-disc').value || 0);
+        const gstType = tr.querySelector('.item-gst-type').value || 'GST';
+        const taxRaw = tr.querySelector('.item-tax').value;
 
-      if (taxGroups.size === 0) {
-        gstContainer.innerHTML = `
+        const bd = computeInclusiveItemBreakdown(qty, price, disc, gstType, taxRaw, unit);
+
+        totalQty += bd.qty;
+        totalBaseTaxable += bd.taxableAmount;
+        totalFinalItems += bd.finalAmount;
+
+        const amtInput = tr.querySelector('.item-amt');
+        if (tr !== skipAmtFormatRow && document.activeElement !== amtInput) {
+          amtInput.value = bd.finalAmount.toFixed(2);
+        }
+
+        if (bd.absRate > 0) {
+          const prev = gstGroups.get(bd.rateTag) || {
+            label: bd.rateTag,
+            amount: 0,
+            isMinus: false
+          };
+          prev.amount += bd.taxAmount;
+          gstGroups.set(bd.rateTag, prev);
+        }
+      });
+
+      const gstBreakdownEl = document.getElementById('gstBreakdownContainer');
+      const entries = [...gstGroups.values()];
+      if (entries.length === 0) {
+        gstBreakdownEl.innerHTML = `
           <div class="total-line gst-summary-line">
-            <strong style="color:#1e3a8a;">GST (0%)</strong>
-            <input type="text" readonly value="₹ 0.00" style="background:#fff; color:#1d4ed8;" />
+            <span>GST</span>
+            <strong>₹ 0.00</strong>
           </div>
         `;
-        taxBreakdownList.push({ label: 'GST (0%)', amount: 0 });
       } else {
-        gstContainer.innerHTML = [...taxGroups.values()].map(g => {
-          const ratesArr = [...g.rates];
-          const label = ratesArr.length > 0 ? `${g.type} (${ratesArr.map(r => `${r}%`).join(', ')})` : g.type;
-          taxBreakdownList.push({ label, amount: Math.round(g.amount * 100) / 100 });
-          return `
-            <div class="total-line gst-summary-line">
-              <strong style="color:#1e3a8a;">${escapeHtml(label)}</strong>
-              <input type="text" readonly value="₹ ${g.amount.toFixed(2)}" style="background:#fff; color:#1d4ed8;" />
-            </div>
-          `;
-        }).join('');
+        gstBreakdownEl.innerHTML = entries.map(g => `
+          <div class="total-line gst-summary-line">
+            <span>${escapeHtml(g.label)}</span>
+            <strong>₹ ${g.amount.toFixed(2)}</strong>
+          </div>
+        `).join('');
       }
 
-      const roundChecked = document.getElementById('roundOffCheck').checked;
+      const isRound = document.getElementById('roundOffCheck').checked;
       const manualAdj = Number(document.getElementById('manualAdjInput').value || 0);
 
-      let roundedTotal = totalFinalItemsAmt;
-      let roundDiff = 0;
-      if (roundChecked) {
-        roundedTotal = Math.round(totalFinalItemsAmt);
-        roundDiff = roundedTotal - totalFinalItemsAmt;
-      }
+      const rawBeforeRound = totalFinalItems + manualAdj;
+      const roundedTotal = isRound ? Math.round(rawBeforeRound) : Math.round(rawBeforeRound * 100) / 100;
+      const autoRoundDiff = Math.round((roundedTotal - rawBeforeRound) * 100) / 100;
 
-      const grandTotal = roundedTotal + manualAdj;
+      document.getElementById('roundOffAutoText').textContent = (autoRoundDiff >= 0 ? '+' : '') + autoRoundDiff.toFixed(2);
+      document.getElementById('sumQty').textContent = totalQty;
+      document.getElementById('sumSub').textContent = totalBaseTaxable.toFixed(2);
+      document.getElementById('baseTotalAmountInput').value = `₹ ${totalBaseTaxable.toFixed(2)}`;
+      document.getElementById('grandTotalInput').value = roundedTotal;
 
-      document.getElementById('roundOffAutoText').textContent = roundDiff.toFixed(2);
-      document.getElementById('baseTotalAmountInput').value = `₹ ${totalBaseAmt.toFixed(2)}`;
-      document.getElementById('grandTotalInput').value = grandTotal;
-
-      if (saleTabs[activeTabIndex]) {
-        saleTabs[activeTabIndex].baseTotal = Math.round(totalBaseAmt * 100) / 100;
-        saleTabs[activeTabIndex].gstAmount = Math.round(totalTaxAmt * 100) / 100;
-        saleTabs[activeTabIndex].taxBreakdown = taxBreakdownList;
-        saleTabs[activeTabIndex].gstLabel = taxBreakdownList.map(x => x.label).join(' + ');
-      }
-
-      updateBalanceDisplay();
-      if (shouldSync) syncActiveTabState();
-    }
-
-    function computeEffectiveReceivedAndBalance(total) {
+      const recInput = document.getElementById('receivedInput');
       const isTicked = document.getElementById('receivedTickBtn').dataset.checked === '1';
       const splitSum = getSplitPaymentsSum();
 
-      if (!isTicked) {
-        return { effectiveReceived: 0, balance: total };
-      }
-
       if (splitSum !== null) {
-        const effectiveRec = Math.min(total, Math.max(0, splitSum));
-        const balance = total - effectiveRec;
-        return { effectiveReceived: effectiveRec, balance };
+        if (isTicked) {
+          recInput.value = splitSum;
+        }
+      } else if (recInput.dataset.manual !== '1') {
+        recInput.value = isTicked ? roundedTotal : 0;
       }
 
-      const rawRec = Math.max(0, Number(document.getElementById('receivedInput').value || 0));
-      const effectiveRec = rawRec > 0 ? Math.min(total, rawRec) : total;
-      const balance = total - effectiveRec;
-      return { effectiveReceived: effectiveRec, balance };
+      updateBalanceDisplay();
+      if (shouldSync) {
+        syncActiveTabState();
+      }
     }
 
     function updateBalanceDisplay() {
       const total = Number(document.getElementById('grandTotalInput').value || 0);
-      const isTicked = document.getElementById('receivedTickBtn').dataset.checked === '1';
-      const splitSum = getSplitPaymentsSum();
-      const recInput = document.getElementById('receivedInput');
-
-      if (splitSum !== null) {
-        recInput.value = isTicked ? splitSum : 0;
-      }
-
-      const { balance } = computeEffectiveReceivedAndBalance(total);
-      document.getElementById('balanceDueText').textContent = formatINR(balance);
-      document.getElementById('partyBalHint').textContent = `BAL: ${formatINR(balance)}`;
+      const rec = Number(document.getElementById('receivedInput').value || 0);
+      const bal = total - rec;
+      const balEl = document.getElementById('balanceDueText');
+      balEl.textContent = formatINR(bal);
+      balEl.className = bal > 0 ? 'text-red' : 'text-green';
+      document.getElementById('partyBalHint').textContent = `BAL: ${formatINR(bal)}`;
     }
 
-    function syncActiveTabState(refreshTabsBar = true, shouldPersist = true) {
-      const st = saleTabs[activeTabIndex];
-      if (!st) return;
-
-      st.partyName = document.getElementById('partyName').value;
-      st.partyPhone = document.getElementById('partyPhone').value;
-      st.staffName = document.getElementById('staffName').value;
-      st.billNumber = document.getElementById('billNumber').value;
-      st.billDate = document.getElementById('billDate').value;
-      st.billTime = document.getElementById('billTime').value;
-      st.isLiveClock = isLiveClockActive;
-      st.country = document.getElementById('stateOfSupply').value;
-      st.roundOff = document.getElementById('roundOffCheck').checked;
-      st.manualAdj = Number(document.getElementById('manualAdjInput').value || 0);
-      st.received = Number(document.getElementById('receivedInput').value || 0);
-      st.receivedTicked = document.getElementById('receivedTickBtn').dataset.checked === '1';
-      st.receivedManual = document.getElementById('receivedInput').dataset.manual === '1';
-
-      st.items = [...document.getElementById('itemRowsBody').children].map(tr => ({
+    function syncActiveTabState(shouldRenderTabs = true, shouldPersist = true) {
+      if (!saleTabs[activeTabIndex]) return;
+      const rows = [...document.querySelectorAll('#itemRowsBody tr')];
+      const items = rows.map(tr => ({
         name: tr.querySelector('.item-name').value,
         qty: Number(tr.querySelector('.item-qty').value || 0),
         unit: tr.querySelector('.item-unit').value,
         price: Number(tr.querySelector('.item-price').value || 0),
         disc: Number(tr.querySelector('.item-disc').value || 0),
-        gstType: tr.querySelector('.item-gst-type').value,
+        gstType: tr.querySelector('.item-gst-type').value || 'GST',
         tax: tr.querySelector('.item-tax').value,
         amount: Number(tr.querySelector('.item-amt').value || 0)
       }));
 
-      st.payments = readPaymentsFromDOM();
-      st.extraDescriptions = [...document.querySelectorAll('.extra-desc-input')].map(i => i.value.trim()).filter(Boolean);
-      if (refreshTabsBar) renderSaleTabsBar();
-      if (shouldPersist) persistUiState();
+      const extraDescs = [...document.querySelectorAll('#extraDescList .extra-desc-input')].map(i => i.value);
+      const payments = readPaymentsFromDOM();
+
+      saleTabs[activeTabIndex] = {
+        ...saleTabs[activeTabIndex],
+        partyName: document.getElementById('partyName').value,
+        partyPhone: document.getElementById('partyPhone').value,
+        staffName: document.getElementById('staffName').value,
+        billNumber: document.getElementById('billNumber').value,
+        billDate: document.getElementById('billDate').value,
+        billTime: document.getElementById('billTime').value,
+        isLiveClock: isLiveClockActive,
+        country: document.getElementById('stateOfSupply').value,
+        items,
+        payments,
+        extraDescriptions: extraDescs,
+        roundOff: document.getElementById('roundOffCheck').checked,
+        manualAdj: Number(document.getElementById('manualAdjInput').value || 0),
+        received: Number(document.getElementById('receivedInput').value || 0),
+        receivedTicked: document.getElementById('receivedTickBtn').dataset.checked === '1',
+        receivedManual: document.getElementById('receivedInput').dataset.manual === '1'
+      };
+
+      if (shouldRenderTabs) {
+        renderSaleTabsBar();
+      }
+      if (shouldPersist) {
+        persistUiState();
+      }
     }
 
-    function saveBill(shouldPrint) {
-      syncActiveTabState();
-      const st = saleTabs[activeTabIndex];
+    function saveBill(andPrint) {
+      syncActiveTabState(false, false);
 
-      const partyName = (st.partyName || '').trim();
-      const staffName = (st.staffName || '').trim();
-      const phone = (st.partyPhone || '').trim();
-      const billNo = (st.billNumber || '').trim() || getNextBillNo();
-      const date = st.billDate || todayISO();
-      const time = isLiveClockActive ? currentTimeHHMMSS() : (st.billTime || currentTimeHHMMSS());
-      const country = st.country || '';
+      const partyName = document.getElementById('partyName').value.trim();
+      const phone = document.getElementById('partyPhone').value.trim();
+      const staffName = document.getElementById('staffName').value.trim();
+      const rawBillNo = document.getElementById('billNumber').value.trim() || getNextBillNo();
+      const billNo = formatInvoiceNumber(rawBillNo);
+      const date = document.getElementById('billDate').value || todayISO();
+      const time = document.getElementById('billTime').value || currentTimeHHMMSS();
+      const country = document.getElementById('stateOfSupply').value;
 
-      if (!partyName) return alert('Please enter Party (Customer Name).');
+      if (!partyName) {
+        alert('Please enter Party (Customer Name).');
+        document.getElementById('partyName').focus();
+        return;
+      }
 
-      const validItems = (st.items || []).filter(i => i.name.trim() !== '' || Number(i.amount || 0) !== 0);
-      if (validItems.length === 0) return alert('Please add at least one item.');
+      const rows = [...document.querySelectorAll('#itemRowsBody tr')];
+      const items = [];
+      for (const tr of rows) {
+        const name = tr.querySelector('.item-name').value.trim();
+        const qty = Number(tr.querySelector('.item-qty').value || 0);
+        const unit = tr.querySelector('.item-unit').value;
+        const price = Number(tr.querySelector('.item-price').value || 0);
+        const disc = Number(tr.querySelector('.item-disc').value || 0);
+        const gstType = tr.querySelector('.item-gst-type').value || 'GST';
+        const tax = tr.querySelector('.item-tax').value;
+        const amount = Number(tr.querySelector('.item-amt').value || 0);
+        if (name || amount > 0) {
+          items.push({ name: name || 'Item', qty: qty || 1, unit, price, disc, gstType, tax, amount, returnedQty: 0 });
+        }
+      }
 
-      registerRegularCustomer(partyName, phone);
+      if (items.length === 0) {
+        alert('Please add at least one item.');
+        return;
+      }
 
+      const payments = readPaymentsFromDOM();
+      const splitSum = getSplitPaymentsSum();
       const total = Number(document.getElementById('grandTotalInput').value || 0);
-      const { effectiveReceived, balance } = computeEffectiveReceivedAndBalance(total);
-      const payments = (st.payments && st.payments.length > 0) ? st.payments : [{ type: 'Cash', amount: effectiveReceived }];
-      const primaryPaymentType = payments.length > 1 ? payments.map(p => p.type).join(' + ') : payments[0].type;
+      const isTicked = document.getElementById('receivedTickBtn').dataset.checked === '1';
 
-      const billObj = {
+      let received = Number(document.getElementById('receivedInput').value || 0);
+      if (splitSum !== null) {
+        received = isTicked ? splitSum : 0;
+      } else if (isTicked && received === 0 && total > 0) {
+        received = total;
+      }
+
+      const balance = total - received;
+      const extraDescriptions = [...document.querySelectorAll('#extraDescList .extra-desc-input')].map(i => i.value.trim()).filter(Boolean);
+      const primaryPayType = payments.length > 1
+        ? payments.map(p => `${p.type}: ₹${p.amount}`).join(' + ')
+        : (payments[0]?.type || 'Cash');
+
+      items.forEach(it => {
+        const sp = getItemBatchSalePrice(it);
+        const existingStock = findStockBatchForItem(it.name, sp);
+        if (existingStock) {
+          if (sp > 0) {
+            existingStock.salePrice = sp;
+            existingStock.finalSalePrice = sp;
+          }
+          if (it.unit) existingStock.unit = it.unit;
+        } else {
+          const catItem = catalog.find(c => c.name.toLowerCase() === it.name.toLowerCase());
+          const fallbackSale = sp > 0 ? sp : Number(catItem?.price || 0);
+          if (fallbackSale > 0) {
+            stockItems.push({
+              id: 'stk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+              name: it.name,
+              skuBarcode: '',
+              catBrand: '',
+              purchasePrice: Number(catItem?.purchasePrice || 0),
+              purchaseHistory: [],
+              salePrice: fallbackSale,
+              finalSalePrice: fallbackSale,
+              mrp: 0,
+              gstType: it.gstType || catItem?.gstType || 'GST',
+              gst: parseGstRate(it.tax ?? catItem?.gst ?? 5, it.gstType).rate,
+              supplierName: '',
+              unit: it.unit || catItem?.unit || 'PCS',
+              addedQty: 0,
+              manualAdjQty: 0
+            });
+          }
+        }
+      });
+
+      const billRecord = {
         id: editingBillId || ('bill_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
-        businessName: permanentBizName,
-        businessPhone: permanentBizPhone,
-        businessEmail: permanentBizEmail,
         billNo,
         date,
         time,
@@ -5441,43 +5663,48 @@
         phone,
         staffName,
         country,
-        items: validItems,
+        businessName: permanentBizName,
+        businessPhone: permanentBizPhone,
+        businessEmail: permanentBizEmail,
+        items,
         payments,
-        paymentType: primaryPaymentType,
-        extraDescriptions: st.extraDescriptions || [],
-        roundOff: st.roundOff,
-        manualAdj: st.manualAdj,
-        baseTotal: st.baseTotal || 0,
-        gstAmount: st.gstAmount || 0,
-        gstLabel: st.gstLabel || 'GST (0%)',
-        taxBreakdown: st.taxBreakdown || [],
+        paymentType: primaryPayType,
+        extraDescriptions,
+        roundOff: document.getElementById('roundOffCheck').checked,
+        manualAdj: Number(document.getElementById('manualAdjInput').value || 0),
         total,
-        received: effectiveReceived,
-        receivedTicked: st.receivedTicked,
+        received,
         balance,
+        receivedTicked: isTicked,
         status: 'Active'
       };
 
       if (editingBillId) {
         const idx = bills.findIndex(b => b.id === editingBillId);
-        if (idx >= 0) bills[idx] = billObj;
-        else bills.push(billObj);
+        if (idx >= 0) bills[idx] = billRecord;
       } else {
-        bills.push(billObj);
+        bills.push(billRecord);
+      }
+
+      registerRegularCustomer(partyName, phone);
+
+      if (staffName && !staffTargets.some(s => s.name.toLowerCase() === staffName.toLowerCase())) {
+        staffTargets.push({
+          id: 'stf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          name: staffName,
+          meta: '',
+          target: 0,
+          salary: 0,
+          incPct: 0,
+          incFixed: 0,
+          incentivePaid: 0
+        });
       }
 
       saveStorage();
       refreshDatalists();
 
-      if (editingBillId) {
-        editingBillId = null;
-        saleTabs = [];
-        activeTabIndex = 0;
-        document.getElementById('saleScreen').style.display = 'none';
-        uiState.saleOpen = false;
-        persistUiState();
-        selectNavSection('sale');
-      } else {
+      if (!editingBillId) {
         saleTabs.splice(activeTabIndex, 1);
         if (saleTabs.length === 0) {
           saleTabs = [createBlankTabState(getNextBillNo())];
@@ -5485,14 +5712,17 @@
         } else if (activeTabIndex >= saleTabs.length) {
           activeTabIndex = saleTabs.length - 1;
         }
-        renderSaleTabsBar();
-        loadTabIntoForm(activeTabIndex);
       }
 
-      renderDashboard();
+      editingBillId = null;
+      document.getElementById('saleScreen').style.display = 'none';
+      activeNavKey = 'sale';
+      uiState.saleOpen = false;
+      persistUiState();
+      selectNavSection('sale');
 
-      if (shouldPrint) {
-        printSingleBill(billObj.id);
+      if (andPrint) {
+        printSingleBill(billRecord.id);
       }
     }
 
@@ -5500,32 +5730,16 @@
       document.getElementById(id).style.display = 'none';
     }
 
-    /* ---------------- INIT ---------------- */
-    (function init() {
-      refreshDatalists();
-      applyPresetDate();
-      applyViewSalePreset();
-      renderPermanentBusinessHeaderUI();
-      updateTimeModeButtonsUI();
-      updateStockGstPreview();
-      recalculateSalarySlipPreview();
-      updateSidebarCounts();
+    /* ---------------- INITIALIZATION ---------------- */
+    refreshDatalists();
+    restoreFilterInputsFromState();
+    updateTimeModeButtonsUI();
 
-      if (uiState.saleOpen) {
-        editingBillId = null;
-        document.getElementById('saleScreenTitle').textContent = 'Sale Billing';
-        if (!Array.isArray(saleTabs) || saleTabs.length === 0) {
-          saleTabs = [createBlankTabState(getNextBillNo())];
-          activeTabIndex = 0;
-        }
-        if (activeTabIndex >= saleTabs.length) activeTabIndex = 0;
-        showBillingTabOverlay();
-        renderSaleTabsBar();
-        loadTabIntoForm(activeTabIndex);
-      } else {
-        selectNavSection(activeNavKey || 'sale');
-      }
-    })();
+    if (uiState.saleOpen) {
+      openSaleScreen();
+    } else {
+      selectNavSection(activeNavKey || 'sale');
+    }
   </script>
 </body>
 </html>
