@@ -8,6 +8,121 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
     body { background: #f2f4f7; color: #1f2937; font-size: 14px; }
 
+    /* Auth Gate Screen */
+    #authGateScreen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #1d4ed8 100%);
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 25px 50px rgba(2, 6, 23, 0.35);
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+    }
+    .auth-header {
+      padding: 22px 22px 16px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: center;
+    }
+    .auth-brand-badge {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      letter-spacing: 0.4px;
+    }
+    .auth-title { font-size: 20px; font-weight: 800; color: #0f172a; }
+    .auth-sub { font-size: 12.5px; color: #64748b; margin-top: 4px; }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid #e2e8f0;
+      background: #f1f5f9;
+    }
+    .auth-tab-btn {
+      padding: 11px;
+      border: none;
+      background: transparent;
+      font-size: 13px;
+      font-weight: 700;
+      color: #475569;
+      cursor: pointer;
+    }
+    .auth-tab-btn.active {
+      background: #ffffff;
+      color: #1d4ed8;
+      border-bottom: 2px solid #2563eb;
+    }
+    .auth-body { padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 13px; }
+    .auth-avatar-picker {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+    .auth-avatar-preview {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: #1e293b;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 2px solid #cbd5e1;
+    }
+    .auth-avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
+    .auth-error {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      display: none;
+    }
+    .saved-accounts-strip {
+      margin-top: 4px;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+    }
+    .saved-acc-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f172a;
+      cursor: pointer;
+      margin: 4px 4px 0 0;
+    }
+    .saved-acc-chip:hover { border-color: #2563eb; background: #eff6ff; }
+    .saved-acc-chip img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; }
+
     /* Dashboard Shell with Left Sidebar */
     #dashboardScreen {
       min-height: 100vh;
@@ -20,7 +135,7 @@
       min-height: calc(100vh - 54px);
     }
     .left-sidenav {
-      width: 235px;
+      width: 242px;
       background: #fff;
       border-right: 1px solid #e5e7eb;
       padding: 12px 10px;
@@ -68,6 +183,22 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
+      min-width: 0;
+    }
+    .sidenav-avatar-mini {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-size: 10px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid #93c5fd;
     }
     .sidenav-badge {
       font-size: 10px;
@@ -76,6 +207,7 @@
       padding: 2px 6px;
       border-radius: 10px;
       font-weight: 800;
+      flex-shrink: 0;
     }
     .sidenav-btn.active .sidenav-badge {
       background: #dbeafe;
@@ -84,6 +216,11 @@
     .sidenav-badge.alert-red {
       background: #fee2e2;
       color: #dc2626;
+    }
+    .sidenav-divider {
+      height: 1px;
+      background: #e5e7eb;
+      margin: 6px 6px;
     }
     .dash-content-area {
       flex: 1;
@@ -109,7 +246,7 @@
         overflow-x: auto;
         align-items: center;
       }
-      .sidenav-heading {
+      .sidenav-heading, .sidenav-divider {
         display: none;
       }
       .sidenav-btn {
@@ -131,7 +268,31 @@
       gap: 12px;
       flex-wrap: wrap;
     }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
     .brand { font-weight: 800; font-size: 17px; color: #1e293b; letter-spacing: 0.3px; }
+    .top-user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px 4px 5px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f172a;
+      cursor: pointer;
+    }
+    .top-user-chip img {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
     .search-box {
       flex: 1;
       max-width: 340px;
@@ -267,6 +428,70 @@
       font-size: 13px;
       color: #1e293b;
       outline: none;
+    }
+
+    /* Recycle Bin Sub-tabs */
+    .bin-subtabs {
+      display: flex;
+      gap: 8px;
+      padding: 12px 18px 0;
+      background: #fff;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .bin-subtab-btn {
+      padding: 9px 16px;
+      border: 1px solid transparent;
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .bin-subtab-btn.active {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #bfdbfe;
+    }
+
+    /* Account Profile Box */
+    .account-hero-card {
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .account-profile-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .account-photo-circle {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: #eff6ff;
+      border: 3px solid #2563eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      font-weight: 800;
+      color: #1d4ed8;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .account-photo-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
     /* Summary Card */
@@ -1198,17 +1423,86 @@
     @media print {
       .no-print { display: none !important; }
       body { background: #fff; }
-      #dashboardScreen, #saleScreen, .modal-backdrop { display: none !important; }
+      #authGateScreen, #dashboardScreen, #saleScreen, .modal-backdrop { display: none !important; }
       #printInvoiceView { display: block !important; border: none; margin: 0; padding: 10px; }
     }
   </style>
 </head>
 <body>
 
+  <!-- ==================== MANDATORY LOGIN / REGISTER GATE ==================== -->
+  <div id="authGateScreen">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-brand-badge">SECURE USER LOGIN</div>
+        <div class="auth-title">SHOWROOM PRO</div>
+        <div class="auth-sub">Login with your Email / Username & Password to access Stock, Sale & Billing</div>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" id="authTabLogin" class="auth-tab-btn active" onclick="switchAuthMode('login')">Sign In</button>
+        <button type="button" id="authTabRegister" class="auth-tab-btn" onclick="switchAuthMode('register')">Create Account</button>
+      </div>
+
+      <div class="auth-body">
+        <div id="authErrorBox" class="auth-error"></div>
+
+        <!-- Register-only Profile Photo & Name -->
+        <div id="authRegisterFields" style="display:none; flex-direction:column; gap:12px;">
+          <div class="auth-avatar-picker">
+            <div class="auth-avatar-preview" id="regAvatarPreview">U</div>
+            <div style="flex:1;">
+              <div style="font-size:12px; font-weight:700; color:#0f172a; margin-bottom:4px;">Account Photo (Optional)</div>
+              <input type="file" id="regAvatarFile" accept="image/*" onchange="handleAuthAvatarUpload(event)" style="font-size:11.5px; width:100%;" />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label>Full Name / Shop Owner Name *</label>
+            <input type="text" id="regFullName" placeholder="e.g., Vipin Singh" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label id="authIdLabel">Email or Username *</label>
+          <input type="text" id="authLoginId" placeholder="Enter your email or username" autocomplete="username" />
+        </div>
+
+        <div class="field-group">
+          <label>Password *</label>
+          <div style="display:flex; gap:6px;">
+            <input type="password" id="authPassword" placeholder="Enter strong password (min 6 chars)" autocomplete="current-password" onkeydown="if(event.key==='Enter') submitAuthForm()" />
+            <button type="button" class="btn btn-outline btn-sm" onclick="togglePasswordVisibility('authPassword')" title="Show/Hide">👁️</button>
+          </div>
+        </div>
+
+        <div id="authConfirmPassWrap" class="field-group" style="display:none;">
+          <label>Confirm Password *</label>
+          <input type="password" id="authConfirmPassword" placeholder="Re-enter password" autocomplete="new-password" onkeydown="if(event.key==='Enter') submitAuthForm()" />
+        </div>
+
+        <button type="button" id="authSubmitBtn" class="btn btn-primary" style="width:100%; justify-content:center; padding:11px; border-radius:8px; font-size:14px;" onclick="submitAuthForm()">
+          Login to Showroom Pro
+        </button>
+
+        <div id="savedAccountsSection" class="saved-accounts-strip" style="display:none;">
+          <div style="font-size:11px; font-weight:700; color:#64748b; margin-bottom:4px;">Saved Accounts on Device (Click to fill ID):</div>
+          <div id="savedAccountsList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== DASHBOARD & NAVIGATION SHELL ==================== -->
   <div id="dashboardScreen">
     <div class="topbar no-print">
-      <div class="brand">SHOWROOM PRO</div>
+      <div class="brand-group">
+        <div class="brand">SHOWROOM PRO</div>
+        <button type="button" class="top-user-chip" onclick="selectNavSection('account')" title="Manage Account & Photo">
+          <span id="topUserAvatarWrap"></span>
+          <span id="topUserNameLabel">Account</span>
+        </button>
+      </div>
       <div class="search-box">
         <input type="text" id="globalSearch" placeholder="Search Transactions (Party, Bill No, Payment...)" oninput="persistFilterState(); renderActiveNavSection()" />
       </div>
@@ -1234,7 +1528,7 @@
     </div>
 
     <div class="dash-main-shell">
-      <!-- Left Navigation Bar (11 Sections) -->
+      <!-- Left Navigation Bar -->
       <aside class="left-sidenav no-print">
         <div class="sidenav-heading">Navigation</div>
 
@@ -1284,6 +1578,24 @@
         <button type="button" class="sidenav-btn" id="navBtn-salary-slip" onclick="selectNavSection('salary-slip')">
           <span class="sidenav-btn-left"><span>🧾</span><span>11. Salary Slip</span></span>
           <span class="sidenav-badge" id="navSalarySlipCount">0</span>
+        </button>
+
+        <button type="button" class="sidenav-btn" id="navBtn-recycle-bin" onclick="selectNavSection('recycle-bin')">
+          <span class="sidenav-btn-left"><span>🗑️</span><span>12. Recycle Bin</span></span>
+          <span class="sidenav-badge" id="navRecycleBinCount">0</span>
+        </button>
+
+        <button type="button" class="sidenav-btn" id="navBtn-subscription" onclick="selectNavSection('subscription')">
+          <span class="sidenav-btn-left"><span>💎</span><span>13. Subscription</span></span>
+        </button>
+
+        <div class="sidenav-divider"></div>
+
+        <button type="button" class="sidenav-btn" id="navBtn-account" onclick="selectNavSection('account')">
+          <span class="sidenav-btn-left">
+            <span id="sidenavAccountPhotoSlot" class="sidenav-avatar-mini">U</span>
+            <span id="sidenavAccountLabel">14. Account</span>
+          </span>
         </button>
       </aside>
 
@@ -1407,7 +1719,7 @@
             <div class="card">
               <div class="card-header">
                 <div class="card-title">Live Stock Ledger (Grouped by Item Name + Selling Price)</div>
-                <span style="font-size:12px; color:#64748b;">Same Selling Price wala stock usi row mein add hoga</span>
+                <span style="font-size:12px; color:#64748b;">Delete karne par item 30 din ke liye Recycle Bin mein jayega</span>
               </div>
               <div class="table-wrap">
                 <table>
@@ -1786,7 +2098,7 @@
           </div>
         </section>
 
-        <!-- 9. EXPENSES VIEW (Direct Text Category Input) -->
+        <!-- 9. EXPENSES VIEW -->
         <section id="view-expenses" class="nav-section-view">
           <div class="page-header">
             <div class="page-title">9. Expense Management</div>
@@ -1840,11 +2152,27 @@
           </div>
         </section>
 
-        <!-- 10. REPORTS & BACKUP VIEW -->
+        <!-- 10. REPORTS & BACKUP VIEW (WITH DATE RANGE FOR PROFIT & LOSS) -->
         <section id="view-reports" class="nav-section-view">
           <div class="page-header">
             <div class="page-title">10. Reports, P&L & Backup / Restore</div>
           </div>
+          <div class="filter-bar">
+            <strong>Profit & Loss Date Range:</strong>
+            <select id="repPreset" class="filter-pill" onchange="applyReportDatePreset()">
+              <option value="all" selected>All Time</option>
+              <option value="today">Today</option>
+              <option value="month">This Month</option>
+              <option value="year">This Year</option>
+              <option value="custom">Custom Date</option>
+            </select>
+            <span>From</span>
+            <input type="date" id="repFrom" class="filter-pill" onchange="onReportDateInput()" />
+            <span>To</span>
+            <input type="date" id="repTo" class="filter-pill" onchange="onReportDateInput()" />
+            <span id="repDateRangeLabel" style="font-size:12px; color:#2563eb; font-weight:700;"></span>
+          </div>
+
           <div class="container">
             <div class="summary-row">
               <div class="summary-card">
@@ -1856,7 +2184,7 @@
                 <div class="summary-amount text-red" id="repExpenses">₹ 0</div>
               </div>
               <div class="summary-card">
-                <div class="summary-label">Net Profit After Exp.</div>
+                <div class="summary-label">Net Profit / Loss</div>
                 <div class="summary-amount text-green" id="repNetProfit">₹ 0</div>
               </div>
             </div>
@@ -1979,6 +2307,139 @@
                   <p>Upar staff salary, chhutti, half day aur fine bhar kar <strong>Save Salary Slip</strong> dabayein.</p>
                 </div>
               </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 12. RECYCLE BIN VIEW (30-DAY RETENTION FOR PRODUCTS & BILLS) -->
+        <section id="view-recycle-bin" class="nav-section-view">
+          <div class="page-header">
+            <div class="page-title">12. Recycle Bin (30 Days Auto-Delete)</div>
+            <span style="font-size:12px; color:#64748b;">Deleted items stay for 30 days before permanent removal</span>
+          </div>
+
+          <div class="bin-subtabs">
+            <button type="button" id="binTabProducts" class="bin-subtab-btn active" onclick="switchRecycleBinTab('products')">
+              <span>📦 Products / Stock</span>
+              <span class="sidenav-badge" id="binProdCount">0</span>
+            </button>
+            <button type="button" id="binTabBills" class="bin-subtab-btn" onclick="switchRecycleBinTab('bills')">
+              <span>🧾 Bills</span>
+              <span class="sidenav-badge" id="binBillCount">0</span>
+            </button>
+          </div>
+
+          <div class="container">
+            <div id="binProductsPanel" class="card">
+              <div class="card-header">
+                <div class="card-title">Deleted Products / Stock (30-Day Retention)</div>
+                <button type="button" class="btn btn-danger btn-sm" onclick="emptyRecycleBinCategory('products')">Empty Products Bin</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Item Name</th>
+                      <th>Sale Price</th>
+                      <th>Qty</th>
+                      <th>Deleted On</th>
+                      <th>Auto-Delete In</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="binProductsBody"></tbody>
+                </table>
+                <div id="binProductsEmpty" class="empty-state" style="display:none;">
+                  <h4>No Deleted Products in Recycle Bin</h4>
+                  <p>Deleted stock items will appear here for 30 days.</p>
+                </div>
+              </div>
+            </div>
+
+            <div id="binBillsPanel" class="card" style="display:none;">
+              <div class="card-header">
+                <div class="card-title">Deleted Bills (30-Day Retention)</div>
+                <button type="button" class="btn btn-danger btn-sm" onclick="emptyRecycleBinCategory('bills')">Empty Bills Bin</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Bill No</th>
+                      <th>Party Name</th>
+                      <th>Amount</th>
+                      <th>Deleted On</th>
+                      <th>Auto-Delete In</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="binBillsBody"></tbody>
+                </table>
+                <div id="binBillsEmpty" class="empty-state" style="display:none;">
+                  <h4>No Deleted Bills in Recycle Bin</h4>
+                  <p>Deleted bills will appear here for 30 days.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 13. SUBSCRIPTION VIEW -->
+        <section id="view-subscription" class="nav-section-view">
+          <div class="page-header">
+            <div class="page-title">13. Subscription</div>
+          </div>
+          <div class="container">
+            <div class="card" style="padding:20px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                <div>
+                  <span class="ok-stock-badge">ACTIVE ACCESS</span>
+                  <h3 style="font-size:17px; font-weight:800; color:#0f172a; margin-top:8px;">Showroom Pro Workspace</h3>
+                  <p style="font-size:13px; color:#475569; margin-top:4px;">
+                    Subscription plans will be configured here in the upcoming update. Your billing, stock, incentive, and recycle bin tools are ready to use.
+                  </p>
+                </div>
+                <button type="button" class="btn btn-primary" onclick="selectNavSection('sale')">Back to Sale</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 14. ACCOUNT VIEW (PROFILE PHOTO + USER ID + SWITCH / LOGOUT) -->
+        <section id="view-account" class="nav-section-view">
+          <div class="page-header">
+            <div class="page-title">14. Account & Profile</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="logoutToAuthScreen(true)">Switch Account</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="logoutToAuthScreen(false)">Logout</button>
+            </div>
+          </div>
+
+          <div class="container">
+            <div class="card">
+              <div class="account-hero-card">
+                <div class="account-profile-left">
+                  <div class="account-photo-circle" id="accPageAvatarWrap">U</div>
+                  <div>
+                    <div style="font-size:18px; font-weight:800; color:#0f172a;" id="accDisplayName">User</div>
+                    <div style="font-size:13px; color:#475569; margin-top:2px;" id="accDisplayEmail">-</div>
+                    <div style="font-size:11.5px; color:#15803d; font-weight:700; margin-top:4px;">🔒 Password Protected Session</div>
+                  </div>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:8px; min-width:220px;">
+                  <label style="font-size:12px; font-weight:700; color:#334155;">Update Account Photo</label>
+                  <input type="file" id="accPhotoFileInput" accept="image/*" onchange="updateLoggedInUserPhoto(event)" style="font-size:12px;" />
+                  <button type="button" class="btn btn-outline btn-sm" onclick="removeLoggedInUserPhoto()">Remove Photo</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Switch to Another Account on This Device</div>
+              </div>
+              <div style="padding:16px;" id="accountSwitchList"></div>
             </div>
           </div>
         </section>
@@ -2378,20 +2839,9 @@
   </div>
 
   <script>
-    const STORAGE_BILLS = 'billing_app_bills_v17';
-    const STORAGE_CATALOG = 'billing_app_catalog_v8';
-    const STORAGE_PERM_DESC = 'billing_app_perm_desc_v2';
-    const STORAGE_BIZ_NAME = 'billing_app_biz_name_v1';
-    const STORAGE_BIZ_PHONE = 'billing_app_biz_phone_v1';
-    const STORAGE_BIZ_EMAIL = 'billing_app_biz_email_v1';
-    const STORAGE_TIME_MODE = 'billing_app_time_mode_v1';
-    const STORAGE_CALC_HIST = 'billing_app_calc_history_v1';
-    const STORAGE_CUSTOMERS = 'billing_app_customers_v1';
-    const STORAGE_STOCK = 'billing_app_stock_v6';
-    const STORAGE_STAFF_TARGETS = 'billing_app_staff_targets_v1';
-    const STORAGE_EXPENSES = 'billing_app_expenses_v1';
-    const STORAGE_SALARY_SLIPS = 'billing_app_salary_slips_v1';
-    const STORAGE_UI_STATE = 'billing_app_ui_state_v5';
+    const AUTH_USERS_KEY = 'showroom_pro_auth_users_v1';
+    const AUTH_SESSION_KEY = 'showroom_pro_active_session_v1';
+    const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
     const SUPPORT_EMAIL = 'vs4539876@gmail.com';
     const SUPPORT_WHATSAPP = '8865919649';
@@ -2407,72 +2857,598 @@
       }
     }
 
-    let bills = safeJsonParse(STORAGE_BILLS, []);
-    if (!Array.isArray(bills)) bills = [];
+    function normalizeUserKey(rawId) {
+      return String(rawId || '').trim().toLowerCase().replace(/[^a-z0-9._@-]/g, '_');
+    }
 
-    let regularCustomers = safeJsonParse(STORAGE_CUSTOMERS, []);
-    if (!Array.isArray(regularCustomers)) regularCustomers = [];
+    async function hashPasswordWithSalt(password, salt) {
+      const enc = new TextEncoder();
+      const data = enc.encode(`${salt}::${password}`);
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await window.crypto.subtle.digest('SHA-256', data);
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      let h = 2166136261;
+      for (let i = 0; i < data.length; i++) {
+        h ^= data[i];
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16).padStart(8, '0');
+    }
 
-    let stockItems = safeJsonParse(STORAGE_STOCK, []);
-    if (!Array.isArray(stockItems)) stockItems = [];
+    let authUsers = safeJsonParse(AUTH_USERS_KEY, []);
+    if (!Array.isArray(authUsers)) authUsers = [];
 
-    let staffTargets = safeJsonParse(STORAGE_STAFF_TARGETS, []);
-    if (!Array.isArray(staffTargets)) staffTargets = [];
+    let activeSession = safeJsonParse(AUTH_SESSION_KEY, null);
+    let currentUserKey = activeSession && activeSession.userKey ? normalizeUserKey(activeSession.userKey) : '';
+    let pendingRegAvatarDataUrl = '';
+    let authMode = 'login';
 
-    let expenses = safeJsonParse(STORAGE_EXPENSES, []);
-    if (!Array.isArray(expenses)) expenses = [];
+    function uKey(base) {
+      const prefix = currentUserKey || 'default_guest';
+      return `${prefix}__${base}`;
+    }
 
-    let salarySlips = safeJsonParse(STORAGE_SALARY_SLIPS, []);
-    if (!Array.isArray(salarySlips)) salarySlips = [];
+    function getCurrentUserRecord() {
+      if (!currentUserKey) return null;
+      return authUsers.find(u => normalizeUserKey(u.id) === currentUserKey) || null;
+    }
 
-    let catalog = safeJsonParse(STORAGE_CATALOG, null);
-    let permanentDescription = localStorage.getItem(STORAGE_PERM_DESC) || '';
-    let permanentBizName = localStorage.getItem(STORAGE_BIZ_NAME) || '';
-    let permanentBizPhone = localStorage.getItem(STORAGE_BIZ_PHONE) || '';
-    let permanentBizEmail = localStorage.getItem(STORAGE_BIZ_EMAIL) || '';
-    let timeFormatMode = localStorage.getItem(STORAGE_TIME_MODE) === '12h' ? '12h' : '24h';
-    let calcHistory = safeJsonParse(STORAGE_CALC_HIST, []);
-    if (!Array.isArray(calcHistory)) calcHistory = [];
+    let STORAGE_BILLS = '';
+    let STORAGE_CATALOG = '';
+    let STORAGE_PERM_DESC = '';
+    let STORAGE_BIZ_NAME = '';
+    let STORAGE_BIZ_PHONE = '';
+    let STORAGE_BIZ_EMAIL = '';
+    let STORAGE_TIME_MODE = '';
+    let STORAGE_CALC_HIST = '';
+    let STORAGE_CUSTOMERS = '';
+    let STORAGE_STOCK = '';
+    let STORAGE_STAFF_TARGETS = '';
+    let STORAGE_EXPENSES = '';
+    let STORAGE_SALARY_SLIPS = '';
+    let STORAGE_RECYCLE_BIN = '';
+    let STORAGE_UI_STATE = '';
 
-    let uiState = safeJsonParse(STORAGE_UI_STATE, {
+    let bills = [];
+    let regularCustomers = [];
+    let stockItems = [];
+    let staffTargets = [];
+    let expenses = [];
+    let salarySlips = [];
+    let recycleBin = { products: [], bills: [] };
+    let catalog = [];
+    let permanentDescription = '';
+    let permanentBizName = '';
+    let permanentBizPhone = '';
+    let permanentBizEmail = '';
+    let timeFormatMode = '24h';
+    let calcHistory = [];
+    let uiState = {
       saleOpen: false,
       activeNavKey: 'sale',
+      activeBinTab: 'products',
       saleTabs: [],
       activeTabIndex: 0,
       saleFilter: { preset: 'all', from: '', to: '' },
       viewSaleFilter: { preset: 'all', from: '', to: '' },
+      reportFilter: { preset: 'all', from: '', to: '' },
       globalSearch: ''
-    });
+    };
 
-    if (!uiState.saleFilter) uiState.saleFilter = { preset: 'all', from: '', to: '' };
-    if (!uiState.viewSaleFilter) uiState.viewSaleFilter = { preset: 'all', from: '', to: '' };
-
-    let isEditingPermDesc = !permanentDescription;
-    let isEditingBizName = !permanentBizName;
-    let isEditingBizPhone = !permanentBizPhone;
-    let isEditingBizEmail = !permanentBizEmail;
-
+    let isEditingPermDesc = true;
+    let isEditingBizName = true;
+    let isEditingBizPhone = true;
+    let isEditingBizEmail = true;
     let activeMenuBillId = null;
     let editingBillId = null;
-
-    let saleTabs = Array.isArray(uiState.saleTabs) ? uiState.saleTabs : [];
-    let activeTabIndex = Number.isInteger(uiState.activeTabIndex) ? uiState.activeTabIndex : 0;
+    let saleTabs = [];
+    let activeTabIndex = 0;
     let isLiveClockActive = true;
-    let activeNavKey = uiState.activeNavKey || 'sale';
+    let activeNavKey = 'sale';
+    let activeBinTab = 'products';
 
     const VALID_TAX_TYPES = ['GST', 'IGST', 'CGST', 'SGST'];
 
-    if (!Array.isArray(catalog) || catalog.length === 0) {
-      catalog = [
-        { name: 'BOTTOM', price: 1000, unit: 'PCS', gstType: 'GST', gst: 5, purchasePrice: 500 },
-        { name: 'sweatshirt', price: 1200, unit: 'PCS', gstType: 'GST', gst: 5, purchasePrice: 400 },
-        { name: 'Tshirt', price: 1000, unit: 'PCS', gstType: 'GST', gst: 5, purchasePrice: 500 },
-        { name: 'Shoes', price: 1999, unit: 'PAIR', gstType: 'IGST', gst: 5, purchasePrice: 1200 }
-      ];
-      localStorage.setItem(STORAGE_CATALOG, JSON.stringify(catalog));
+    function loadUserWorkspaceData() {
+      STORAGE_BILLS = uKey('billing_app_bills_v17');
+      STORAGE_CATALOG = uKey('billing_app_catalog_v8');
+      STORAGE_PERM_DESC = uKey('billing_app_perm_desc_v2');
+      STORAGE_BIZ_NAME = uKey('billing_app_biz_name_v1');
+      STORAGE_BIZ_PHONE = uKey('billing_app_biz_phone_v1');
+      STORAGE_BIZ_EMAIL = uKey('billing_app_biz_email_v1');
+      STORAGE_TIME_MODE = uKey('billing_app_time_mode_v1');
+      STORAGE_CALC_HIST = uKey('billing_app_calc_history_v1');
+      STORAGE_CUSTOMERS = uKey('billing_app_customers_v1');
+      STORAGE_STOCK = uKey('billing_app_stock_v6');
+      STORAGE_STAFF_TARGETS = uKey('billing_app_staff_targets_v1');
+      STORAGE_EXPENSES = uKey('billing_app_expenses_v1');
+      STORAGE_SALARY_SLIPS = uKey('billing_app_salary_slips_v1');
+      STORAGE_RECYCLE_BIN = uKey('billing_app_recycle_bin_v1');
+      STORAGE_UI_STATE = uKey('billing_app_ui_state_v5');
+
+      bills = safeJsonParse(STORAGE_BILLS, []);
+      if (!Array.isArray(bills)) bills = [];
+
+      regularCustomers = safeJsonParse(STORAGE_CUSTOMERS, []);
+      if (!Array.isArray(regularCustomers)) regularCustomers = [];
+
+      stockItems = safeJsonParse(STORAGE_STOCK, []);
+      if (!Array.isArray(stockItems)) stockItems = [];
+
+      staffTargets = safeJsonParse(STORAGE_STAFF_TARGETS, []);
+      if (!Array.isArray(staffTargets)) staffTargets = [];
+
+      expenses = safeJsonParse(STORAGE_EXPENSES, []);
+      if (!Array.isArray(expenses)) expenses = [];
+
+      salarySlips = safeJsonParse(STORAGE_SALARY_SLIPS, []);
+      if (!Array.isArray(salarySlips)) salarySlips = [];
+
+      recycleBin = safeJsonParse(STORAGE_RECYCLE_BIN, { products: [], bills: [] });
+      if (!recycleBin || typeof recycleBin !== 'object') recycleBin = { products: [], bills: [] };
+      if (!Array.isArray(recycleBin.products)) recycleBin.products = [];
+      if (!Array.isArray(recycleBin.bills)) recycleBin.bills = [];
+
+      catalog = safeJsonParse(STORAGE_CATALOG, null);
+      if (!Array.isArray(catalog) || catalog.length === 0) {
+        catalog = [
+          { name: 'BOTTOM', price: 1000, unit: 'PCS', gstType: 'GST', gst: 5, purchasePrice: 500 },
+          { name: 'sweatshirt', price: 1200, unit: 'PCS', gstType: 'GST', gst: 5, purchasePrice: 400 },
+          { name: 'Tshirt', price: 1000, unit: 'PCS', gstType: 'GST', gst: 5, purchasePrice: 500 },
+          { name: 'Shoes', price: 1999, unit: 'PAIR', gstType: 'IGST', gst: 5, purchasePrice: 1200 }
+        ];
+      }
+
+      permanentDescription = localStorage.getItem(STORAGE_PERM_DESC) || '';
+      permanentBizName = localStorage.getItem(STORAGE_BIZ_NAME) || '';
+      permanentBizPhone = localStorage.getItem(STORAGE_BIZ_PHONE) || '';
+      permanentBizEmail = localStorage.getItem(STORAGE_BIZ_EMAIL) || '';
+      timeFormatMode = localStorage.getItem(STORAGE_TIME_MODE) === '12h' ? '12h' : '24h';
+      calcHistory = safeJsonParse(STORAGE_CALC_HIST, []);
+      if (!Array.isArray(calcHistory)) calcHistory = [];
+
+      uiState = safeJsonParse(STORAGE_UI_STATE, {
+        saleOpen: false,
+        activeNavKey: 'sale',
+        activeBinTab: 'products',
+        saleTabs: [],
+        activeTabIndex: 0,
+        saleFilter: { preset: 'all', from: '', to: '' },
+        viewSaleFilter: { preset: 'all', from: '', to: '' },
+        reportFilter: { preset: 'all', from: '', to: '' },
+        globalSearch: ''
+      });
+
+      if (!uiState.saleFilter) uiState.saleFilter = { preset: 'all', from: '', to: '' };
+      if (!uiState.viewSaleFilter) uiState.viewSaleFilter = { preset: 'all', from: '', to: '' };
+      if (!uiState.reportFilter) uiState.reportFilter = { preset: 'all', from: '', to: '' };
+
+      isEditingPermDesc = !permanentDescription;
+      isEditingBizName = !permanentBizName;
+      isEditingBizPhone = !permanentBizPhone;
+      isEditingBizEmail = !permanentBizEmail;
+
+      saleTabs = Array.isArray(uiState.saleTabs) ? uiState.saleTabs : [];
+      activeTabIndex = Number.isInteger(uiState.activeTabIndex) ? uiState.activeTabIndex : 0;
+      activeNavKey = uiState.activeNavKey || 'sale';
+      activeBinTab = uiState.activeBinTab || 'products';
+
+      purgeExpiredRecycleBinItems(false);
+    }
+
+    function purgeExpiredRecycleBinItems(shouldSave = true) {
+      const now = Date.now();
+      const beforeP = recycleBin.products.length;
+      const beforeB = recycleBin.bills.length;
+      recycleBin.products = recycleBin.products.filter(item => (now - Number(item.deletedAt || 0)) < THIRTY_DAYS_MS);
+      recycleBin.bills = recycleBin.bills.filter(item => (now - Number(item.deletedAt || 0)) < THIRTY_DAYS_MS);
+      if (shouldSave && (recycleBin.products.length !== beforeP || recycleBin.bills.length !== beforeB)) {
+        saveStorage();
+      }
+    }
+
+    /* ---------------- AUTHENTICATION & ACCOUNT PHOTO ---------------- */
+    function switchAuthMode(mode) {
+      authMode = mode;
+      const isReg = mode === 'register';
+      document.getElementById('authTabLogin').classList.toggle('active', !isReg);
+      document.getElementById('authTabRegister').classList.toggle('active', isReg);
+      document.getElementById('authRegisterFields').style.display = isReg ? 'flex' : 'none';
+      document.getElementById('authConfirmPassWrap').style.display = isReg ? 'flex' : 'none';
+      document.getElementById('authIdLabel').textContent = isReg ? 'Email or Username (Login ID) *' : 'Email or Username *';
+      document.getElementById('authSubmitBtn').textContent = isReg ? 'Create Account & Login' : 'Login to Showroom Pro';
+      document.getElementById('authErrorBox').style.display = 'none';
+      renderSavedAccountsStrip();
+    }
+
+    function showAuthError(msg) {
+      const box = document.getElementById('authErrorBox');
+      box.textContent = msg;
+      box.style.display = 'block';
+    }
+
+    function togglePasswordVisibility(inputId) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function readImageFileAsDataUrl(file, callback) {
+      if (!file) return;
+      if (file.size > 1500000) {
+        alert('Please choose an image smaller than 1.5 MB.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => callback(String(reader.result || ''));
+      reader.readAsDataURL(file);
+    }
+
+    function handleAuthAvatarUpload(ev) {
+      const file = ev.target.files?.[0];
+      readImageFileAsDataUrl(file, (dataUrl) => {
+        pendingRegAvatarDataUrl = dataUrl;
+        const prev = document.getElementById('regAvatarPreview');
+        if (prev) prev.innerHTML = `<img src="${dataUrl}" alt="Avatar" />`;
+      });
+    }
+
+    function renderSavedAccountsStrip() {
+      const sec = document.getElementById('savedAccountsSection');
+      const list = document.getElementById('savedAccountsList');
+      if (!sec || !list) return;
+      if (!authUsers.length) {
+        sec.style.display = 'none';
+        return;
+      }
+      sec.style.display = 'block';
+      list.innerHTML = authUsers.map(u => {
+        const init = (u.fullName || u.id || 'U').charAt(0).toUpperCase();
+        const av = u.avatarDataUrl
+          ? `<img src="${u.avatarDataUrl}" alt="" />`
+          : `<span style="width:20px;height:20px;border-radius:50%;background:#dbeafe;color:#1d4ed8;display:inline-flex;align-items:center;justify-content:center;font-size:10px;">${escapeHtml(init)}</span>`;
+        return `
+          <button type="button" class="saved-acc-chip" onclick="prefillAccountId('${escapeHtml(u.id)}')">
+            ${av}
+            <span>${escapeHtml(u.fullName || u.id)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function prefillAccountId(idVal) {
+      switchAuthMode('login');
+      document.getElementById('authLoginId').value = idVal;
+      document.getElementById('authPassword').focus();
+    }
+
+    async function submitAuthForm() {
+      const idInput = (document.getElementById('authLoginId').value || '').trim();
+      const passInput = document.getElementById('authPassword').value || '';
+      const key = normalizeUserKey(idInput);
+
+      if (!key) {
+        return showAuthError('Please enter your Email or Username.');
+      }
+      if (passInput.length < 6) {
+        return showAuthError('Password must be at least 6 characters long.');
+      }
+
+      if (authMode === 'register') {
+        const fullName = (document.getElementById('regFullName').value || '').trim();
+        const confirmPass = document.getElementById('authConfirmPassword').value || '';
+        if (!fullName) {
+          return showAuthError('Please enter your Full Name.');
+        }
+        if (passInput !== confirmPass) {
+          return showAuthError('Password and Confirm Password do not match.');
+        }
+        if (authUsers.some(u => normalizeUserKey(u.id) === key)) {
+          return showAuthError('An account with this Email/Username already exists. Please Sign In.');
+        }
+
+        const salt = 'salt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+        const passHash = await hashPasswordWithSalt(passInput, salt);
+
+        const newUser = {
+          id: idInput,
+          fullName,
+          salt,
+          passHash,
+          avatarDataUrl: pendingRegAvatarDataUrl || '',
+          createdAt: Date.now()
+        };
+        authUsers.push(newUser);
+        localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(authUsers));
+        pendingRegAvatarDataUrl = '';
+        document.getElementById('authPassword').value = '';
+        document.getElementById('authConfirmPassword').value = '';
+        completeLoginSession(newUser);
+      } else {
+        const found = authUsers.find(u => normalizeUserKey(u.id) === key);
+        if (!found) {
+          return showAuthError('Account not found. Please create an account first.');
+        }
+        const computedHash = await hashPasswordWithSalt(passInput, found.salt || '');
+        if (computedHash !== found.passHash) {
+          return showAuthError('Incorrect password. Please enter the exact password you created.');
+        }
+        document.getElementById('authPassword').value = '';
+        completeLoginSession(found);
+      }
+    }
+
+    function completeLoginSession(userObj) {
+      currentUserKey = normalizeUserKey(userObj.id);
+      activeSession = { userKey: currentUserKey, loggedInAt: Date.now() };
+      localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(activeSession));
+
+      document.getElementById('authGateScreen').style.display = 'none';
+      loadUserWorkspaceData();
+      refreshDatalists();
+      restoreFilterInputsFromState();
+      updateTimeModeButtonsUI();
+      updateAccountBadgesUI();
+
+      if (uiState.saleOpen) {
+        openSaleScreen();
+      } else {
+        selectNavSection(activeNavKey || 'sale');
+      }
+    }
+
+    function logoutToAuthScreen(openRegisterMode = false) {
+      if (isSaleScreenCurrentlyOpen()) {
+        syncActiveTabState(false, false);
+        document.getElementById('saleScreen').style.display = 'none';
+      }
+      persistFilterState();
+      persistUiState();
+      activeSession = null;
+      currentUserKey = '';
+      localStorage.removeItem(AUTH_SESSION_KEY);
+      document.getElementById('dashboardScreen').style.display = 'none';
+      document.getElementById('authGateScreen').style.display = 'flex';
+      document.getElementById('authLoginId').value = '';
+      document.getElementById('authPassword').value = '';
+      switchAuthMode(openRegisterMode ? 'register' : 'login');
+    }
+
+    function updateAccountBadgesUI() {
+      const user = getCurrentUserRecord();
+      const displayName = user?.fullName || user?.id || 'Account';
+      const initial = displayName.charAt(0).toUpperCase();
+      const photo = user?.avatarDataUrl || '';
+
+      const topAvatar = document.getElementById('topUserAvatarWrap');
+      const topLabel = document.getElementById('topUserNameLabel');
+      const sidePhoto = document.getElementById('sidenavAccountPhotoSlot');
+      const sideLabel = document.getElementById('sidenavAccountLabel');
+
+      if (topAvatar) {
+        topAvatar.innerHTML = photo
+          ? `<img src="${photo}" alt="User" />`
+          : `<span style="width:22px;height:22px;border-radius:50%;background:#2563eb;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;">${escapeHtml(initial)}</span>`;
+      }
+      if (topLabel) topLabel.textContent = displayName;
+
+      if (sidePhoto) {
+        if (photo) {
+          sidePhoto.innerHTML = `<img src="${photo}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />`;
+        } else {
+          sidePhoto.textContent = initial;
+        }
+      }
+      if (sideLabel) sideLabel.textContent = `14. ${displayName}`;
+    }
+
+    function renderAccountSection() {
+      updateAccountBadgesUI();
+      const user = getCurrentUserRecord();
+      const displayName = user?.fullName || user?.id || 'User';
+      const initial = displayName.charAt(0).toUpperCase();
+      const photo = user?.avatarDataUrl || '';
+
+      const bigAv = document.getElementById('accPageAvatarWrap');
+      if (bigAv) {
+        bigAv.innerHTML = photo ? `<img src="${photo}" alt="Profile Photo" />` : escapeHtml(initial);
+      }
+      document.getElementById('accDisplayName').textContent = displayName;
+      document.getElementById('accDisplayEmail').textContent = `Login ID: ${user?.id || '-'}`;
+
+      const switchWrap = document.getElementById('accountSwitchList');
+      if (!switchWrap) return;
+      if (!authUsers.length) {
+        switchWrap.innerHTML = '<div style="font-size:13px; color:#64748b;">No other accounts saved.</div>';
+        return;
+      }
+      switchWrap.innerHTML = authUsers.map(u => {
+        const isCurrent = normalizeUserKey(u.id) === currentUserKey;
+        const init = (u.fullName || u.id || 'U').charAt(0).toUpperCase();
+        const av = u.avatarDataUrl
+          ? `<img src="${u.avatarDataUrl}" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover;" />`
+          : `<div style="width:36px;height:36px;border-radius:50%;background:#dbeafe;color:#1d4ed8;display:flex;align-items:center;justify-content:center;font-weight:800;">${escapeHtml(init)}</div>`;
+        return `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:8px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              ${av}
+              <div>
+                <div style="font-weight:700; font-size:13px;">${escapeHtml(u.fullName || u.id)}</div>
+                <div style="font-size:11.5px; color:#64748b;">${escapeHtml(u.id)}</div>
+              </div>
+            </div>
+            ${isCurrent
+              ? `<span class="ok-stock-badge">Active</span>`
+              : `<button type="button" class="btn btn-outline btn-sm" onclick="quickSwitchPrompt('${escapeHtml(u.id)}')">Switch</button>`}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function quickSwitchPrompt(targetId) {
+      logoutToAuthScreen(false);
+      document.getElementById('authLoginId').value = targetId;
+      document.getElementById('authPassword').focus();
+    }
+
+    function updateLoggedInUserPhoto(ev) {
+      const file = ev.target.files?.[0];
+      const user = getCurrentUserRecord();
+      if (!user) return;
+      readImageFileAsDataUrl(file, (dataUrl) => {
+        user.avatarDataUrl = dataUrl;
+        localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(authUsers));
+        updateAccountBadgesUI();
+        renderAccountSection();
+      });
+    }
+
+    function removeLoggedInUserPhoto() {
+      const user = getCurrentUserRecord();
+      if (!user) return;
+      user.avatarDataUrl = '';
+      localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(authUsers));
+      updateAccountBadgesUI();
+      renderAccountSection();
+    }
+
+    /* ---------------- RECYCLE BIN (30 DAYS AUTO-DELETE & RECOVER) ---------------- */
+    function switchRecycleBinTab(tabName) {
+      activeBinTab = tabName === 'bills' ? 'bills' : 'products';
+      uiState.activeBinTab = activeBinTab;
+      persistUiState();
+      renderRecycleBinSection();
+    }
+
+    function getRemainingBinDaysText(deletedAt) {
+      const elapsed = Date.now() - Number(deletedAt || Date.now());
+      const remMs = Math.max(0, THIRTY_DAYS_MS - elapsed);
+      const daysLeft = Math.ceil(remMs / (24 * 60 * 60 * 1000));
+      return `${daysLeft} day${daysLeft === 1 ? '' : 's'} left`;
+    }
+
+    function restoreRecycleBinProduct(binId) {
+      const idx = recycleBin.products.findIndex(x => x.binId === binId);
+      if (idx < 0) return;
+      const entry = recycleBin.products[idx];
+      const restoredItem = { ...entry.item };
+      delete restoredItem.binId;
+      delete restoredItem.deletedAt;
+      stockItems.push(restoredItem);
+      recycleBin.products.splice(idx, 1);
+      saveStorage();
+      refreshDatalists();
+      updateSidebarCounts();
+      renderRecycleBinSection();
+    }
+
+    function permanentDeleteBinProduct(binId) {
+      if (!confirm('Permanently delete this product from Recycle Bin?')) return;
+      recycleBin.products = recycleBin.products.filter(x => x.binId !== binId);
+      saveStorage();
+      updateSidebarCounts();
+      renderRecycleBinSection();
+    }
+
+    function restoreRecycleBinBill(binId) {
+      const idx = recycleBin.bills.findIndex(x => x.binId === binId);
+      if (idx < 0) return;
+      const entry = recycleBin.bills[idx];
+      const restoredBill = { ...entry.item };
+      delete restoredBill.binId;
+      delete restoredBill.deletedAt;
+      bills.push(restoredBill);
+      recycleBin.bills.splice(idx, 1);
+      saveStorage();
+      updateSidebarCounts();
+      renderRecycleBinSection();
+    }
+
+    function permanentDeleteBinBill(binId) {
+      if (!confirm('Permanently delete this bill from Recycle Bin?')) return;
+      recycleBin.bills = recycleBin.bills.filter(x => x.binId !== binId);
+      saveStorage();
+      updateSidebarCounts();
+      renderRecycleBinSection();
+    }
+
+    function emptyRecycleBinCategory(category) {
+      if (!confirm(`Permanently delete all ${category} in Recycle Bin?`)) return;
+      if (category === 'bills') recycleBin.bills = [];
+      else recycleBin.products = [];
+      saveStorage();
+      updateSidebarCounts();
+      renderRecycleBinSection();
+    }
+
+    function renderRecycleBinSection() {
+      purgeExpiredRecycleBinItems(true);
+
+      const isProd = activeBinTab !== 'bills';
+      document.getElementById('binTabProducts').classList.toggle('active', isProd);
+      document.getElementById('binTabBills').classList.toggle('active', !isProd);
+      document.getElementById('binProductsPanel').style.display = isProd ? 'block' : 'none';
+      document.getElementById('binBillsPanel').style.display = !isProd ? 'block' : 'none';
+
+      document.getElementById('binProdCount').textContent = String(recycleBin.products.length);
+      document.getElementById('binBillCount').textContent = String(recycleBin.bills.length);
+
+      const pBody = document.getElementById('binProductsBody');
+      const pEmpty = document.getElementById('binProductsEmpty');
+      if (!recycleBin.products.length) {
+        pBody.innerHTML = '';
+        pEmpty.style.display = 'block';
+      } else {
+        pEmpty.style.display = 'none';
+        pBody.innerHTML = recycleBin.products.map(entry => {
+          const it = entry.item || {};
+          const sp = Number(it.finalSalePrice ?? it.salePrice ?? 0);
+          const qty = Number(it.addedQty || 0) + Number(it.manualAdjQty || 0);
+          return `
+            <tr>
+              <td><strong>${escapeHtml(it.name || 'Item')}</strong></td>
+              <td>${formatINR(sp)}</td>
+              <td>${qty} ${escapeHtml(it.unit || 'PCS')}</td>
+              <td>${formatDateDDMMYYYY(entry.deletedDate || todayISO())}</td>
+              <td><span class="badge badge-partial">${escapeHtml(getRemainingBinDaysText(entry.deletedAt))}</span></td>
+              <td style="white-space:nowrap;">
+                <button type="button" class="btn btn-success btn-sm" onclick="restoreRecycleBinProduct('${entry.binId}')">Recover</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="permanentDeleteBinProduct('${entry.binId}')">Delete Forever</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const bBody = document.getElementById('binBillsBody');
+      const bEmpty = document.getElementById('binBillsEmpty');
+      if (!recycleBin.bills.length) {
+        bBody.innerHTML = '';
+        bEmpty.style.display = 'block';
+      } else {
+        bEmpty.style.display = 'none';
+        bBody.innerHTML = recycleBin.bills.map(entry => {
+          const b = entry.item || {};
+          return `
+            <tr>
+              <td><strong>#${escapeHtml(b.billNo || '-')}</strong></td>
+              <td>${escapeHtml(b.partyName || '-')}</td>
+              <td><strong>${formatINR(b.total || 0)}</strong></td>
+              <td>${formatDateDDMMYYYY(entry.deletedDate || todayISO())}</td>
+              <td><span class="badge badge-partial">${escapeHtml(getRemainingBinDaysText(entry.deletedAt))}</span></td>
+              <td style="white-space:nowrap;">
+                <button type="button" class="btn btn-success btn-sm" onclick="restoreRecycleBinBill('${entry.binId}')">Recover</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="permanentDeleteBinBill('${entry.binId}')">Delete Forever</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
     }
 
     function persistFilterState() {
+      if (!currentUserKey) return;
       uiState.saleFilter = {
         preset: document.getElementById('dateFilterPreset')?.value || 'all',
         from: document.getElementById('filterFrom')?.value || '',
@@ -2482,6 +3458,11 @@
         preset: document.getElementById('vsPreset')?.value || 'all',
         from: document.getElementById('vsFrom')?.value || '',
         to: document.getElementById('vsTo')?.value || ''
+      };
+      uiState.reportFilter = {
+        preset: document.getElementById('repPreset')?.value || 'all',
+        from: document.getElementById('repFrom')?.value || '',
+        to: document.getElementById('repTo')?.value || ''
       };
       uiState.globalSearch = document.getElementById('globalSearch')?.value || '';
       persistUiState();
@@ -2503,6 +3484,14 @@
       if (vsPresetEl) vsPresetEl.value = vsf.preset || 'all';
       if (vsFromEl) vsFromEl.value = vsf.from || '';
       if (vsToEl) vsToEl.value = vsf.to || '';
+
+      const rf = uiState.reportFilter || { preset: 'all', from: '', to: '' };
+      const repPresetEl = document.getElementById('repPreset');
+      const repFromEl = document.getElementById('repFrom');
+      const repToEl = document.getElementById('repTo');
+      if (repPresetEl) repPresetEl.value = rf.preset || 'all';
+      if (repFromEl) repFromEl.value = rf.from || '';
+      if (repToEl) repToEl.value = rf.to || '';
 
       const gsEl = document.getElementById('globalSearch');
       if (gsEl && typeof uiState.globalSearch === 'string') {
@@ -2544,14 +3533,17 @@
     }
 
     function persistUiState() {
+      if (!currentUserKey || !STORAGE_UI_STATE) return;
       try {
         localStorage.setItem(STORAGE_UI_STATE, JSON.stringify({
           saleOpen: isSaleScreenCurrentlyOpen(),
           activeNavKey,
+          activeBinTab,
           saleTabs,
           activeTabIndex,
           saleFilter: uiState.saleFilter,
           viewSaleFilter: uiState.viewSaleFilter,
+          reportFilter: uiState.reportFilter,
           globalSearch: uiState.globalSearch || ''
         }));
       } catch (err) {
@@ -2560,6 +3552,7 @@
     }
 
     function saveStorage() {
+      if (!currentUserKey) return;
       try {
         localStorage.setItem(STORAGE_BILLS, JSON.stringify(bills));
         localStorage.setItem(STORAGE_CUSTOMERS, JSON.stringify(regularCustomers));
@@ -2567,6 +3560,7 @@
         localStorage.setItem(STORAGE_STAFF_TARGETS, JSON.stringify(staffTargets));
         localStorage.setItem(STORAGE_EXPENSES, JSON.stringify(expenses));
         localStorage.setItem(STORAGE_SALARY_SLIPS, JSON.stringify(salarySlips));
+        localStorage.setItem(STORAGE_RECYCLE_BIN, JSON.stringify(recycleBin));
         localStorage.setItem(STORAGE_CATALOG, JSON.stringify(catalog));
         localStorage.setItem(STORAGE_PERM_DESC, permanentDescription);
         localStorage.setItem(STORAGE_BIZ_NAME, permanentBizName);
@@ -2581,6 +3575,7 @@
     }
 
     window.addEventListener('beforeunload', () => {
+      if (!currentUserKey) return;
       if (isSaleScreenCurrentlyOpen()) {
         syncActiveTabState(false, false);
       } else {
@@ -2612,7 +3607,10 @@
         'support': 'view-support',
         'expenses': 'view-expenses',
         'reports': 'view-reports',
-        'salary-slip': 'view-salary-slip'
+        'salary-slip': 'view-salary-slip',
+        'recycle-bin': 'view-recycle-bin',
+        'subscription': 'view-subscription',
+        'account': 'view-account'
       };
 
       document.querySelectorAll('.sidenav-btn').forEach(btn => btn.classList.remove('active'));
@@ -2630,6 +3628,7 @@
 
     function renderActiveNavSection() {
       updateSidebarCounts();
+      updateAccountBadgesUI();
       if (activeNavKey === 'add-stock') updateStockGstPreview();
       else if (activeNavKey === 'view-stock') renderViewStockSection();
       else if (activeNavKey === 'view-sale') renderViewSaleSection();
@@ -2638,10 +3637,14 @@
       else if (activeNavKey === 'expenses') renderExpensesSection();
       else if (activeNavKey === 'reports') renderReportsSection();
       else if (activeNavKey === 'salary-slip') renderSalarySlipSection();
+      else if (activeNavKey === 'recycle-bin') renderRecycleBinSection();
+      else if (activeNavKey === 'account') renderAccountSection();
       else renderDashboard();
     }
 
     function updateSidebarCounts() {
+      purgeExpiredRecycleBinItems(false);
+
       const navSale = document.getElementById('navSaleCount');
       if (navSale) navSale.textContent = String(bills.length);
 
@@ -2650,6 +3653,10 @@
 
       const navSlip = document.getElementById('navSalarySlipCount');
       if (navSlip) navSlip.textContent = String(salarySlips.length);
+
+      const binTotal = (recycleBin.products?.length || 0) + (recycleBin.bills?.length || 0);
+      const navBin = document.getElementById('navRecycleBinCount');
+      if (navBin) navBin.textContent = String(binTotal);
 
       const stockLedger = computeStockLedger();
       const lowCount = stockLedger.filter(s => s.remaining <= 10).length;
@@ -2891,8 +3898,18 @@
     }
 
     function deleteStockItem(id) {
-      if (!confirm('Delete this stock batch entry?')) return;
+      const target = stockItems.find(s => s.id === id);
+      if (!target) return;
+      if (!confirm(`Move "${target.name}" to Recycle Bin? It will be kept for 30 days.`)) return;
+
       stockItems = stockItems.filter(s => s.id !== id);
+      recycleBin.products.unshift({
+        binId: 'bin_prod_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        deletedAt: Date.now(),
+        deletedDate: todayISO(),
+        item: { ...target }
+      });
+
       saveStorage();
       renderViewStockSection();
       updateSidebarCounts();
@@ -3466,7 +4483,7 @@
       window.open(`https://wa.me/91${SUPPORT_WHATSAPP}?text=${msg}`, '_blank');
     }
 
-    /* ---------------- 9 & 10. EXPENSES & REPORTS / BACKUP ---------------- */
+    /* ---------------- 9 & 10. EXPENSES & REPORTS / BACKUP (WITH P&L DATE RANGE) ---------------- */
     function refreshExpenseCategoryDatalist() {
       const dl = document.getElementById('expenseCategoryDatalist');
       if (!dl) return;
@@ -3522,14 +4539,61 @@
       `).join('');
     }
 
+    function applyReportDatePreset() {
+      const preset = document.getElementById('repPreset').value;
+      const fromEl = document.getElementById('repFrom');
+      const toEl = document.getElementById('repTo');
+      const now = new Date();
+      if (preset === 'today') {
+        fromEl.value = todayISO();
+        toEl.value = todayISO();
+      } else if (preset === 'month') {
+        fromEl.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
+        toEl.value = todayISO();
+      } else if (preset === 'year') {
+        fromEl.value = `${now.getFullYear()}-01-01`;
+        toEl.value = todayISO();
+      } else if (preset === 'all') {
+        fromEl.value = '';
+        toEl.value = '';
+      }
+      persistFilterState();
+      renderReportsSection();
+    }
+
+    function onReportDateInput() {
+      const presetEl = document.getElementById('repPreset');
+      if (presetEl && presetEl.value !== 'custom') {
+        presetEl.value = 'custom';
+      }
+      persistFilterState();
+      renderReportsSection();
+    }
+
     function renderReportsSection() {
-      const netSales = bills.filter(b => b.status !== 'Cancelled').reduce((s, b) => s + Number(b.total || 0), 0);
-      const totalExp = expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+      const from = document.getElementById('repFrom')?.value || '';
+      const to = document.getElementById('repTo')?.value || '';
+      const rangeLabel = document.getElementById('repDateRangeLabel');
+      if (rangeLabel) {
+        rangeLabel.textContent = (from || to)
+          ? `Showing P&L: ${from ? formatDateDDMMYYYY(from) : 'Start'} → ${to ? formatDateDDMMYYYY(to) : 'Now'}`
+          : 'Showing P&L: All Time';
+      }
+
+      const netSales = bills
+        .filter(b => b.status !== 'Cancelled')
+        .filter(b => (!from || b.date >= from) && (!to || b.date <= to))
+        .reduce((s, b) => s + Number(b.total || 0), 0);
+
+      const totalExp = expenses
+        .filter(e => (!from || e.date >= from) && (!to || e.date <= to))
+        .reduce((s, e) => s + Number(e.amount || 0), 0);
+
       const netProfit = netSales - totalExp;
       document.getElementById('repNetSales').textContent = formatINR(netSales);
       document.getElementById('repExpenses').textContent = formatINR(totalExp);
       const pEl = document.getElementById('repNetProfit');
-      pEl.textContent = formatINR(netProfit);
+      pEl.textContent = (netProfit < 0 ? '- ' : '') + formatINR(Math.abs(netProfit));
       pEl.className = 'summary-amount ' + (netProfit >= 0 ? 'text-green' : 'text-red');
     }
 
@@ -3542,6 +4606,7 @@
         staffTargets,
         expenses,
         salarySlips,
+        recycleBin,
         catalog,
         permanentDescription,
         permanentBizName,
@@ -3572,6 +4637,7 @@
           if (Array.isArray(data.staffTargets)) staffTargets = data.staffTargets;
           if (Array.isArray(data.expenses)) expenses = data.expenses;
           if (Array.isArray(data.salarySlips)) salarySlips = data.salarySlips;
+          if (data.recycleBin && typeof data.recycleBin === 'object') recycleBin = data.recycleBin;
           if (Array.isArray(data.catalog)) catalog = data.catalog;
           if (typeof data.permanentDescription === 'string') permanentDescription = data.permanentDescription;
           if (typeof data.permanentBizName === 'string') permanentBizName = data.permanentBizName;
@@ -4215,7 +5281,7 @@
 
     function setTimeFormatMode(mode) {
       timeFormatMode = mode === '12h' ? '12h' : '24h';
-      localStorage.setItem(STORAGE_TIME_MODE, timeFormatMode);
+      if (STORAGE_TIME_MODE) localStorage.setItem(STORAGE_TIME_MODE, timeFormatMode);
       updateTimeModeButtonsUI();
       renderDashboard();
     }
@@ -4260,7 +5326,7 @@
     }
 
     setInterval(() => {
-      if (!isLiveClockActive) return;
+      if (!currentUserKey || !isLiveClockActive) return;
       if (!isSaleScreenCurrentlyOpen()) return;
       const timeInput = document.getElementById('billTime');
       const minInp = document.getElementById('t12Min');
@@ -4402,89 +5468,772 @@
         calcExpr = String(clean);
         document.getElementById('calcDisplay').value = calcExpr;
       } catch {
-        document.getElementById('calcDisplay').value = 'Error';
+        calcClear();
       }
     }
 
     function calcEvaluate() {
       if (!calcExpr) return;
+      const rawExpr = calcExpr;
       try {
-        const cleanExpr = calcExpr.replace(/[+\-*/.]+$/, '');
-        if (!cleanExpr) return;
-        const safe = cleanExpr.replace(/[^0-9+\-*/().]/g, '');
+        const safe = calcExpr.replace(/[^0-9+\-*/().]/g, '');
+        if (!safe) return;
         const res = Function('"use strict";return (' + safe + ')')();
-        if (!Number.isFinite(res)) {
+        if (!isFinite(res) || isNaN(res)) {
           document.getElementById('calcDisplay').value = 'Error';
           calcExpr = '';
           return;
         }
-        const rounded = Math.round(res * 1000000) / 1000000;
-        document.getElementById('calcExprDisplay').textContent = cleanExpr;
-        calcExpr = String(rounded);
+        const finalVal = Math.round(res * 1000000) / 1000000;
+        document.getElementById('calcExprDisplay').textContent = rawExpr;
+        calcExpr = String(finalVal);
         document.getElementById('calcDisplay').value = calcExpr;
 
-        calcHistory.unshift({ expr: cleanExpr, result: rounded, at: currentTimeHHMMSS() });
-        if (calcHistory.length > 40) calcHistory.length = 40;
+        calcHistory.unshift({ expr: rawExpr, result: finalVal });
+        if (calcHistory.length > 30) calcHistory.length = 30;
         saveStorage();
         renderCalcHistory();
       } catch {
-        calcExpr = '';
         document.getElementById('calcDisplay').value = 'Error';
+        calcExpr = '';
       }
     }
 
-    function calcMemClear() {
-      calcMemory = 0;
-      updateCalcMemBadge();
+    function getCalcCurrentNumber() {
+      if (calcExpr) {
+        try {
+          const safe = calcExpr.replace(/[^0-9+\-*/().]/g, '');
+          const v = Function('"use strict";return (' + safe + ')')();
+          if (isFinite(v) && !isNaN(v)) return Number(v);
+        } catch {}
+      }
+      const n = parseFloat(document.getElementById('calcDisplay')?.value || '0');
+      return isNaN(n) ? 0 : n;
     }
 
+    function calcMemClear() { calcMemory = 0; updateCalcMemBadge(); }
     function calcMemRecall() {
       calcExpr = String(calcMemory);
       document.getElementById('calcDisplay').value = calcExpr;
     }
+    function calcMemAdd() { calcMemory += getCalcCurrentNumber(); updateCalcMemBadge(); }
+    function calcMemSub() { calcMemory -= getCalcCurrentNumber(); updateCalcMemBadge(); }
 
-    function calcMemAdd() {
-      const val = Number(calcExpr || document.getElementById('calcDisplay').value || 0);
-      if (!isNaN(val)) {
-        calcMemory = Math.round((calcMemory + val) * 1000000) / 1000000;
-        updateCalcMemBadge();
+    /* ---------------- CATALOG MODAL ---------------- */
+    function openCatalogModal() {
+      renderCatalogList();
+      document.getElementById('catalogModal').style.display = 'flex';
+    }
+
+    function renderCatalogList() {
+      const box = document.getElementById('catalogList');
+      box.innerHTML = catalog.map((c, idx) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; font-size:12px;">
+          <span><strong>${escapeHtml(c.name)}</strong> — ₹${c.price} / ${c.unit}</span>
+          <button type="button" class="btn btn-danger btn-sm" onclick="deleteCatalogItem(${idx})">Del</button>
+        </div>
+      `).join('');
+    }
+
+    function saveCatalogItem() {
+      const name = document.getElementById('catName').value.trim();
+      const price = parseFloat(document.getElementById('catPrice').value);
+      const unit = document.getElementById('catUnit').value;
+      if (!name || isNaN(price)) return alert('Enter product name and price.');
+      const existing = catalog.find(x => x.name.toLowerCase() === name.toLowerCase());
+      if (existing) {
+        existing.price = price;
+        existing.unit = unit;
+      } else {
+        catalog.push({ name, price, unit, gstType: 'GST', gst: 5 });
+      }
+      document.getElementById('catName').value = '';
+      document.getElementById('catPrice').value = '';
+      saveStorage();
+      refreshDatalists();
+      renderCatalogList();
+    }
+
+    function deleteCatalogItem(idx) {
+      catalog.splice(idx, 1);
+      saveStorage();
+      refreshDatalists();
+      renderCatalogList();
+    }
+
+    /* ---------------- MULTI-TAB SALE BILLING ---------------- */
+    function getNextBillNumber() {
+      const nums = bills.map(b => parseInt(String(b.billNo).replace(/\D/g, ''), 10)).filter(n => !isNaN(n));
+      const maxNum = nums.length ? Math.max(...nums) : 0;
+      return String(maxNum + 1);
+    }
+
+    function createBlankTabState(billNoOverride) {
+      const nowTime = currentTimeHHMMSS();
+      return {
+        editingBillId: null,
+        partyName: '',
+        phone: '',
+        staffName: '',
+        billNumber: billNoOverride || getNextBillNumber(),
+        billDate: todayISO(),
+        billTime: nowTime,
+        isLiveClock: true,
+        stateOfSupply: '',
+        items: [{ name: '', qty: 1, unit: 'PCS', price: 0, disc: 0, gstType: 'GST', gst: '5', amount: 0 }],
+        payments: [{ type: 'Cash', amount: 0 }],
+        extraDescriptions: [],
+        roundOff: true,
+        manualAdj: 0,
+        received: 0,
+        receivedManualEdited: false
+      };
+    }
+
+    function cloneBillToTabState(b) {
+      const rawItems = (b.items && b.items.length)
+        ? b.items.map(it => {
+            const parsed = parseGstRate(it.gst, it.gstType);
+            return {
+              name: it.name || '',
+              qty: Number(it.qty || 1),
+              unit: it.unit || 'PCS',
+              price: Number(it.price || 0),
+              disc: Number(it.disc || 0),
+              gstType: parsed.type,
+              gst: String(parsed.rate),
+              amount: Number(it.amount || 0)
+            };
+          })
+        : [{ name: '', qty: 1, unit: 'PCS', price: 0, disc: 0, gstType: 'GST', gst: '5', amount: 0 }];
+
+      const rawPayments = (b.payments && b.payments.length)
+        ? b.payments.map(p => ({
+            type: p.type === 'UPI / Online' ? 'UPI' : (p.type || 'Cash'),
+            amount: Number(p.amount || 0)
+          }))
+        : [{ type: b.paymentType === 'UPI / Online' ? 'UPI' : (b.paymentType || 'Cash'), amount: Number(b.received || 0) }];
+
+      return {
+        editingBillId: b.id,
+        partyName: b.partyName || '',
+        phone: b.phone || '',
+        staffName: b.staffName || '',
+        billNumber: b.billNo || getNextBillNumber(),
+        billDate: b.date || todayISO(),
+        billTime: b.time || currentTimeHHMMSS(),
+        isLiveClock: false,
+        stateOfSupply: b.stateOfSupply || '',
+        items: rawItems,
+        payments: rawPayments,
+        extraDescriptions: Array.isArray(b.extraDescriptions) ? [...b.extraDescriptions] : [],
+        roundOff: b.roundOff !== undefined ? Boolean(b.roundOff) : true,
+        manualAdj: Number(b.manualAdj || 0),
+        received: Number(b.received || 0),
+        receivedManualEdited: true
+      };
+    }
+
+    function openSaleScreen(existingBill = null) {
+      refreshDatalists();
+      renderPermanentBusinessHeaderUI();
+      updateTimeModeButtonsUI();
+
+      if (existingBill) {
+        const existingTabIdx = saleTabs.findIndex(t => t.editingBillId === existingBill.id);
+        if (existingTabIdx >= 0) {
+          activeTabIndex = existingTabIdx;
+        } else {
+          saleTabs.push(cloneBillToTabState(existingBill));
+          activeTabIndex = saleTabs.length - 1;
+        }
+      } else {
+        if (!saleTabs.length) {
+          saleTabs.push(createBlankTabState(getNextBillNumber()));
+          activeTabIndex = 0;
+        } else {
+          if (activeTabIndex < 0 || activeTabIndex >= saleTabs.length) {
+            activeTabIndex = 0;
+          }
+        }
+      }
+
+      document.getElementById('dashboardScreen').style.display = 'none';
+      document.getElementById('saleScreen').style.display = 'block';
+      renderSaleTabsBar();
+      loadTabIntoForm(saleTabs[activeTabIndex]);
+      persistUiState();
+    }
+
+    function addNewSaleTab() {
+      syncActiveTabState();
+      const usedNumbers = new Set(saleTabs.map(t => String(t.billNumber)));
+      let candidate = parseInt(getNextBillNumber(), 10);
+      while (usedNumbers.has(String(candidate))) candidate++;
+      saleTabs.push(createBlankTabState(String(candidate)));
+      activeTabIndex = saleTabs.length - 1;
+      renderSaleTabsBar();
+      loadTabIntoForm(saleTabs[activeTabIndex]);
+      persistUiState();
+    }
+
+    function switchSaleTab(idx) {
+      if (idx === activeTabIndex || idx < 0 || idx >= saleTabs.length) return;
+      syncActiveTabState();
+      activeTabIndex = idx;
+      renderSaleTabsBar();
+      loadTabIntoForm(saleTabs[activeTabIndex]);
+      persistUiState();
+    }
+
+    function closeSaleTab(ev, idx) {
+      ev.stopPropagation();
+      if (saleTabs.length === 1) {
+        saleTabs[0] = createBlankTabState(getNextBillNumber());
+        activeTabIndex = 0;
+        renderSaleTabsBar();
+        loadTabIntoForm(saleTabs[0]);
+        persistUiState();
+        return;
+      }
+      saleTabs.splice(idx, 1);
+      if (activeTabIndex >= saleTabs.length) {
+        activeTabIndex = saleTabs.length - 1;
+      }
+      renderSaleTabsBar();
+      loadTabIntoForm(saleTabs[activeTabIndex]);
+      persistUiState();
+    }
+
+    function renderSaleTabsBar() {
+      const bar = document.getElementById('saleTabsBar');
+      const tabsHtml = saleTabs.map((t, idx) => {
+        const label = t.partyName ? `${t.partyName} (#${t.billNumber})` : `Bill #${t.billNumber}`;
+        return `
+          <div class="sale-tab ${idx === activeTabIndex ? 'active' : ''}" onclick="switchSaleTab(${idx})">
+            <span>${escapeHtml(label)}</span>
+            <button type="button" class="tab-close" title="Close Tab" onclick="closeSaleTab(event, ${idx})">&times;</button>
+          </div>
+        `;
+      }).join('');
+
+      bar.innerHTML = tabsHtml + `<button type="button" class="btn-blue-plus" title="New Sale Tab" onclick="addNewSaleTab()">+</button>`;
+    }
+
+    function collectItemsFromDOM() {
+      const rows = [...document.querySelectorAll('#itemRowsBody tr')];
+      return rows.map(tr => {
+        const parsedGst = parseGstRate(tr.querySelector('.item-gst').value, tr.querySelector('.item-gst-type').value);
+        return {
+          name: tr.querySelector('.item-name').value.trim(),
+          qty: parseFloat(tr.querySelector('.item-qty').value) || 0,
+          unit: tr.querySelector('.item-unit').value,
+          price: parseFloat(tr.querySelector('.item-price').value) || 0,
+          disc: parseFloat(tr.querySelector('.item-disc').value) || 0,
+          gstType: parsedGst.type,
+          gst: String(parsedGst.rate),
+          amount: parseFloat(tr.querySelector('.item-amt').value) || 0
+        };
+      });
+    }
+
+    function collectPaymentsFromDOM() {
+      const rows = [...document.querySelectorAll('#paymentSplitsContainer .payment-row-item')];
+      return rows.map(r => ({
+        type: r.querySelector('.pay-mode-sel').value,
+        amount: parseFloat(r.querySelector('.pay-amt-inp').value) || 0
+      }));
+    }
+
+    function collectExtraDescriptionsFromDOM() {
+      return [...document.querySelectorAll('#extraDescList .extra-desc-inp')].map(inp => inp.value);
+    }
+
+    function syncActiveTabState(refreshTabsUI = true, shouldPersist = true) {
+      if (!saleTabs[activeTabIndex]) return;
+      const curTab = saleTabs[activeTabIndex];
+      curTab.partyName = document.getElementById('partyName').value;
+      curTab.phone = document.getElementById('partyPhone').value;
+      curTab.staffName = document.getElementById('staffName').value;
+      curTab.billNumber = document.getElementById('billNumber').value;
+      curTab.billDate = document.getElementById('billDate').value;
+      curTab.billTime = document.getElementById('billTime').value;
+      curTab.isLiveClock = isLiveClockActive;
+      curTab.stateOfSupply = document.getElementById('stateOfSupply').value;
+      curTab.items = collectItemsFromDOM();
+      curTab.payments = collectPaymentsFromDOM();
+      curTab.extraDescriptions = collectExtraDescriptionsFromDOM();
+      curTab.roundOff = document.getElementById('roundOffCheck').checked;
+      curTab.manualAdj = parseFloat(document.getElementById('manualAdjInput').value) || 0;
+      curTab.received = parseFloat(document.getElementById('receivedInput').value) || 0;
+      editingBillId = curTab.editingBillId;
+
+      if (refreshTabsUI) renderSaleTabsBar();
+      if (shouldPersist) persistUiState();
+    }
+
+    function loadTabIntoForm(tab) {
+      editingBillId = tab.editingBillId || null;
+      document.getElementById('saleScreenTitle').textContent = editingBillId ? `Edit Sale (#${tab.billNumber})` : 'Sale Billing';
+      document.getElementById('partyName').value = tab.partyName || '';
+      document.getElementById('partyPhone').value = tab.phone || '';
+      document.getElementById('staffName').value = tab.staffName || '';
+      document.getElementById('billNumber').value = tab.billNumber || getNextBillNumber();
+      document.getElementById('billDate').value = tab.billDate || todayISO();
+
+      isLiveClockActive = tab.isLiveClock !== undefined ? Boolean(tab.isLiveClock) : !editingBillId;
+      const tVal = isLiveClockActive ? currentTimeHHMMSS() : (tab.billTime || currentTimeHHMMSS());
+      document.getElementById('billTime').value = tVal;
+      updateTimeModeButtonsUI();
+
+      const stateEl = document.getElementById('stateOfSupply');
+      if (tab.stateOfSupply && ![...stateEl.options].some(o => o.value === tab.stateOfSupply)) {
+        const opt = document.createElement('option');
+        opt.value = tab.stateOfSupply;
+        opt.textContent = tab.stateOfSupply;
+        stateEl.appendChild(opt);
+      }
+      stateEl.value = tab.stateOfSupply || '';
+
+      renderPermanentDescUI();
+
+      const extraList = document.getElementById('extraDescList');
+      extraList.innerHTML = '';
+      (tab.extraDescriptions || []).forEach(txt => addExtraDescriptionRow(txt, false));
+
+      const tbody = document.getElementById('itemRowsBody');
+      tbody.innerHTML = '';
+      (tab.items && tab.items.length ? tab.items : [{ name: '', qty: 1, unit: 'PCS', price: 0, disc: 0, gstType: 'GST', gst: '5', amount: 0 }])
+        .forEach(it => addItemRow(it, false));
+
+      const payContainer = document.getElementById('paymentSplitsContainer');
+      payContainer.innerHTML = '';
+      (tab.payments && tab.payments.length ? tab.payments : [{ type: 'Cash', amount: 0 }])
+        .forEach(p => addPaymentSplitRow(p, false));
+
+      document.getElementById('roundOffCheck').checked = tab.roundOff !== undefined ? Boolean(tab.roundOff) : true;
+      document.getElementById('manualAdjInput').value = tab.manualAdj || 0;
+      document.getElementById('receivedInput').dataset.manual = tab.receivedManualEdited ? '1' : '0';
+      document.getElementById('receivedInput').value = tab.received || 0;
+
+      updateRegularCustomerIndicator();
+      recalculateBill(false);
+    }
+
+    function closeSaleScreen() {
+      syncActiveTabState(false, false);
+      uiState.saleOpen = false;
+      persistUiState();
+      document.getElementById('saleScreen').style.display = 'none';
+      document.getElementById('dashboardScreen').style.display = 'flex';
+      selectNavSection(activeNavKey || 'sale');
+    }
+
+    function renderPermanentDescUI() {
+      const dispWrap = document.getElementById('permDescDisplayWrap');
+      const editWrap = document.getElementById('permDescEditorWrap');
+      const textEl = document.getElementById('permDescText');
+      const inputEl = document.getElementById('permDescInput');
+
+      inputEl.value = permanentDescription;
+      if (permanentDescription && !isEditingPermDesc) {
+        textEl.textContent = permanentDescription;
+        dispWrap.style.display = 'block';
+        editWrap.style.display = 'none';
+      } else {
+        dispWrap.style.display = 'none';
+        editWrap.style.display = 'block';
       }
     }
 
-    function calcMemSub() {
-      const val = Number(calcExpr || document.getElementById('calcDisplay').value || 0);
-      if (!isNaN(val)) {
-        calcMemory = Math.round((calcMemory - val) * 1000000) / 1000000;
-        updateCalcMemBadge();
+    function savePermanentDesc() {
+      permanentDescription = document.getElementById('permDescInput').value.trim();
+      isEditingPermDesc = !permanentDescription;
+      saveStorage();
+      renderPermanentDescUI();
+    }
+
+    function enableEditPermanentDesc() {
+      isEditingPermDesc = true;
+      renderPermanentDescUI();
+      document.getElementById('permDescInput').focus();
+    }
+
+    function addExtraDescriptionRow(initialValue = '', shouldSync = true) {
+      const list = document.getElementById('extraDescList');
+      const row = document.createElement('div');
+      row.style.display = 'flex';
+      row.style.gap = '6px';
+      row.style.alignItems = 'center';
+      row.innerHTML = `
+        <input type="text" class="extra-desc-inp" placeholder="Additional description / note for this bill..." value="${escapeHtml(initialValue)}" oninput="syncActiveTabState()" style="flex:1; padding:7px 9px; border:1px solid #cbd5e1; border-radius:5px; font-size:12px;" />
+        <button type="button" class="dustbin-btn" title="Delete Description" onclick="this.parentElement.remove(); syncActiveTabState();">🗑</button>
+      `;
+      list.appendChild(row);
+      if (shouldSync) syncActiveTabState();
+    }
+
+    function addPaymentSplitRow(prefill = null, shouldSync = true) {
+      const container = document.getElementById('paymentSplitsContainer');
+      const row = document.createElement('div');
+      row.className = 'payment-row-item';
+      const pType = prefill?.type || 'Cash';
+      const pAmt = prefill?.amount ?? '';
+      row.innerHTML = `
+        <select class="pay-mode-sel" onchange="syncActiveTabState()">
+          ${renderPaymentSelectOptions(pType)}
+        </select>
+        <input type="number" class="pay-amt-inp" placeholder="Amount (₹)" min="0" step="any" value="${pAmt}" oninput="onPaymentSplitsChange()" style="width:130px;" />
+        <button type="button" class="dustbin-btn" title="Delete Payment Row" onclick="removePaymentSplitRow(this)">🗑</button>
+      `;
+      container.appendChild(row);
+      if (shouldSync) onPaymentSplitsChange();
+    }
+
+    function removePaymentSplitRow(btn) {
+      const container = document.getElementById('paymentSplitsContainer');
+      if (container.children.length <= 1) {
+        btn.parentElement.querySelector('.pay-amt-inp').value = 0;
+      } else {
+        btn.parentElement.remove();
+      }
+      onPaymentSplitsChange();
+    }
+
+    function onPaymentSplitsChange() {
+      const splitSum = collectPaymentsFromDOM().reduce((s, p) => s + (Number(p.amount) || 0), 0);
+      const recInput = document.getElementById('receivedInput');
+      if (splitSum > 0) {
+        recInput.value = splitSum;
+        recInput.dataset.manual = '1';
+      }
+      recalculateBill();
+    }
+
+    function addItemRow(prefill = null, shouldSync = true) {
+      const tbody = document.getElementById('itemRowsBody');
+      const rowNum = tbody.children.length + 1;
+      const tr = document.createElement('tr');
+      const parsedGst = parseGstRate(prefill?.gst ?? '5', prefill?.gstType ?? 'GST');
+
+      tr.innerHTML = `
+        <td style="text-align:center; color:#64748b; font-weight:600;">${rowNum}</td>
+        <td><input type="text" class="item-name" list="productDatalist" placeholder="Type or pick item" value="${escapeHtml(prefill?.name || '')}" oninput="onItemNameInput(this)" /></td>
+        <td><input type="number" class="item-qty" value="${prefill?.qty ?? 1}" min="0" step="any" oninput="recalculateBill()" /></td>
+        <td>
+          <select class="item-unit" onchange="syncActiveTabState()">
+            <option value="PCS" ${(prefill?.unit || 'PCS') === 'PCS' ? 'selected' : ''}>PCS</option>
+            <option value="PAIR" ${prefill?.unit === 'PAIR' ? 'selected' : ''}>PAIR</option>
+            <option value="BOX" ${prefill?.unit === 'BOX' ? 'selected' : ''}>BOX</option>
+            <option value="NONE" ${prefill?.unit === 'NONE' ? 'selected' : ''}>NONE</option>
+          </select>
+        </td>
+        <td><input type="number" class="item-price" value="${prefill?.price ?? 0}" min="0" step="any" oninput="recalculateBill()" /></td>
+        <td><input type="number" class="item-disc" value="${prefill?.disc ?? 0}" step="any" oninput="recalculateBill()" /></td>
+        <td>
+          <div class="gst-cell-wrap">
+            <select class="item-gst-type" onchange="recalculateBill()">
+              ${renderGstTypeOptions(parsedGst.type)}
+            </select>
+            <input type="text" class="item-gst" value="${escapeHtml(String(parsedGst.rate))}" placeholder="e.g. 5" oninput="recalculateBill()" />
+          </div>
+        </td>
+        <td><input type="number" class="item-amt" value="${prefill?.amount ?? 0}" step="any" oninput="onFinalAmountManualInput(this)" /></td>
+        <td style="text-align:center;">
+          <button type="button" class="dustbin-btn" title="Delete Row" onclick="deleteItemRow(this)">🗑</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+      if (shouldSync) recalculateBill();
+    }
+
+    function deleteItemRow(btn) {
+      const tbody = document.getElementById('itemRowsBody');
+      if (tbody.rows.length <= 1) {
+        const tr = tbody.rows[0];
+        tr.querySelector('.item-name').value = '';
+        tr.querySelector('.item-qty').value = 1;
+        tr.querySelector('.item-price').value = 0;
+        tr.querySelector('.item-disc').value = 0;
+        tr.querySelector('.item-gst-type').value = 'GST';
+        tr.querySelector('.item-gst').value = '5';
+        tr.querySelector('.item-amt').value = 0;
+        delete tr.dataset.manualFinal;
+      } else {
+        btn.closest('tr').remove();
+        [...tbody.rows].forEach((r, idx) => { r.cells[0].textContent = idx + 1; });
+      }
+      recalculateBill();
+    }
+
+    function onItemNameInput(inp) {
+      const val = inp.value.trim().toLowerCase();
+      const tr = inp.closest('tr');
+      const matchedStock = stockItems.find(s => s.name.toLowerCase() === val);
+      const matchedCat = catalog.find(c => c.name.toLowerCase() === val);
+      const src = matchedStock || matchedCat;
+      if (src) {
+        const sp = Number(src.finalSalePrice ?? src.salePrice ?? src.price ?? 0);
+        if (sp > 0) tr.querySelector('.item-price').value = sp;
+        if (src.unit) tr.querySelector('.item-unit').value = src.unit;
+        const parsed = parseGstRate(src.gst ?? '5', src.gstType ?? 'GST');
+        tr.querySelector('.item-gst-type').value = parsed.type;
+        tr.querySelector('.item-gst').value = String(parsed.rate);
+        delete tr.dataset.manualFinal;
+      }
+      recalculateBill();
+    }
+
+    function onFinalAmountManualInput(amtInp) {
+      const tr = amtInp.closest('tr');
+      const manualAmt = parseFloat(amtInp.value);
+      if (isNaN(manualAmt)) {
+        delete tr.dataset.manualFinal;
+        recalculateBill();
+        return;
+      }
+      const qty = Math.max(1, parseFloat(tr.querySelector('.item-qty').value) || 1);
+      const disc = parseFloat(tr.querySelector('.item-disc').value) || 0;
+      const discFactor = 1 - (disc / 100);
+      const unitPrice = discFactor !== 0 ? (manualAmt / (qty * discFactor)) : (manualAmt / qty);
+      tr.querySelector('.item-price').value = Math.round(unitPrice * 100) / 100;
+      tr.dataset.manualFinal = String(manualAmt);
+      recalculateBill();
+    }
+
+    function onReceivedManualInput() {
+      document.getElementById('receivedInput').dataset.manual = '1';
+      recalculateBill();
+    }
+
+    function toggleReceivedTick() {
+      const total = parseFloat(document.getElementById('grandTotalInput').value) || 0;
+      const recInput = document.getElementById('receivedInput');
+      const curRec = parseFloat(recInput.value) || 0;
+      if (curRec >= total && total > 0) {
+        recInput.value = 0;
+      } else {
+        recInput.value = total;
+      }
+      recInput.dataset.manual = '1';
+      recalculateBill();
+    }
+
+    function recalculateBill(shouldSync = true) {
+      let totalQty = 0;
+      let totalBase = 0;
+      let totalFinalBeforeAdj = 0;
+      const taxSummaryMap = new Map();
+
+      [...document.querySelectorAll('#itemRowsBody tr')].forEach(tr => {
+        const qty = parseFloat(tr.querySelector('.item-qty').value) || 0;
+        const unitLabel = tr.querySelector('.item-unit').value || 'PCS';
+        const price = parseFloat(tr.querySelector('.item-price').value) || 0;
+        const disc = parseFloat(tr.querySelector('.item-disc').value) || 0;
+        const gstType = tr.querySelector('.item-gst-type').value || 'GST';
+        const gstRaw = tr.querySelector('.item-gst').value;
+
+        let bd = computeInclusiveItemBreakdown(qty, price, disc, gstType, gstRaw, unitLabel);
+
+        if (tr.dataset.manualFinal !== undefined) {
+          const overrideFinal = parseFloat(tr.dataset.manualFinal);
+          if (!isNaN(overrideFinal)) {
+            const parsed = parseGstRate(gstRaw, gstType);
+            const factor = 1 + (parsed.rate / 100);
+            const taxable = factor > 0 ? (overrideFinal / factor) : overrideFinal;
+            const taxAmt = overrideFinal - taxable;
+            bd = {
+              ...bd,
+              finalAmount: overrideFinal,
+              taxableAmount: taxable,
+              taxAmount: taxAmt,
+              perPcBase: qty > 0 ? taxable / qty : taxable,
+              perPcFinal: qty > 0 ? overrideFinal / qty : overrideFinal
+            };
+          }
+        }
+
+        tr.querySelector('.item-amt').value = (Math.round(bd.finalAmount * 100) / 100).toFixed(2);
+
+        totalQty += qty;
+        totalBase += bd.taxableAmount;
+        totalFinalBeforeAdj += bd.finalAmount;
+
+        if (bd.absRate > 0 || Math.abs(bd.taxAmount) > 0.004) {
+          const key = bd.rateTag;
+          const cur = taxSummaryMap.get(key) || {
+            label: bd.rateTag,
+            signedRate: bd.signedRate,
+            absRate: bd.absRate,
+            taxableBase: 0,
+            taxAmt: 0
+          };
+          cur.taxableBase += bd.taxableAmount;
+          cur.taxAmt += bd.taxAmount;
+          taxSummaryMap.set(key, cur);
+        }
+      });
+
+      const gstContainer = document.getElementById('gstBreakdownContainer');
+      if (gstContainer) {
+        if (taxSummaryMap.size === 0) {
+          gstContainer.innerHTML = `
+            <div class="total-line gst-summary-line">
+              <span>GST / Tax Breakdown (Inclusive)</span>
+              <strong>₹ 0.00</strong>
+            </div>
+          `;
+        } else {
+          gstContainer.innerHTML = [...taxSummaryMap.values()].map(g => `
+            <div class="total-line gst-summary-line">
+              <span><strong>${escapeHtml(g.label)}</strong> <small style="color:#475569;">(Base ₹${g.taxableBase.toFixed(2)})</small></span>
+              <strong>₹ ${g.taxAmt.toFixed(2)}</strong>
+            </div>
+          `).join('');
+        }
+      }
+
+      const roundCheck = document.getElementById('roundOffCheck').checked;
+      const manualAdj = parseFloat(document.getElementById('manualAdjInput').value) || 0;
+      const combinedBeforeRound = totalFinalBeforeAdj + manualAdj;
+
+      let autoRoundDiff = 0;
+      let grandTotal = combinedBeforeRound;
+      if (roundCheck) {
+        grandTotal = Math.round(combinedBeforeRound);
+        autoRoundDiff = Math.round((grandTotal - combinedBeforeRound) * 100) / 100;
+      } else {
+        grandTotal = Math.round(combinedBeforeRound * 100) / 100;
+      }
+
+      document.getElementById('sumQty').textContent = totalQty;
+      document.getElementById('sumSub').textContent = totalBase.toFixed(2);
+      document.getElementById('baseTotalAmountInput').value = `₹ ${totalBase.toFixed(2)}`;
+      document.getElementById('roundOffAutoText').textContent = (autoRoundDiff >= 0 ? '+' : '') + autoRoundDiff.toFixed(2);
+      document.getElementById('grandTotalInput').value = grandTotal;
+
+      const recInput = document.getElementById('receivedInput');
+      if (recInput.dataset.manual !== '1') {
+        recInput.value = grandTotal;
+      }
+      const received = parseFloat(recInput.value) || 0;
+      const balance = Math.max(0, Math.round((grandTotal - received) * 100) / 100);
+      document.getElementById('balanceDueText').textContent = formatINR(balance);
+
+      const tickBtn = document.getElementById('receivedTickBtn');
+      const isFullyPaid = grandTotal > 0 && received >= grandTotal;
+      tickBtn.classList.toggle('checked', isFullyPaid);
+      tickBtn.textContent = isFullyPaid ? '✓' : '';
+
+      if (shouldSync) syncActiveTabState();
+    }
+
+    function buildBillFromCurrentForm(existingId = null) {
+      const partyName = document.getElementById('partyName').value.trim();
+      if (!partyName) {
+        alert('Please enter Party (Customer Name).');
+        document.getElementById('partyName').focus();
+        return null;
+      }
+
+      const phone = document.getElementById('partyPhone').value.trim();
+      const staffName = document.getElementById('staffName').value.trim();
+      const billNo = document.getElementById('billNumber').value.trim() || getNextBillNumber();
+      const date = document.getElementById('billDate').value || todayISO();
+      const time = document.getElementById('billTime').value || currentTimeHHMMSS();
+      const stateOfSupply = document.getElementById('stateOfSupply').value;
+      const items = collectItemsFromDOM();
+      const payments = collectPaymentsFromDOM();
+      const extraDescriptions = collectExtraDescriptionsFromDOM().map(s => s.trim()).filter(Boolean);
+      const roundOff = document.getElementById('roundOffCheck').checked;
+      const manualAdj = parseFloat(document.getElementById('manualAdjInput').value) || 0;
+      const total = parseFloat(document.getElementById('grandTotalInput').value) || 0;
+      const received = parseFloat(document.getElementById('receivedInput').value) || 0;
+      const balance = Math.max(0, Math.round((total - received) * 100) / 100);
+
+      let status = 'Unpaid';
+      if (total > 0 && received >= total) status = 'Paid';
+      else if (received > 0) status = 'Partial';
+
+      const nonZeroPayments = payments.filter(p => (Number(p.amount) || 0) > 0);
+      let paymentSummary = 'Cash';
+      if (nonZeroPayments.length === 1) {
+        paymentSummary = nonZeroPayments[0].type;
+      } else if (nonZeroPayments.length > 1) {
+        paymentSummary = nonZeroPayments.map(p => `${p.type} (₹${p.amount})`).join(' + ');
+      } else if (payments[0]?.type) {
+        paymentSummary = payments[0].type;
+      }
+
+      const oldBill = existingId ? bills.find(b => b.id === existingId) : null;
+
+      return {
+        id: existingId || ('bill_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5)),
+        billNo,
+        date,
+        time,
+        partyName,
+        phone,
+        staffName,
+        stateOfSupply,
+        items,
+        payments,
+        paymentType: paymentSummary,
+        permanentDescription,
+        extraDescriptions,
+        roundOff,
+        manualAdj,
+        total,
+        received,
+        balance,
+        status: oldBill?.status === 'Cancelled' ? 'Cancelled' : status
+      };
+    }
+
+    function saveBill(shouldPrint = false) {
+      const bill = buildBillFromCurrentForm(editingBillId);
+      if (!bill) return;
+
+      registerRegularCustomer(bill.partyName, bill.phone);
+
+      if (editingBillId) {
+        const idx = bills.findIndex(b => b.id === editingBillId);
+        if (idx >= 0) bills[idx] = bill;
+        else bills.push(bill);
+      } else {
+        bills.push(bill);
+      }
+
+      saveStorage();
+      refreshDatalists();
+      updateSidebarCounts();
+
+      const closedTabIdx = activeTabIndex;
+      saleTabs.splice(closedTabIdx, 1);
+      if (!saleTabs.length) {
+        saleTabs.push(createBlankTabState(getNextBillNumber()));
+      }
+      activeTabIndex = 0;
+      editingBillId = null;
+      uiState.saleOpen = false;
+      persistUiState();
+
+      document.getElementById('saleScreen').style.display = 'none';
+      document.getElementById('dashboardScreen').style.display = 'flex';
+      selectNavSection('sale');
+
+      if (shouldPrint) {
+        printInvoiceById(bill.id);
       }
     }
 
-    document.addEventListener('keydown', (e) => {
-      const modal = document.getElementById('calcModal');
-      if (!modal || modal.style.display !== 'flex') return;
-      if (/^[0-9+\-*/.]$/.test(e.key)) {
-        e.preventDefault();
-        calcAppend(e.key);
-      } else if (e.key === 'Enter' || e.key === '=') {
-        e.preventDefault();
-        calcEvaluate();
-      } else if (e.key === 'Backspace') {
-        e.preventDefault();
-        calcBackspace();
-      } else if (e.key === 'Escape') {
-        closeModal('calcModal');
-      } else if (e.key === '%') {
-        e.preventDefault();
-        calcPercent();
-      }
-    });
-
-    /* ---------------- SALE DASHBOARD & PERSISTENT DATE FILTER ---------------- */
+    /* ---------------- DASHBOARD & TRANSACTIONS ---------------- */
     function applyPresetDate() {
       const preset = document.getElementById('dateFilterPreset').value;
       const fromEl = document.getElementById('filterFrom');
       const toEl = document.getElementById('filterTo');
       const now = new Date();
+
       if (preset === 'today') {
         fromEl.value = todayISO();
         toEl.value = todayISO();
@@ -4511,16 +6260,15 @@
     }
 
     function getFilteredBills() {
-      const q = document.getElementById('globalSearch').value.trim().toLowerCase();
-      const from = document.getElementById('filterFrom').value;
-      const to = document.getElementById('filterTo').value;
+      const q = (document.getElementById('globalSearch')?.value || '').trim().toLowerCase();
+      const from = document.getElementById('filterFrom')?.value || '';
+      const to = document.getElementById('filterTo')?.value || '';
 
       return bills.filter(b => {
         if (from && b.date < from) return false;
         if (to && b.date > to) return false;
         if (q) {
-          const payStr = (b.payments || []).map(p => `${p.type} ${p.amount}`).join(' ');
-          const hay = `${b.billNo} ${b.partyName} ${b.phone} ${b.paymentType} ${payStr}`.toLowerCase();
+          const hay = `${b.billNo} ${b.partyName} ${b.phone} ${b.paymentType} ${b.staffName || ''}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -4529,16 +6277,12 @@
 
     function renderDashboard() {
       updateSidebarCounts();
-
       const list = getFilteredBills();
-      let totalSales = 0, totalReceived = 0, totalBalance = 0;
+      const activeList = list.filter(b => b.status !== 'Cancelled');
 
-      list.forEach(b => {
-        if (b.status === 'Cancelled') return;
-        totalSales += Number(b.total || 0);
-        totalReceived += Number(b.received || 0);
-        totalBalance += Number(b.balance || 0);
-      });
+      const totalSales = activeList.reduce((s, b) => s + Number(b.total || 0), 0);
+      const totalReceived = activeList.reduce((s, b) => s + Number(b.received || 0), 0);
+      const totalBalance = activeList.reduce((s, b) => s + Number(b.balance || 0), 0);
 
       document.getElementById('dashTotalSales').textContent = formatINR(totalSales);
       document.getElementById('dashReceived').textContent = formatINR(totalReceived);
@@ -4548,7 +6292,7 @@
       const tbody = document.getElementById('txnBody');
       const empty = document.getElementById('emptyState');
 
-      if (list.length === 0) {
+      if (!list.length) {
         tbody.innerHTML = '';
         empty.style.display = 'block';
         return;
@@ -4556,1189 +6300,389 @@
 
       empty.style.display = 'none';
       tbody.innerHTML = list.slice().reverse().map(b => {
-        const total = Number(b.total || 0);
-        const bal = Number(b.balance || 0);
-        const rec = Number(b.received || 0);
+        let badgeClass = 'badge-unpaid';
+        if (b.status === 'Cancelled') badgeClass = 'badge-cancelled';
+        else if (b.status === 'Paid') badgeClass = 'badge-paid';
+        else if (b.status === 'Partial') badgeClass = 'badge-partial';
 
-        let badge = `<span class="badge badge-paid">Paid</span>`;
-        if (b.status === 'Cancelled') badge = `<span class="badge badge-cancelled">Cancelled</span>`;
-        else if (bal >= total && total > 0) badge = `<span class="badge badge-unpaid">Unpaid</span>`;
-        else if (bal > 0 && rec > 0) badge = `<span class="badge badge-partial">Partial</span>`;
-        else if (bal > 0) badge = `<span class="badge badge-unpaid">Unpaid</span>`;
-
-        const payDisplay = (b.payments && b.payments.length > 1)
-          ? b.payments.map(p => `${escapeHtml(p.type)} (₹${p.amount})`).join(' + ')
-          : escapeHtml(b.paymentType || 'Cash');
-
-        const timeLabel = b.time ? `<div style="font-size:11px; color:#64748b;">${escapeHtml(formatTimeByMode(b.time))}</div>` : '';
+        const timeDisp = b.time ? formatTimeByMode(b.time, timeFormatMode) : '';
+        const isCancelled = b.status === 'Cancelled';
 
         return `
-          <tr class="${b.status === 'Cancelled' ? 'cancelled-row' : ''}">
-            <td>${formatDateDDMMYYYY(b.date)}${timeLabel}</td>
+          <tr class="${isCancelled ? 'cancelled-row' : ''}">
+            <td>${formatDateDDMMYYYY(b.date)}<div style="font-size:11px; color:#64748b;">${escapeHtml(timeDisp)}</div></td>
             <td><strong>#${escapeHtml(b.billNo)}</strong></td>
-            <td>${escapeHtml(b.partyName)}</td>
+            <td>${escapeHtml(b.partyName)}<div style="font-size:11px; color:#64748b;">${b.staffName ? 'Staff: ' + escapeHtml(b.staffName) : 'Unattended'}</div></td>
             <td>${escapeHtml(b.phone || '-')}</td>
-            <td>${payDisplay}</td>
-            <td><strong>${formatINR(total)}</strong></td>
-            <td class="${bal > 0 ? 'text-red' : 'text-green'}"><strong>${formatINR(bal)}</strong></td>
-            <td>${badge}</td>
-            <td class="no-print">
-              <button type="button" class="dots-btn" onclick="toggleDotsMenu(event, '${b.id}')">⋮</button>
+            <td>${escapeHtml(b.paymentType)}</td>
+            <td><strong>${formatINR(b.total)}</strong></td>
+            <td class="${Number(b.balance || 0) > 0 ? 'text-red' : 'text-green'}">${formatINR(b.balance)}</td>
+            <td><span class="badge ${badgeClass}">${escapeHtml(b.status)}</span></td>
+            <td class="no-print" style="position:relative;">
+              <button type="button" class="dots-btn" title="More Actions" onclick="openRowDotsMenu(event, '${b.id}')">⋮</button>
             </td>
           </tr>
         `;
       }).join('');
     }
 
-    /* ---------------- THREE DOTS MENU ---------------- */
-    function toggleDotsMenu(event, billId) {
-      event.stopPropagation();
-      const menu = document.getElementById('sharedDotsMenu');
-      if (activeMenuBillId === billId && menu.classList.contains('open')) {
-        menu.classList.remove('open');
-        activeMenuBillId = null;
-        return;
-      }
+    function openRowDotsMenu(ev, billId) {
+      ev.stopPropagation();
       activeMenuBillId = billId;
-      const rect = event.currentTarget.getBoundingClientRect();
-      menu.style.top = Math.min(window.innerHeight - 210, rect.bottom + 4) + 'px';
-      menu.style.left = Math.max(8, rect.left - 125) + 'px';
+      const menu = document.getElementById('sharedDotsMenu');
+      const rect = ev.currentTarget.getBoundingClientRect();
+
       menu.classList.add('open');
+      const menuW = menu.offsetWidth || 160;
+      const menuH = menu.offsetHeight || 195;
+
+      let left = rect.right - menuW;
+      if (left < 8) left = 8;
+      if (left + menuW > window.innerWidth - 8) left = window.innerWidth - menuW - 8;
+
+      let top = rect.bottom + 4;
+      if (top + menuH > window.innerHeight - 8) {
+        top = Math.max(8, rect.top - menuH - 4);
+      }
+
+      menu.style.left = `${left}px`;
+      menu.style.top = `${top}px`;
     }
 
-    document.addEventListener('click', () => {
-      document.getElementById('sharedDotsMenu').classList.remove('open');
-      activeMenuBillId = null;
+    function closeRowDotsMenu() {
+      const menu = document.getElementById('sharedDotsMenu');
+      if (menu) menu.classList.remove('open');
+    }
+
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('sharedDotsMenu');
+      if (menu && !menu.contains(e.target) && !e.target.closest('.dots-btn')) {
+        closeRowDotsMenu();
+      }
     });
 
     document.getElementById('menuEditBtn').addEventListener('click', () => {
-      if (activeMenuBillId) startEditingBill(activeMenuBillId);
+      const id = activeMenuBillId;
+      closeRowDotsMenu();
+      const b = bills.find(x => x.id === id);
+      if (b) openSaleScreen(b);
     });
 
     document.getElementById('menuPrintBtn').addEventListener('click', () => {
-      if (activeMenuBillId) printSingleBill(activeMenuBillId);
+      const id = activeMenuBillId;
+      closeRowDotsMenu();
+      if (id) printInvoiceById(id);
     });
 
     document.getElementById('menuShareBtn').addEventListener('click', () => {
-      if (activeMenuBillId) shareSingleBill(activeMenuBillId);
+      const id = activeMenuBillId;
+      closeRowDotsMenu();
+      if (id) shareBillById(id);
     });
 
     document.getElementById('menuReturnBtn').addEventListener('click', () => {
-      if (activeMenuBillId) returnBillItems(activeMenuBillId);
+      const id = activeMenuBillId;
+      closeRowDotsMenu();
+      if (id) returnOrExchangeBillById(id);
     });
 
     document.getElementById('menuCancelBtn').addEventListener('click', () => {
-      if (activeMenuBillId) cancelSaleBill(activeMenuBillId);
+      const id = activeMenuBillId;
+      closeRowDotsMenu();
+      if (id) cancelBillById(id);
     });
 
     document.getElementById('menuDeleteBtn').addEventListener('click', () => {
-      if (activeMenuBillId) deleteBill(activeMenuBillId);
+      const id = activeMenuBillId;
+      closeRowDotsMenu();
+      if (id) deleteBillById(id);
     });
 
-    function returnBillItems(id) {
-      const b = bills.find(x => x.id === id);
-      if (!b || b.status === 'Cancelled') return;
-      const qtyStr = prompt(`Return quantity for Bill #${b.billNo} (e.g., 1):`, '1');
-      if (qtyStr === null) return;
-      const retQty = Math.max(1, Number(qtyStr || 1));
-      if (b.items && b.items.length > 0) {
-        const first = b.items[0];
-        const maxRet = Number(first.qty || 1);
-        const applied = Math.min(maxRet, Number(first.returnedQty || 0) + retQty);
-        first.returnedQty = applied;
-        const unitRate = Number(first.amount || 0) / Math.max(1, maxRet);
-        const refundAmt = Math.round(unitRate * retQty);
-        b.total = Math.max(0, Number(b.total || 0) - refundAmt);
-        b.balance = Math.max(0, Number(b.total || 0) - Number(b.received || 0));
-      }
-      saveStorage();
-      renderDashboard();
-      alert('Return recorded & stock restored.');
-    }
-
-    function cancelSaleBill(id) {
+    function returnOrExchangeBillById(id) {
       const b = bills.find(x => x.id === id);
       if (!b) return;
-      if (!confirm(`Cancel Bill #${b.billNo}? Stock will be restored.`)) return;
-      b.status = b.status === 'Cancelled' ? 'Active' : 'Cancelled';
-      saveStorage();
-      renderDashboard();
-    }
-
-    function deleteBill(id) {
-      if (!confirm('Delete this bill?')) return;
-      bills = bills.filter(b => b.id !== id);
-      saveStorage();
-      renderDashboard();
-    }
-
-    function buildBillSummaryText(b) {
-      const bizName = b.businessName || permanentBizName;
-      const bizPhone = b.businessPhone || permanentBizPhone;
-      const bizEmail = b.businessEmail || permanentBizEmail;
-      const bizContact = [bizPhone ? `Phone: ${bizPhone}` : '', bizEmail ? `Email: ${bizEmail}` : ''].filter(Boolean).join(' | ');
-
-      const itemsText = (b.items || []).map(i => {
-        const bd = computeInclusiveItemBreakdown(i.qty, i.price, i.disc, i.gstType, i.tax, i.unit);
-        return `• ${i.name} (${i.qty} ${i.unit}) | Base: ₹${bd.taxableAmount.toFixed(2)} | ${bd.rateTag}: ₹${bd.taxAmount.toFixed(2)} | Final: ₹${bd.finalAmount.toFixed(2)}`;
+      const itemSummary = (b.items || []).map((it, i) => {
+        const net = Math.max(0, Number(it.qty || 0) - Number(it.returnedQty || 0));
+        return `${i + 1}. ${it.name} (Available Qty: ${net}, Rate: ₹${it.price})`;
       }).join('\n');
+      if (!itemSummary) return alert('No items found in this bill.');
 
-      const payText = (b.payments && b.payments.length > 0)
-        ? b.payments.map(p => `${p.type}: ₹${p.amount}`).join(', ')
-        : b.paymentType;
-      const timeText = b.time ? ` | Time: ${formatTimeByMode(b.time)}` : '';
+      const idxStr = prompt(`Return / Exchange item number for Bill #${b.billNo}:\n${itemSummary}`, '1');
+      if (idxStr === null) return;
+      const idx = parseInt(idxStr, 10) - 1;
+      if (isNaN(idx) || idx < 0 || idx >= b.items.length) return alert('Invalid item number.');
 
-      return [
-        bizName ? `${bizName}` : '',
-        bizContact,
-        `BILL #${b.billNo} | Date: ${formatDateDDMMYYYY(b.date)}${timeText}`,
-        `Party: ${b.partyName}${b.phone ? ' (' + b.phone + ')' : ''}`,
-        itemsText,
-        `Payment: ${payText}`,
-        `Grand Total: ₹${b.total} | Received: ₹${b.received} | Balance: ₹${b.balance}`,
-        permanentDescription ? `\nNote: ${permanentDescription}` : ''
-      ].filter(Boolean).join('\n');
-    }
+      const targetItem = b.items[idx];
+      const curRet = Number(targetItem.returnedQty || 0);
+      const availQty = Math.max(0, Number(targetItem.qty || 1) - curRet);
+      if (availQty <= 0) return alert('All quantity of this item is already returned.');
 
-    function shareSingleBill(id) {
-      const b = bills.find(x => x.id === id);
-      if (!b) return;
-      registerRegularCustomer(b.partyName, b.phone);
-      const text = buildBillSummaryText(b);
-      if (navigator.share) {
-        navigator.share({ title: `Bill #${b.billNo}`, text }).catch(() => {});
-      } else {
-        const waUrl = 'https://wa.me/?text=' + encodeURIComponent(text);
-        window.open(waUrl, '_blank');
-      }
-    }
+      const retQtyStr = prompt(`How many "${targetItem.name}" to return? (Max ${availQty})`, '1');
+      if (retQtyStr === null) return;
+      const retQty = parseFloat(retQtyStr);
+      if (isNaN(retQty) || retQty <= 0 || retQty > availQty) return alert('Enter valid return quantity.');
 
-    function printSingleBill(id) {
-      const b = bills.find(x => x.id === id);
-      if (!b) return;
+      targetItem.returnedQty = curRet + retQty;
+      const perUnit = Number(targetItem.qty || 1) > 0 ? (Number(targetItem.amount || 0) / Number(targetItem.qty || 1)) : Number(targetItem.price || 0);
+      const refundVal = Math.round(perUnit * retQty * 100) / 100;
 
-      registerRegularCustomer(b.partyName, b.phone);
+      targetItem.amount = Math.max(0, Math.round((Number(targetItem.amount || 0) - refundVal) * 100) / 100);
+      b.total = Math.max(0, Math.round((Number(b.total || 0) - refundVal) * 100) / 100);
+      b.balance = Math.max(0, Math.round((Number(b.total || 0) - Number(b.received || 0)) * 100) / 100);
+      b.status = b.balance <= 0 && b.total > 0 ? 'Paid' : (Number(b.received || 0) > 0 ? 'Partial' : 'Unpaid');
 
-      const nowTime24 = currentTimeHHMMSS();
-      b.printedAtTime = nowTime24;
       saveStorage();
+      renderActiveNavSection();
+      alert(`Returned ${retQty} x ${targetItem.name} (₹${refundVal}). Stock & reports updated.`);
+    }
 
-      const bizName = b.businessName || permanentBizName;
-      const bizPhone = b.businessPhone || permanentBizPhone;
-      const bizEmail = b.businessEmail || permanentBizEmail;
+    function cancelBillById(id) {
+      const b = bills.find(x => x.id === id);
+      if (!b) return;
+      const nextStatus = b.status === 'Cancelled' ? (b.balance <= 0 ? 'Paid' : 'Partial') : 'Cancelled';
+      if (!confirm(`${nextStatus === 'Cancelled' ? 'Cancel' : 'Restore'} Bill #${b.billNo}?`)) return;
+      b.status = nextStatus;
+      saveStorage();
+      renderActiveNavSection();
+    }
 
-      const displayTime = formatTimeByMode(nowTime24 || b.time);
-      const rowsHtml = (b.items || []).map((i, idx) => {
-        const bd = computeInclusiveItemBreakdown(i.qty, i.price, i.disc, i.gstType, i.tax, i.unit);
+    function deleteBillById(id) {
+      const target = bills.find(b => b.id === id);
+      if (!target) return;
+      if (!confirm(`Move Bill #${target.billNo} to Recycle Bin? It will stay there for 30 days.`)) return;
+
+      bills = bills.filter(b => b.id !== id);
+      recycleBin.bills.unshift({
+        binId: 'bin_bill_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        deletedAt: Date.now(),
+        deletedDate: todayISO(),
+        item: { ...target }
+      });
+
+      saveStorage();
+      renderActiveNavSection();
+    }
+
+    function buildBillShareText(b) {
+      const lines = [
+        permanentBizName ? `${permanentBizName}` : 'Invoice',
+        `Bill No: #${b.billNo} | Date: ${formatDateDDMMYYYY(b.date)}${b.time ? ' ' + formatTimeByMode(b.time, timeFormatMode) : ''}`,
+        `Customer: ${b.partyName}${b.phone ? ' (' + b.phone + ')' : ''}`,
+        `Grand Total: ${formatINR(b.total)} | Received: ${formatINR(b.received)} | Balance: ${formatINR(b.balance)}`
+      ];
+      return lines.join('\n');
+    }
+
+    async function shareBillById(id) {
+      const b = bills.find(x => x.id === id);
+      if (!b) return;
+      const shareText = buildBillShareText(b);
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: `Invoice #${b.billNo}`, text: shareText });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(shareText);
+          alert('Bill summary copied to clipboard!');
+          return;
+        } catch {}
+      }
+      prompt('Copy bill summary:', shareText);
+    }
+
+    function printInvoiceById(id) {
+      const b = bills.find(x => x.id === id);
+      if (!b) return;
+
+      const itemsRows = (b.items || []).map((it, idx) => {
+        const netQty = Math.max(0, Number(it.qty || 0) - Number(it.returnedQty || 0));
+        const bd = computeInclusiveItemBreakdown(netQty, it.price, it.disc, it.gstType, it.gst, it.unit);
+        const taxLabel = bd.absRate > 0 ? `${bd.rateTag} (₹${bd.taxAmount.toFixed(2)})` : '-';
         return `
           <tr>
-            <td style="padding:8px; border:1px solid #cbd5e1; vertical-align:top;">${idx + 1}</td>
-            <td style="padding:8px; border:1px solid #cbd5e1;">
-              <div style="font-weight:700; font-size:13px;">${escapeHtml(i.name)}</div>
-              <div style="font-size:12px; color:#334155; margin-top:2px;">${bd.qty} ${escapeHtml(bd.unit)}</div>
-              <div style="font-size:12px; color:#334155; margin-top:3px;">${escapeHtml(bd.rateTag)}</div>
-              <div style="font-size:12px; color:#0f172a; font-weight:600; margin-top:2px;">Final amount</div>
-            </td>
-            <td style="padding:8px; border:1px solid #cbd5e1; text-align:right; vertical-align:top;">
-              <div>₹${bd.perPcBase.toFixed(2)}</div>
-            </td>
-            <td style="padding:8px; border:1px solid #cbd5e1; text-align:right; vertical-align:top;">
-              <div>₹${bd.taxableAmount.toFixed(2)}</div>
-              <div style="font-size:12px; color:#334155; margin-top:16px;">₹${bd.taxAmount.toFixed(2)}</div>
-              <div style="font-size:13px; font-weight:800; color:#0f172a; margin-top:2px;">₹${bd.finalAmount.toFixed(2)}</div>
-            </td>
+            <td style="padding:7px; border:1px solid #cbd5e1;">${idx + 1}</td>
+            <td style="padding:7px; border:1px solid #cbd5e1;">${escapeHtml(it.name || '-')}${Number(it.returnedQty || 0) > 0 ? ` <small style="color:#dc2626;">(Ret: ${it.returnedQty})</small>` : ''}</td>
+            <td style="padding:7px; border:1px solid #cbd5e1; text-align:right;">${netQty} ${escapeHtml(it.unit)}</td>
+            <td style="padding:7px; border:1px solid #cbd5e1; text-align:right;">₹${bd.perPcBase.toFixed(2)}</td>
+            <td style="padding:7px; border:1px solid #cbd5e1; text-align:right;">${it.disc || 0}%</td>
+            <td style="padding:7px; border:1px solid #cbd5e1; text-align:right;">${escapeHtml(taxLabel)}</td>
+            <td style="padding:7px; border:1px solid #cbd5e1; text-align:right;">₹${Number(it.amount || 0).toFixed(2)}</td>
           </tr>
         `;
       }).join('');
 
+      const noteBlocks = [];
+      const permNote = b.permanentDescription || permanentDescription;
+      if (permNote) noteBlocks.push(permNote);
+      if (Array.isArray(b.extraDescriptions) && b.extraDescriptions.length) {
+        noteBlocks.push(...b.extraDescriptions);
+      }
+
+      const timeDisp = b.time ? formatTimeByMode(b.time, timeFormatMode) : '';
+      const headerTitle = permanentBizName ? `${escapeHtml(permanentBizName)} — TAX INVOICE` : 'TAX INVOICE';
+      const contactLine = [
+        permanentBizPhone ? `Phone: ${escapeHtml(permanentBizPhone)}` : '',
+        permanentBizEmail ? `Email: ${escapeHtml(permanentBizEmail)}` : ''
+      ].filter(Boolean).join(' | ');
+
       document.getElementById('printInvoiceView').innerHTML = `
-        <div style="display:flex; justify-content:space-between; border-bottom:2px solid #1e293b; padding-bottom:10px; margin-bottom:14px; gap:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #1e293b; padding-bottom:12px; margin-bottom:14px; gap:12px;">
           <div>
-            ${bizName ? `<div style="font-size:18px; font-weight:800; color:#0f172a; margin-bottom:2px;">${escapeHtml(bizName)}</div>` : ''}
-            <h2 style="font-size:16px;">TAX INVOICE #${escapeHtml(b.billNo)}</h2>
-            <div style="font-size:12px; color:#475569;">Date: ${formatDateDDMMYYYY(b.date)} | Time: <strong>${escapeHtml(displayTime)}</strong></div>
-            ${bizPhone ? `<div style="font-size:12px; color:#334155;">Phone: <strong>${escapeHtml(bizPhone)}</strong></div>` : ''}
-            ${bizEmail ? `<div style="font-size:12px; color:#334155;">Email: <strong>${escapeHtml(bizEmail)}</strong></div>` : ''}
+            <h2 style="font-size:19px;">${headerTitle}</h2>
+            ${contactLine ? `<div style="font-size:12px; color:#334155; margin-top:2px;">${contactLine}</div>` : ''}
+            <div style="font-size:12px; color:#475569; margin-top:4px;">Bill No: <strong>#${escapeHtml(b.billNo)}</strong></div>
+            <div style="font-size:12px; color:#475569;">Date: ${formatDateDDMMYYYY(b.date)}${timeDisp ? ' | Time: ' + escapeHtml(timeDisp) : ''}</div>
           </div>
           <div style="text-align:right; font-size:13px;">
             <div><strong>Party:</strong> ${escapeHtml(b.partyName)}</div>
             <div><strong>Phone:</strong> ${escapeHtml(b.phone || '-')}</div>
-            ${b.country ? `<div><strong>Supply:</strong> ${escapeHtml(b.country)}</div>` : ''}
+            ${b.staffName ? `<div><strong>Staff:</strong> ${escapeHtml(b.staffName)}</div>` : ''}
+            ${b.stateOfSupply ? `<div><strong>State of Supply:</strong> ${escapeHtml(b.stateOfSupply)}</div>` : ''}
+            <div><strong>Payment:</strong> ${escapeHtml(b.paymentType)}</div>
           </div>
         </div>
-        <table style="width:100%; border-collapse:collapse; margin-bottom:14px; font-size:13px;">
+        <table style="width:100%; border-collapse:collapse; margin-bottom:14px; font-size:12px;">
           <thead>
             <tr style="background:#f1f5f9;">
-              <th style="padding:8px; border:1px solid #cbd5e1; width:38px;">#</th>
-              <th style="padding:8px; border:1px solid #cbd5e1;">Item Name & Qty</th>
-              <th style="padding:8px; border:1px solid #cbd5e1; text-align:right;">Price / Pc</th>
-              <th style="padding:8px; border:1px solid #cbd5e1; text-align:right;">Amount</th>
+              <th style="padding:7px; border:1px solid #cbd5e1;">#</th>
+              <th style="padding:7px; border:1px solid #cbd5e1;">Item</th>
+              <th style="padding:7px; border:1px solid #cbd5e1; text-align:right;">Qty</th>
+              <th style="padding:7px; border:1px solid #cbd5e1; text-align:right;">Base/Pc</th>
+              <th style="padding:7px; border:1px solid #cbd5e1; text-align:right;">Disc</th>
+              <th style="padding:7px; border:1px solid #cbd5e1; text-align:right;">GST / Tax</th>
+              <th style="padding:7px; border:1px solid #cbd5e1; text-align:right;">Amount</th>
             </tr>
           </thead>
-          <tbody>${rowsHtml}</tbody>
+          <tbody>${itemsRows}</tbody>
         </table>
-        <div style="text-align:right; font-size:14px; line-height:1.7;">
-          <div><strong>Grand Total:</strong> ₹${Number(b.total).toFixed(2)}</div>
-          <div><strong>Received:</strong> ₹${Number(b.received).toFixed(2)}</div>
-          <div><strong>Balance:</strong> ₹${Number(b.balance).toFixed(2)}</div>
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap;">
+          <div style="font-size:12px; color:#334155; max-width:380px; white-space:pre-line;">
+            ${noteBlocks.length ? '<strong>Notes:</strong>\n' + escapeHtml(noteBlocks.join('\n')) : ''}
+          </div>
+          <div style="text-align:right; font-size:13px; line-height:1.7;">
+            <div><strong>Grand Total:</strong> ${formatINR(b.total)}</div>
+            <div><strong>Received:</strong> ${formatINR(b.received)}</div>
+            <div><strong>Balance Due:</strong> ${formatINR(b.balance)}</div>
+          </div>
         </div>
-        ${permanentDescription ? `<div style="margin-top:14px; padding-top:10px; border-top:1px dashed #94a3b8; font-size:12px; white-space:pre-line;">${escapeHtml(permanentDescription)}</div>` : ''}
-        ${(b.extraDescriptions && b.extraDescriptions.length) ? `<div style="margin-top:8px; font-size:12px; color:#334155;">${b.extraDescriptions.map(d => escapeHtml(d)).join(' | ')}</div>` : ''}
       `;
       window.print();
     }
 
     function printDashboardReport() {
       const list = getFilteredBills();
-      const rowsHtml = list.map(b => `
+      const rows = list.map(b => `
         <tr>
-          <td style="padding:7px; border:1px solid #cbd5e1;">${formatDateDDMMYYYY(b.date)}</td>
-          <td style="padding:7px; border:1px solid #cbd5e1;">#${escapeHtml(b.billNo)}</td>
-          <td style="padding:7px; border:1px solid #cbd5e1;">${escapeHtml(b.partyName)}</td>
-          <td style="padding:7px; border:1px solid #cbd5e1;">${escapeHtml(b.phone || '-')}</td>
-          <td style="padding:7px; border:1px solid #cbd5e1; text-align:right;">₹${b.total}</td>
-          <td style="padding:7px; border:1px solid #cbd5e1; text-align:right;">₹${b.received}</td>
-          <td style="padding:7px; border:1px solid #cbd5e1; text-align:right;">₹${b.balance}</td>
+          <td style="padding:6px; border:1px solid #cbd5e1;">${formatDateDDMMYYYY(b.date)}</td>
+          <td style="padding:6px; border:1px solid #cbd5e1;">#${escapeHtml(b.billNo)}</td>
+          <td style="padding:6px; border:1px solid #cbd5e1;">${escapeHtml(b.partyName)}</td>
+          <td style="padding:6px; border:1px solid #cbd5e1;">${escapeHtml(b.paymentType)}</td>
+          <td style="padding:6px; border:1px solid #cbd5e1; text-align:right;">${formatINR(b.total)}</td>
+          <td style="padding:6px; border:1px solid #cbd5e1; text-align:right;">${formatINR(b.balance)}</td>
+          <td style="padding:6px; border:1px solid #cbd5e1;">${escapeHtml(b.status)}</td>
         </tr>
       `).join('');
 
       document.getElementById('printInvoiceView').innerHTML = `
-        <h2 style="margin-bottom:12px;">SALES REPORT (${formatTimeByMode(currentTimeHHMMSS())})</h2>
+        <h2 style="margin-bottom:10px;">${permanentBizName ? escapeHtml(permanentBizName) + ' — ' : ''}Sales Report</h2>
         <table style="width:100%; border-collapse:collapse; font-size:12px;">
           <thead>
             <tr style="background:#f1f5f9;">
-              <th style="padding:7px; border:1px solid #cbd5e1;">Date</th>
-              <th style="padding:7px; border:1px solid #cbd5e1;">Bill No</th>
-              <th style="padding:7px; border:1px solid #cbd5e1;">Party</th>
-              <th style="padding:7px; border:1px solid #cbd5e1;">Phone</th>
-              <th style="padding:7px; border:1px solid #cbd5e1; text-align:right;">Total</th>
-              <th style="padding:7px; border:1px solid #cbd5e1; text-align:right;">Received</th>
-              <th style="padding:7px; border:1px solid #cbd5e1; text-align:right;">Balance</th>
+              <th style="padding:6px; border:1px solid #cbd5e1;">Date</th>
+              <th style="padding:6px; border:1px solid #cbd5e1;">Bill No</th>
+              <th style="padding:6px; border:1px solid #cbd5e1;">Party</th>
+              <th style="padding:6px; border:1px solid #cbd5e1;">Payment</th>
+              <th style="padding:6px; border:1px solid #cbd5e1; text-align:right;">Total</th>
+              <th style="padding:6px; border:1px solid #cbd5e1; text-align:right;">Balance</th>
+              <th style="padding:6px; border:1px solid #cbd5e1;">Status</th>
             </tr>
           </thead>
-          <tbody>${rowsHtml}</tbody>
+          <tbody>${rows}</tbody>
         </table>
       `;
       window.print();
     }
 
-    /* ---------------- EXPORT EXCEL (.XLS) ---------------- */
     function exportExcel() {
       const list = getFilteredBills();
-      if (list.length === 0) return alert('No transactions to export.');
-
-      const rows = list.map(b => `
-        <tr>
-          <td>${escapeHtml(formatDateDDMMYYYY(b.date))}</td>
-          <td>#${escapeHtml(b.billNo)}</td>
-          <td>${escapeHtml(b.partyName)}</td>
-          <td>${escapeHtml(b.phone || '')}</td>
-          <td>${escapeHtml(b.paymentType || 'Cash')}</td>
-          <td>${Number(b.total || 0)}</td>
-          <td>${Number(b.received || 0)}</td>
-          <td>${Number(b.balance || 0)}</td>
-        </tr>
-      `).join('');
-
-      const excelHtml = `
-        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">
-        <head><meta charset="UTF-8"></head>
-        <body>
-          <table border="1">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Invoice No</th>
-                <th>Party Name</th>
-                <th>Phone</th>
-                <th>Payment Type</th>
-                <th>Amount</th>
-                <th>Received</th>
-                <th>Balance</th>
-              </tr>
-            </thead>
-            <tbody>${rows}</tbody>
-          </table>
-        </body>
-        </html>
-      `;
-
-      const blob = new Blob([excelHtml], { type: 'application/vnd.ms-excel' });
+      const headers = ['Date', 'Time', 'Bill No', 'Party Name', 'Phone', 'Staff', 'Payment Type', 'Total', 'Received', 'Balance', 'Status'];
+      const csvRows = [
+        headers.join(','),
+        ...list.map(b => [
+          b.date,
+          b.time ? formatTimeByMode(b.time, timeFormatMode) : '',
+          b.billNo,
+          `"${String(b.partyName || '').replace(/"/g, '""')}"`,
+          b.phone || '',
+          `"${String(b.staffName || '').replace(/"/g, '""')}"`,
+          `"${String(b.paymentType || '').replace(/"/g, '""')}"`,
+          b.total,
+          b.received,
+          b.balance,
+          b.status
+        ].join(','))
+      ];
+      const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `sales_transactions_${formatDateDDMMYYYY(todayISO())}.xls`;
+      a.download = `sales_report_${todayISO()}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     }
 
-    /* ---------------- CATALOG MODAL ---------------- */
-    function openCatalogModal() {
-      renderCatalogList();
-      document.getElementById('catalogModal').style.display = 'flex';
-    }
-
-    function renderCatalogList() {
-      const el = document.getElementById('catalogList');
-      if (catalog.length === 0) {
-        el.innerHTML = '<div style="font-size:12px; color:#64748b;">No saved items.</div>';
-        return;
-      }
-      el.innerHTML = catalog.map((c, idx) => `
-        <div style="display:flex; justify-content:space-between; align-items:center; background:#f8fafc; padding:6px 10px; border-radius:5px; font-size:13px;">
-          <span><strong>${escapeHtml(c.name)}</strong> — ₹${c.price} / ${c.unit}</span>
-          <button type="button" class="btn btn-danger btn-sm" onclick="removeCatalogItem(${idx})">Remove</button>
-        </div>
-      `).join('');
-    }
-
-    function saveCatalogItem() {
-      const name = document.getElementById('catName').value.trim();
-      const price = Number(document.getElementById('catPrice').value || 0);
-      const unit = document.getElementById('catUnit').value;
-      if (!name) return alert('Enter item name');
-      catalog.push({ name, price, unit, gstType: 'GST', gst: 5, purchasePrice: 0 });
-      document.getElementById('catName').value = '';
-      document.getElementById('catPrice').value = '';
-      saveStorage();
-      refreshDatalists();
-      renderCatalogList();
-    }
-
-    function removeCatalogItem(idx) {
-      catalog.splice(idx, 1);
-      saveStorage();
-      refreshDatalists();
-      renderCatalogList();
-    }
-
-    /* ---------------- BILLING TAB SCREEN ---------------- */
-    function formatInvoiceNumber(num) {
-      const n = Math.max(1, parseInt(num, 10) || 1);
-      return String(n).padStart(3, '0');
-    }
-
-    function getNextBillNo() {
-      const billNums = bills
-        .map(b => parseInt(String(b.billNo || '').replace(/\D/g, ''), 10))
-        .filter(n => !isNaN(n) && n > 0 && n < 1000);
-      const tabNums = saleTabs
-        .map(t => parseInt(String(t.billNumber || '').replace(/\D/g, ''), 10))
-        .filter(n => !isNaN(n) && n > 0 && n < 1000);
-      const existingMax = billNums.length > 0 ? Math.max(...billNums) : 0;
-      const tabMax = tabNums.length > 0 ? Math.max(...tabNums) : 0;
-      return formatInvoiceNumber(Math.max(existingMax, tabMax) + 1);
-    }
-
-    function createBlankTabState(customBillNo) {
-      const formattedNo = formatInvoiceNumber(customBillNo || getNextBillNo());
-      return {
-        tabLabel: `Bill #${formattedNo}`,
-        partyName: '',
-        partyPhone: '',
-        staffName: '',
-        billNumber: formattedNo,
-        billDate: todayISO(),
-        billTime: currentTimeHHMMSS(),
-        isLiveClock: true,
-        country: '',
-        items: [{ name: '', qty: 1, unit: 'PCS', price: 0, disc: 0, gstType: 'GST', tax: 5, amount: 0 }],
-        payments: [{ type: 'Cash', amount: 0 }],
-        extraDescriptions: [],
-        roundOff: true,
-        manualAdj: 0,
-        received: 0,
-        receivedTicked: false,
-        receivedManual: false
-      };
-    }
-
-    function showBillingTabOverlay() {
-      document.getElementById('dashboardScreen').style.display = 'none';
-      const saleEl = document.getElementById('saleScreen');
-      saleEl.style.display = 'block';
-      saleEl.scrollTop = 0;
-      window.scrollTo(0, 0);
-      persistUiState();
-    }
-
-    function hideBillingTabOverlayAndReturn() {
-      document.getElementById('saleScreen').style.display = 'none';
-      document.getElementById('dashboardScreen').style.display = 'flex';
-      if (!activeNavKey) activeNavKey = 'sale';
-      persistUiState();
-      renderActiveNavSection();
-      window.scrollTo(0, 0);
-    }
-
-    function openSaleScreen() {
-      refreshDatalists();
-      editingBillId = null;
-      document.getElementById('saleScreenTitle').textContent = 'Sale Billing';
-      renderPermanentBusinessHeaderUI();
-
-      if (!Array.isArray(saleTabs) || saleTabs.length === 0) {
-        saleTabs = [createBlankTabState(getNextBillNo())];
-        activeTabIndex = 0;
-      }
-
-      showBillingTabOverlay();
-      renderSaleTabsBar();
-      loadTabIntoForm(activeTabIndex);
-    }
-
-    function createNewSaleTab() {
-      syncActiveTabState();
-      const nextNo = getNextBillNo();
-      saleTabs.push(createBlankTabState(nextNo));
-      activeTabIndex = saleTabs.length - 1;
-      renderSaleTabsBar();
-      loadTabIntoForm(activeTabIndex);
-      persistUiState();
-    }
-
-    function switchSaleTab(idx) {
-      syncActiveTabState();
-      activeTabIndex = idx;
-      renderSaleTabsBar();
-      loadTabIntoForm(activeTabIndex);
-      persistUiState();
-    }
-
-    function closeSaleTab(e, idx) {
-      e.stopPropagation();
-      if (saleTabs.length <= 1) {
-        saleTabs = [];
-        activeTabIndex = 0;
-        hideBillingTabOverlayAndReturn();
-        return;
-      }
-      saleTabs.splice(idx, 1);
-      if (activeTabIndex >= saleTabs.length) activeTabIndex = saleTabs.length - 1;
-      renderSaleTabsBar();
-      loadTabIntoForm(activeTabIndex);
-      persistUiState();
-    }
-
-    function renderSaleTabsBar() {
-      const bar = document.getElementById('saleTabsBar');
-      const tabsHtml = saleTabs.map((t, idx) => {
-        const title = (t.partyName || '').trim() ? `${t.partyName.trim()} (#${t.billNumber})` : `Customer ${idx + 1} (#${t.billNumber})`;
-        return `
-          <div class="sale-tab ${idx === activeTabIndex ? 'active' : ''}" onclick="switchSaleTab(${idx})">
-            <span>${escapeHtml(title)}</span>
-            <button type="button" class="tab-close" onclick="closeSaleTab(event, ${idx})" title="Close tab">&times;</button>
-          </div>
-        `;
-      }).join('');
-
-      bar.innerHTML = `${tabsHtml}<button type="button" class="btn-blue-plus" style="margin-bottom:3px;" title="New Billing Tab" onclick="createNewSaleTab()">+</button>`;
-    }
-
-    function startEditingBill(billId) {
-      const b = bills.find(x => x.id === billId);
-      if (!b) return;
-      refreshDatalists();
-      editingBillId = b.id;
-
-      document.getElementById('saleScreenTitle').textContent = `Edit Sale Bill #${b.billNo}`;
-      renderPermanentBusinessHeaderUI();
-
-      const editState = {
-        tabLabel: `Edit #${b.billNo}`,
-        partyName: b.partyName || '',
-        partyPhone: b.phone || '',
-        staffName: b.staffName || '',
-        billNumber: b.billNo || '',
-        billDate: b.date || todayISO(),
-        billTime: b.time || currentTimeHHMMSS(),
-        isLiveClock: false,
-        country: b.country || '',
-        items: (b.items && b.items.length) ? b.items.map(i => ({
-          name: i.name, qty: i.qty, unit: i.unit || 'PCS', price: i.price, disc: i.disc || 0, gstType: 'GST', tax: i.tax ?? 5, amount: i.amount
-        })) : [{ name: '', qty: 1, unit: 'PCS', price: 0, disc: 0, gstType: 'GST', tax: 5, amount: 0 }],
-        payments: (b.payments && b.payments.length) ? b.payments.map(p => ({ type: p.type, amount: p.amount })) : [{ type: b.paymentType || 'Cash', amount: b.received || 0 }],
-        extraDescriptions: b.extraDescriptions ? [...b.extraDescriptions] : [],
-        roundOff: b.roundOff !== undefined ? b.roundOff : true,
-        manualAdj: Number(b.manualAdj || 0),
-        received: Number(b.received || 0),
-        receivedTicked: Boolean(b.receivedTicked),
-        receivedManual: true
-      };
-
-      saleTabs = [editState];
-      activeTabIndex = 0;
-
-      showBillingTabOverlay();
-      renderSaleTabsBar();
-      loadTabIntoForm(0);
-    }
-
-    function closeSaleScreen() {
-      syncActiveTabState(false, false);
-      editingBillId = null;
-      document.getElementById('saleScreen').style.display = 'none';
-      if (!activeNavKey) activeNavKey = 'sale';
-      uiState.saleOpen = false;
-      persistUiState();
-      selectNavSection(activeNavKey);
-    }
-
-    function loadTabIntoForm(idx) {
-      const st = saleTabs[idx];
-      if (!st) return;
-
-      isLiveClockActive = st.isLiveClock !== undefined ? Boolean(st.isLiveClock) : true;
-      if (isLiveClockActive) {
-        st.billTime = currentTimeHHMMSS();
-      }
-
-      document.getElementById('partyName').value = st.partyName || '';
-      document.getElementById('partyPhone').value = st.partyPhone || '';
-      document.getElementById('partySearchDropdown').classList.remove('open');
-      updateRegularCustomerIndicator();
-
-      document.getElementById('staffName').value = st.staffName || '';
-      document.getElementById('billNumber').value = st.billNumber || getNextBillNo();
-      document.getElementById('billDate').value = st.billDate || todayISO();
-      document.getElementById('billTime').value = st.billTime || currentTimeHHMMSS();
-      updateTimeModeButtonsUI();
-      document.getElementById('stateOfSupply').value = st.country || '';
-      document.getElementById('roundOffCheck').checked = st.roundOff !== undefined ? Boolean(st.roundOff) : true;
-      document.getElementById('manualAdjInput').value = Number(st.manualAdj || 0);
-      document.getElementById('receivedInput').value = Number(st.received || 0);
-      document.getElementById('receivedInput').dataset.manual = st.receivedManual ? '1' : '0';
-
-      setReceivedTickUI(Boolean(st.receivedTicked));
-      renderPermanentDescriptionUI();
-
-      const extraWrap = document.getElementById('extraDescList');
-      extraWrap.innerHTML = '';
-      (st.extraDescriptions || []).forEach(txt => appendExtraDescRowElement(txt));
-
-      const tbody = document.getElementById('itemRowsBody');
-      tbody.innerHTML = '';
-      const rowsToLoad = (Array.isArray(st.items) && st.items.length > 0)
-        ? st.items
-        : [{ name: '', qty: 1, unit: 'PCS', price: 0, disc: 0, gstType: 'GST', tax: 5, amount: 0 }];
-      rowsToLoad.forEach(item => appendItemRowElement(item));
-      ensureTrailingBlankRow();
-
-      renderPaymentSplitsList(st.payments);
-
-      recalculateBill(false, null, false);
-    }
-
-    /* ---------------- PERMANENT & EXTRA DESCRIPTION ---------------- */
-    function renderPermanentDescriptionUI() {
-      const displayWrap = document.getElementById('permDescDisplayWrap');
-      const editorWrap = document.getElementById('permDescEditorWrap');
-      const textEl = document.getElementById('permDescText');
-      const inputEl = document.getElementById('permDescInput');
-
-      inputEl.value = permanentDescription;
-      if (permanentDescription && !isEditingPermDesc) {
-        textEl.textContent = permanentDescription;
-        displayWrap.style.display = 'block';
-        editorWrap.style.display = 'none';
-      } else {
-        displayWrap.style.display = 'none';
-        editorWrap.style.display = 'block';
-      }
-    }
-
-    function savePermanentDesc() {
-      const val = document.getElementById('permDescInput').value.trim();
-      permanentDescription = val;
-      isEditingPermDesc = !val;
-      saveStorage();
-      renderPermanentDescriptionUI();
-    }
-
-    function enableEditPermanentDesc() {
-      isEditingPermDesc = true;
-      renderPermanentDescriptionUI();
-      document.getElementById('permDescInput').focus();
-    }
-
-    function addExtraDescriptionRow() {
-      appendExtraDescRowElement('');
-      syncActiveTabState();
-    }
-
-    function appendExtraDescRowElement(textVal) {
-      const wrap = document.getElementById('extraDescList');
-      const div = document.createElement('div');
-      div.style.cssText = 'display:flex; gap:6px; align-items:center;';
-      div.innerHTML = `
-        <input type="text" class="extra-desc-input" value="${escapeHtml(textVal)}" placeholder="Extra note for this bill only..." oninput="syncActiveTabState()" style="flex:1; padding:7px 9px; border:1px solid #cbd5e1; border-radius:5px; font-size:12px;" />
-        <button type="button" class="close-btn" onclick="this.parentElement.remove(); syncActiveTabState();" title="Remove">&times;</button>
-      `;
-      wrap.appendChild(div);
-    }
-
-    /* ---------------- PAYMENT TYPES ---------------- */
-    function readPaymentsFromDOM() {
-      const rows = [...document.querySelectorAll('#paymentSplitsContainer .payment-row-item')];
-      return rows.map(r => ({
-        type: r.querySelector('.pay-type-sel').value,
-        amount: Number(r.querySelector('.pay-amt-sel')?.value || 0)
-      }));
-    }
-
-    function renderPaymentSplitsList(paymentsArr) {
-      const wrap = document.getElementById('paymentSplitsContainer');
-      const list = (paymentsArr && paymentsArr.length > 0) ? paymentsArr : [{ type: 'Cash', amount: 0 }];
-      const isSplit = list.length > 1;
-
-      wrap.innerHTML = list.map((p, idx) => `
-        <div class="payment-row-item">
-          <select class="pay-type-sel" onchange="syncActiveTabState()" style="flex:1;">
-            ${renderPaymentSelectOptions(p.type)}
-          </select>
-          ${isSplit
-            ? `<input type="number" class="pay-amt-sel" value="${Number(p.amount || 0)}" min="0" step="any" placeholder="₹ Amt" oninput="onSplitPaymentChange()" style="width:110px;" />`
-            : ''}
-          ${idx > 0 ? `<button type="button" class="close-btn" onclick="removePaymentSplitRow(${idx})">&times;</button>` : ''}
-        </div>
-      `).join('');
-    }
-
-    function addPaymentSplitRow() {
-      const current = readPaymentsFromDOM();
-      const isTicked = document.getElementById('receivedTickBtn').dataset.checked === '1';
-      const currentRec = Number(document.getElementById('receivedInput').value || 0);
-
-      if (current.length === 1 && isTicked && currentRec > 0) {
-        current[0].amount = currentRec;
-      }
-      current.push({ type: 'UPI', amount: 0 });
-      renderPaymentSplitsList(current);
-      syncActiveTabState();
-    }
-
-    function removePaymentSplitRow(idx) {
-      const current = readPaymentsFromDOM();
-      current.splice(idx, 1);
-      renderPaymentSplitsList(current);
-      onSplitPaymentChange();
-    }
-
-    function getSplitPaymentsSum() {
-      const rows = [...document.querySelectorAll('#paymentSplitsContainer .payment-row-item')];
-      if (rows.length <= 1) return null;
-      return rows.reduce((acc, r) => acc + Number(r.querySelector('.pay-amt-sel')?.value || 0), 0);
-    }
-
-    function onSplitPaymentChange() {
-      const splitSum = getSplitPaymentsSum();
-      if (splitSum !== null) {
-        const isTicked = document.getElementById('receivedTickBtn').dataset.checked === '1';
-        const recInput = document.getElementById('receivedInput');
-        if (isTicked) {
-          recInput.value = splitSum;
-        }
-        recInput.dataset.manual = '1';
-        updateBalanceDisplay();
-      }
-      syncActiveTabState();
-    }
-
-    /* ---------------- ITEM ROWS & CUSTOMER PRICE = FINAL AMOUNT ---------------- */
-    function addItemRow() {
-      appendItemRowElement({ name: '', qty: 1, unit: 'PCS', price: 0, disc: 0, gstType: 'GST', tax: 5, amount: 0 });
-      recalculateBill(false);
-    }
-
-    function appendItemRowElement(item) {
-      const tbody = document.getElementById('itemRowsBody');
-      const idx = tbody.children.length + 1;
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td style="text-align:center; color:#64748b; font-weight:600;" class="row-num">${idx}</td>
-        <td>
-          <input type="text" class="item-name" list="productDatalist" value="${escapeHtml(item.name)}" placeholder="Item name" onchange="onProductPick(this)" oninput="onItemRowEdited(this)" />
-        </td>
-        <td><input type="number" class="item-qty" value="${item.qty}" min="0" step="any" oninput="onItemRowEdited(this)" /></td>
-        <td>
-          <select class="item-unit" onchange="recalculateBill(false)">
-            <option value="PCS" ${item.unit === 'PCS' ? 'selected' : ''}>PCS</option>
-            <option value="PAIR" ${item.unit === 'PAIR' ? 'selected' : ''}>PAIR</option>
-            <option value="BOX" ${item.unit === 'BOX' ? 'selected' : ''}>BOX</option>
-            <option value="NONE" ${item.unit === 'NONE' ? 'selected' : ''}>NONE</option>
-          </select>
-        </td>
-        <td><input type="number" class="item-price" value="${item.price}" min="0" step="any" oninput="onItemRowEdited(this)" /></td>
-        <td><input type="number" class="item-disc" value="${item.disc || 0}" min="0" max="100" step="any" oninput="recalculateBill(false)" /></td>
-        <td>
-          <div class="gst-cell-wrap">
-            <select class="gst-type-select item-gst-type" onchange="recalculateBill(false)">
-              ${renderGstTypeOptions(item.gstType)}
-            </select>
-            <input type="text" class="item-tax" value="${item.tax ?? 5}" placeholder="e.g. 5" oninput="recalculateBill(false)" style="text-align:center;" />
-          </div>
-        </td>
-        <td><input type="number" class="item-amt" value="${Number(item.amount || 0).toFixed(2)}" step="any" oninput="onItemAmountEdited(this)" style="font-weight:700; text-align:right;" /></td>
-        <td style="text-align:center;"><button type="button" class="dustbin-btn" title="Delete Row" onclick="deleteItemRow(this)">🗑️</button></td>
-      `;
-      tbody.appendChild(tr);
-    }
-
-    function ensureTrailingBlankRow() {
-      const tbody = document.getElementById('itemRowsBody');
-      const rows = [...tbody.children];
-      if (rows.length === 0) {
-        appendItemRowElement({ name: '', qty: 1, unit: 'PCS', price: 0, disc: 0, gstType: 'GST', tax: 5, amount: 0 });
-        return;
-      }
-      const lastRow = rows[rows.length - 1];
-      const lastName = lastRow.querySelector('.item-name').value.trim();
-      const lastPrice = Number(lastRow.querySelector('.item-price').value || 0);
-      const lastAmt = Number(lastRow.querySelector('.item-amt').value || 0);
-      if (lastName !== '' || lastPrice > 0 || lastAmt > 0) {
-        appendItemRowElement({ name: '', qty: 1, unit: 'PCS', price: 0, disc: 0, gstType: 'GST', tax: 5, amount: 0 });
-      }
-    }
-
-    function onProductPick(input) {
-      const q = input.value.trim().toLowerCase();
-      const tr = input.closest('tr');
-      const currentPrice = Number(tr.querySelector('.item-price').value || 0);
-
-      const stkMatch = findStockBatchForItem(q, currentPrice);
-      const catMatch = catalog.find(c => c.name.toLowerCase() === q);
-      const match = stkMatch || catMatch;
-
-      if (match) {
-        tr.querySelector('.item-price').value = match.finalSalePrice ?? match.salePrice ?? match.price ?? 0;
-        tr.querySelector('.item-unit').value = match.unit || 'PCS';
-        if (match.gstType) tr.querySelector('.item-gst-type').value = match.gstType;
-        tr.querySelector('.item-tax').value = match.gst ?? 5;
-      }
-      recalculateBill(true);
-    }
-
-    function onItemRowEdited(el) {
-      const tr = el.closest('tr');
-      const nameVal = tr.querySelector('.item-name').value.trim();
-      const q = nameVal.toLowerCase();
-      const currentPrice = Number(tr.querySelector('.item-price').value || 0);
-
-      const stkMatch = findStockBatchForItem(q, currentPrice);
-      const catMatch = catalog.find(c => c.name.toLowerCase() === q);
-      const match = stkMatch || catMatch;
-      if (match && el.classList.contains('item-name')) {
-        tr.querySelector('.item-price').value = match.finalSalePrice ?? match.salePrice ?? match.price ?? 0;
-        tr.querySelector('.item-unit').value = match.unit || 'PCS';
-        if (match.gstType) tr.querySelector('.item-gst-type').value = match.gstType;
-        tr.querySelector('.item-tax').value = match.gst ?? 5;
-      }
-
-      const priceVal = Number(tr.querySelector('.item-price').value || 0);
-      const amtVal = Number(tr.querySelector('.item-amt').value || 0);
-      const shouldAutoAdd = nameVal.length >= 2 || priceVal > 0 || amtVal > 0;
-      recalculateBill(shouldAutoAdd);
-    }
-
-    function onItemAmountEdited(amtInput) {
-      const tr = amtInput.closest('tr');
-      const newFinalAmt = Number(amtInput.value || 0);
-      const qty = Math.max(1, Number(tr.querySelector('.item-qty').value || 1));
-      const disc = Number(tr.querySelector('.item-disc').value || 0);
-      const discFactor = 1 - (disc / 100);
-      const denom = qty * discFactor;
-      const unitPrice = denom > 0 ? (newFinalAmt / denom) : 0;
-
-      tr.querySelector('.item-price').value = Math.round(unitPrice * 100) / 100;
-
-      const nameVal = tr.querySelector('.item-name').value.trim();
-      const shouldAutoAdd = nameVal.length >= 2 || newFinalAmt > 0;
-      recalculateBill(shouldAutoAdd, tr);
-    }
-
-    function deleteItemRow(btn) {
-      const tbody = document.getElementById('itemRowsBody');
-      if (tbody.children.length <= 1) {
-        const tr = tbody.children[0];
-        tr.querySelector('.item-name').value = '';
-        tr.querySelector('.item-qty').value = 1;
-        tr.querySelector('.item-price').value = 0;
-        tr.querySelector('.item-disc').value = 0;
-        tr.querySelector('.item-gst-type').value = 'GST';
-        tr.querySelector('.item-tax').value = 5;
-        tr.querySelector('.item-amt').value = '0.00';
-        recalculateBill(false);
-        return;
-      }
-      btn.closest('tr').remove();
-      [...tbody.children].forEach((tr, i) => tr.querySelector('.row-num').textContent = i + 1);
-      recalculateBill(false);
-    }
-
-    function setReceivedTickUI(checked) {
-      const btn = document.getElementById('receivedTickBtn');
-      btn.dataset.checked = checked ? '1' : '0';
-      btn.textContent = checked ? '✓' : '';
-      btn.classList.toggle('checked', Boolean(checked));
-    }
-
-    function toggleReceivedTick() {
-      const btn = document.getElementById('receivedTickBtn');
-      const nextChecked = btn.dataset.checked !== '1';
-      setReceivedTickUI(nextChecked);
-
-      const total = Number(document.getElementById('grandTotalInput').value || 0);
-      const recInput = document.getElementById('receivedInput');
-      const splitSum = getSplitPaymentsSum();
-
-      if (splitSum !== null) {
-        recInput.value = nextChecked ? splitSum : 0;
-      } else {
-        if (nextChecked) {
-          recInput.value = total;
-        } else {
-          recInput.value = 0;
-        }
-      }
-      recInput.dataset.manual = '1';
-      updateBalanceDisplay();
-      syncActiveTabState();
-    }
-
-    function onReceivedManualInput() {
-      const recInput = document.getElementById('receivedInput');
-      const val = Number(recInput.value || 0);
-      const total = Number(document.getElementById('grandTotalInput').value || 0);
-      recInput.dataset.manual = '1';
-      setReceivedTickUI(val > 0 && val >= total && total > 0);
-      updateBalanceDisplay();
-      syncActiveTabState();
-    }
-
-    function recalculateBill(allowAutoAddRow = false, skipAmtFormatRow = null, shouldSync = true) {
-      if (allowAutoAddRow) {
-        ensureTrailingBlankRow();
-      }
-
-      const rows = [...document.querySelectorAll('#itemRowsBody tr')];
-      let totalQty = 0;
-      let totalBaseTaxable = 0;
-      let totalFinalItems = 0;
-      const gstGroups = new Map();
-
-      rows.forEach((tr, idx) => {
-        tr.querySelector('.row-num').textContent = idx + 1;
-        const qty = Number(tr.querySelector('.item-qty').value || 0);
-        const unit = tr.querySelector('.item-unit').value || 'PCS';
-        const price = Number(tr.querySelector('.item-price').value || 0);
-        const disc = Number(tr.querySelector('.item-disc').value || 0);
-        const gstType = tr.querySelector('.item-gst-type').value || 'GST';
-        const taxRaw = tr.querySelector('.item-tax').value;
-
-        const bd = computeInclusiveItemBreakdown(qty, price, disc, gstType, taxRaw, unit);
-
-        totalQty += bd.qty;
-        totalBaseTaxable += bd.taxableAmount;
-        totalFinalItems += bd.finalAmount;
-
-        const amtInput = tr.querySelector('.item-amt');
-        if (tr !== skipAmtFormatRow && document.activeElement !== amtInput) {
-          amtInput.value = bd.finalAmount.toFixed(2);
-        }
-
-        if (bd.absRate > 0) {
-          const prev = gstGroups.get(bd.rateTag) || {
-            label: bd.rateTag,
-            amount: 0,
-            isMinus: false
-          };
-          prev.amount += bd.taxAmount;
-          gstGroups.set(bd.rateTag, prev);
-        }
-      });
-
-      const gstBreakdownEl = document.getElementById('gstBreakdownContainer');
-      const entries = [...gstGroups.values()];
-      if (entries.length === 0) {
-        gstBreakdownEl.innerHTML = `
-          <div class="total-line gst-summary-line">
-            <span>GST</span>
-            <strong>₹ 0.00</strong>
-          </div>
-        `;
-      } else {
-        gstBreakdownEl.innerHTML = entries.map(g => `
-          <div class="total-line gst-summary-line">
-            <span>${escapeHtml(g.label)}</span>
-            <strong>₹ ${g.amount.toFixed(2)}</strong>
-          </div>
-        `).join('');
-      }
-
-      const isRound = document.getElementById('roundOffCheck').checked;
-      const manualAdj = Number(document.getElementById('manualAdjInput').value || 0);
-
-      const rawBeforeRound = totalFinalItems + manualAdj;
-      const roundedTotal = isRound ? Math.round(rawBeforeRound) : Math.round(rawBeforeRound * 100) / 100;
-      const autoRoundDiff = Math.round((roundedTotal - rawBeforeRound) * 100) / 100;
-
-      document.getElementById('roundOffAutoText').textContent = (autoRoundDiff >= 0 ? '+' : '') + autoRoundDiff.toFixed(2);
-      document.getElementById('sumQty').textContent = totalQty;
-      document.getElementById('sumSub').textContent = totalBaseTaxable.toFixed(2);
-      document.getElementById('baseTotalAmountInput').value = `₹ ${totalBaseTaxable.toFixed(2)}`;
-      document.getElementById('grandTotalInput').value = roundedTotal;
-
-      const recInput = document.getElementById('receivedInput');
-      const isTicked = document.getElementById('receivedTickBtn').dataset.checked === '1';
-      const splitSum = getSplitPaymentsSum();
-
-      if (splitSum !== null) {
-        if (isTicked) {
-          recInput.value = splitSum;
-        }
-      } else if (recInput.dataset.manual !== '1') {
-        recInput.value = isTicked ? roundedTotal : 0;
-      }
-
-      updateBalanceDisplay();
-      if (shouldSync) {
-        syncActiveTabState();
-      }
-    }
-
-    function updateBalanceDisplay() {
-      const total = Number(document.getElementById('grandTotalInput').value || 0);
-      const rec = Number(document.getElementById('receivedInput').value || 0);
-      const bal = total - rec;
-      const balEl = document.getElementById('balanceDueText');
-      balEl.textContent = formatINR(bal);
-      balEl.className = bal > 0 ? 'text-red' : 'text-green';
-      document.getElementById('partyBalHint').textContent = `BAL: ${formatINR(bal)}`;
-    }
-
-    function syncActiveTabState(shouldRenderTabs = true, shouldPersist = true) {
-      if (!saleTabs[activeTabIndex]) return;
-      const rows = [...document.querySelectorAll('#itemRowsBody tr')];
-      const items = rows.map(tr => ({
-        name: tr.querySelector('.item-name').value,
-        qty: Number(tr.querySelector('.item-qty').value || 0),
-        unit: tr.querySelector('.item-unit').value,
-        price: Number(tr.querySelector('.item-price').value || 0),
-        disc: Number(tr.querySelector('.item-disc').value || 0),
-        gstType: tr.querySelector('.item-gst-type').value || 'GST',
-        tax: tr.querySelector('.item-tax').value,
-        amount: Number(tr.querySelector('.item-amt').value || 0)
-      }));
-
-      const extraDescs = [...document.querySelectorAll('#extraDescList .extra-desc-input')].map(i => i.value);
-      const payments = readPaymentsFromDOM();
-
-      saleTabs[activeTabIndex] = {
-        ...saleTabs[activeTabIndex],
-        partyName: document.getElementById('partyName').value,
-        partyPhone: document.getElementById('partyPhone').value,
-        staffName: document.getElementById('staffName').value,
-        billNumber: document.getElementById('billNumber').value,
-        billDate: document.getElementById('billDate').value,
-        billTime: document.getElementById('billTime').value,
-        isLiveClock: isLiveClockActive,
-        country: document.getElementById('stateOfSupply').value,
-        items,
-        payments,
-        extraDescriptions: extraDescs,
-        roundOff: document.getElementById('roundOffCheck').checked,
-        manualAdj: Number(document.getElementById('manualAdjInput').value || 0),
-        received: Number(document.getElementById('receivedInput').value || 0),
-        receivedTicked: document.getElementById('receivedTickBtn').dataset.checked === '1',
-        receivedManual: document.getElementById('receivedInput').dataset.manual === '1'
-      };
-
-      if (shouldRenderTabs) {
-        renderSaleTabsBar();
-      }
-      if (shouldPersist) {
-        persistUiState();
-      }
-    }
-
-    function saveBill(andPrint) {
-      syncActiveTabState(false, false);
-
-      const partyName = document.getElementById('partyName').value.trim();
-      const phone = document.getElementById('partyPhone').value.trim();
-      const staffName = document.getElementById('staffName').value.trim();
-      const rawBillNo = document.getElementById('billNumber').value.trim() || getNextBillNo();
-      const billNo = formatInvoiceNumber(rawBillNo);
-      const date = document.getElementById('billDate').value || todayISO();
-      const time = document.getElementById('billTime').value || currentTimeHHMMSS();
-      const country = document.getElementById('stateOfSupply').value;
-
-      if (!partyName) {
-        alert('Please enter Party (Customer Name).');
-        document.getElementById('partyName').focus();
-        return;
-      }
-
-      const rows = [...document.querySelectorAll('#itemRowsBody tr')];
-      const items = [];
-      for (const tr of rows) {
-        const name = tr.querySelector('.item-name').value.trim();
-        const qty = Number(tr.querySelector('.item-qty').value || 0);
-        const unit = tr.querySelector('.item-unit').value;
-        const price = Number(tr.querySelector('.item-price').value || 0);
-        const disc = Number(tr.querySelector('.item-disc').value || 0);
-        const gstType = tr.querySelector('.item-gst-type').value || 'GST';
-        const tax = tr.querySelector('.item-tax').value;
-        const amount = Number(tr.querySelector('.item-amt').value || 0);
-        if (name || amount > 0) {
-          items.push({ name: name || 'Item', qty: qty || 1, unit, price, disc, gstType, tax, amount, returnedQty: 0 });
-        }
-      }
-
-      if (items.length === 0) {
-        alert('Please add at least one item.');
-        return;
-      }
-
-      const payments = readPaymentsFromDOM();
-      const splitSum = getSplitPaymentsSum();
-      const total = Number(document.getElementById('grandTotalInput').value || 0);
-      const isTicked = document.getElementById('receivedTickBtn').dataset.checked === '1';
-
-      let received = Number(document.getElementById('receivedInput').value || 0);
-      if (splitSum !== null) {
-        received = isTicked ? splitSum : 0;
-      } else if (isTicked && received === 0 && total > 0) {
-        received = total;
-      }
-
-      const balance = total - received;
-      const extraDescriptions = [...document.querySelectorAll('#extraDescList .extra-desc-input')].map(i => i.value.trim()).filter(Boolean);
-      const primaryPayType = payments.length > 1
-        ? payments.map(p => `${p.type}: ₹${p.amount}`).join(' + ')
-        : (payments[0]?.type || 'Cash');
-
-      items.forEach(it => {
-        const sp = getItemBatchSalePrice(it);
-        const existingStock = findStockBatchForItem(it.name, sp);
-        if (existingStock) {
-          if (sp > 0) {
-            existingStock.salePrice = sp;
-            existingStock.finalSalePrice = sp;
-          }
-          if (it.unit) existingStock.unit = it.unit;
-        } else {
-          const catItem = catalog.find(c => c.name.toLowerCase() === it.name.toLowerCase());
-          const fallbackSale = sp > 0 ? sp : Number(catItem?.price || 0);
-          if (fallbackSale > 0) {
-            stockItems.push({
-              id: 'stk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-              name: it.name,
-              skuBarcode: '',
-              catBrand: '',
-              purchasePrice: Number(catItem?.purchasePrice || 0),
-              purchaseHistory: [],
-              salePrice: fallbackSale,
-              finalSalePrice: fallbackSale,
-              mrp: 0,
-              gstType: it.gstType || catItem?.gstType || 'GST',
-              gst: parseGstRate(it.tax ?? catItem?.gst ?? 5, it.gstType).rate,
-              supplierName: '',
-              unit: it.unit || catItem?.unit || 'PCS',
-              addedQty: 0,
-              manualAdjQty: 0
-            });
-          }
-        }
-      });
-
-      const billRecord = {
-        id: editingBillId || ('bill_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
-        billNo,
-        date,
-        time,
-        partyName,
-        phone,
-        staffName,
-        country,
-        businessName: permanentBizName,
-        businessPhone: permanentBizPhone,
-        businessEmail: permanentBizEmail,
-        items,
-        payments,
-        paymentType: primaryPayType,
-        extraDescriptions,
-        roundOff: document.getElementById('roundOffCheck').checked,
-        manualAdj: Number(document.getElementById('manualAdjInput').value || 0),
-        total,
-        received,
-        balance,
-        receivedTicked: isTicked,
-        status: 'Active'
-      };
-
-      if (editingBillId) {
-        const idx = bills.findIndex(b => b.id === editingBillId);
-        if (idx >= 0) bills[idx] = billRecord;
-      } else {
-        bills.push(billRecord);
-      }
-
-      registerRegularCustomer(partyName, phone);
-
-      if (staffName && !staffTargets.some(s => s.name.toLowerCase() === staffName.toLowerCase())) {
-        staffTargets.push({
-          id: 'stf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-          name: staffName,
-          meta: '',
-          target: 0,
-          salary: 0,
-          incPct: 0,
-          incFixed: 0,
-          incentivePaid: 0
-        });
-      }
-
-      saveStorage();
-      refreshDatalists();
-
-      if (!editingBillId) {
-        saleTabs.splice(activeTabIndex, 1);
-        if (saleTabs.length === 0) {
-          saleTabs = [createBlankTabState(getNextBillNo())];
-          activeTabIndex = 0;
-        } else if (activeTabIndex >= saleTabs.length) {
-          activeTabIndex = saleTabs.length - 1;
-        }
-      }
-
-      editingBillId = null;
-      document.getElementById('saleScreen').style.display = 'none';
-      activeNavKey = 'sale';
-      uiState.saleOpen = false;
-      persistUiState();
-      selectNavSection('sale');
-
-      if (andPrint) {
-        printSingleBill(billRecord.id);
-      }
-    }
-
     function closeModal(id) {
       document.getElementById(id).style.display = 'none';
     }
 
-    /* ---------------- INITIALIZATION ---------------- */
-    refreshDatalists();
-    restoreFilterInputsFromState();
-    updateTimeModeButtonsUI();
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeRowDotsMenu();
+        document.querySelectorAll('.modal-backdrop').forEach(m => m.style.display = 'none');
+      }
+      if (document.getElementById('calcModal').style.display === 'flex') {
+        if (/^[0-9+\-*/().]$/.test(e.key)) {
+          e.preventDefault();
+          calcAppend(e.key);
+        } else if (e.key === 'Enter' || e.key === '=') {
+          e.preventDefault();
+          calcEvaluate();
+        } else if (e.key === 'Backspace') {
+          e.preventDefault();
+          calcBackspace();
+        } else if (e.key === 'Delete') {
+          e.preventDefault();
+          calcClear();
+        }
+      }
+    });
 
-    if (uiState.saleOpen) {
-      openSaleScreen();
+    /* ---------------- STARTUP CHECK: LOGIN GATE FIRST ---------------- */
+    const bootUser = getCurrentUserRecord();
+    if (!bootUser) {
+      document.getElementById('authGateScreen').style.display = 'flex';
+      document.getElementById('dashboardScreen').style.display = 'none';
+      switchAuthMode('login');
     } else {
-      selectNavSection(activeNavKey || 'sale');
+      document.getElementById('authGateScreen').style.display = 'none';
+      loadUserWorkspaceData();
+      refreshDatalists();
+      restoreFilterInputsFromState();
+      updateTimeModeButtonsUI();
+      updateAccountBadgesUI();
+
+      if (uiState.saleOpen) {
+        openSaleScreen();
+      } else {
+        selectNavSection(activeNavKey || 'sale');
+      }
     }
   </script>
 </body>
