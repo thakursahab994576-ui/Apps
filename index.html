@@ -1272,12 +1272,12 @@
             <div class="card">
               <div class="card-header">
                 <div class="card-title">Product & Purchase Entry</div>
-                <span style="font-size:12px; color:#64748b;">Entered Sale Price is treated as Final Customer Price (GST inclusive)</span>
+                <span style="font-size:12px; color:#64748b;">Stock same Item Name + Selling Price wale batch mein add hota hai</span>
               </div>
               <div class="form-grid-4">
                 <div class="field-group">
                   <label>Item / Product Name *</label>
-                  <input type="text" id="stockItemName" placeholder="e.g., BOTTOM / sweatshirt" oninput="updateStockGstPreview()" />
+                  <input type="text" id="stockItemName" placeholder="e.g., Tshirt / BOTTOM" oninput="updateStockGstPreview()" />
                 </div>
                 <div class="field-group">
                   <label>SKU / Barcode</label>
@@ -1295,7 +1295,7 @@
 
               <div class="form-grid-4" style="padding-top:0;">
                 <div class="field-group">
-                  <label>Final Sale Price (₹) *</label>
+                  <label>Final Sale Price (₹) * (Batch Key)</label>
                   <input type="number" id="stockSalePrice" placeholder="e.g., 1000" min="0" step="any" oninput="updateStockGstPreview()" />
                 </div>
                 <div class="field-group">
@@ -1350,7 +1350,7 @@
             <button type="button" class="btn btn-primary btn-sm" onclick="selectNavSection('add-stock')">+ Add More Stock</button>
           </div>
           <div class="filter-bar">
-            <input type="text" id="stockFilterQuery" class="filter-pill" placeholder="Search Name, SKU/Barcode, Brand..." oninput="renderViewStockSection()" />
+            <input type="text" id="stockFilterQuery" class="filter-pill" placeholder="Search Name, SKU/Barcode, Brand, Price..." oninput="renderViewStockSection()" />
             <select id="stockAlertFilter" class="filter-pill" onchange="renderViewStockSection()">
               <option value="all">All Stock</option>
               <option value="low">Low Stock (≤ 10 Red Mark)</option>
@@ -1379,8 +1379,8 @@
 
             <div class="card">
               <div class="card-header">
-                <div class="card-title">Live Stock Ledger</div>
-                <span style="font-size:12px; color:#64748b;">Remaining ≤ 10 gets RED MARK automatically</span>
+                <div class="card-title">Live Stock Ledger (Grouped by Item Name + Selling Price)</div>
+                <span style="font-size:12px; color:#64748b;">Same Selling Price wala stock usi row mein add hoga</span>
               </div>
               <div class="table-wrap">
                 <table>
@@ -1845,7 +1845,7 @@
           </div>
         </section>
 
-        <!-- 11. SALARY SLIP VIEW (Month-end Staff Salary, Leaves, Half-Day, Fine, Per-Day & Net Pay) -->
+        <!-- 11. SALARY SLIP VIEW -->
         <section id="view-salary-slip" class="nav-section-view">
           <div class="page-header">
             <div class="page-title">11. Staff Salary Slip (Month-End Generator)</div>
@@ -1874,7 +1874,7 @@
                 </div>
                 <div class="field-group">
                   <label>Paid / Present Days (Auto/Edit)</label>
-                  <input type="number" id="slipWorkingDays" value="30" min="0" max="31" step="0.5" oninput="recalculateSalarySlipPreview()" />
+                  <input type="number" id="slipWorkingDays" value="30" min="0" max="31" step="0.5" oninput="this.dataset.manual='1'; recalculateSalarySlipPreview()" />
                 </div>
               </div>
 
@@ -2295,7 +2295,7 @@
       </div>
       <div class="modal-body">
         <div class="field-group">
-          <label>Item Name (e.g., sweatshirt, BOTTOM)</label>
+          <label>Item Name (e.g., Tshirt, BOTTOM)</label>
           <input type="text" id="catName" placeholder="Enter product name" />
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
@@ -2335,7 +2335,7 @@
     const STORAGE_TIME_MODE = 'billing_app_time_mode_v1';
     const STORAGE_CALC_HIST = 'billing_app_calc_history_v1';
     const STORAGE_CUSTOMERS = 'billing_app_customers_v1';
-    const STORAGE_STOCK = 'billing_app_stock_v5';
+    const STORAGE_STOCK = 'billing_app_stock_v6';
     const STORAGE_STAFF_TARGETS = 'billing_app_staff_targets_v1';
     const STORAGE_EXPENSES = 'billing_app_expenses_v1';
     const STORAGE_SALARY_SLIPS = 'billing_app_salary_slips_v1';
@@ -2408,10 +2408,38 @@
       catalog = [
         { name: 'BOTTOM', price: 1000, unit: 'PCS', gstType: 'GST', gst: 5, purchasePrice: 500 },
         { name: 'sweatshirt', price: 1200, unit: 'PCS', gstType: 'GST', gst: 5, purchasePrice: 400 },
-        { name: 'T-Shirt', price: 1000, unit: 'PCS', gstType: 'GST', gst: 5, purchasePrice: 500 },
+        { name: 'Tshirt', price: 1000, unit: 'PCS', gstType: 'GST', gst: 5, purchasePrice: 500 },
         { name: 'Shoes', price: 1999, unit: 'PAIR', gstType: 'IGST', gst: 5, purchasePrice: 1200 }
       ];
       localStorage.setItem(STORAGE_CATALOG, JSON.stringify(catalog));
+    }
+
+    function getStockBatchKey(name, salePrice) {
+      const n = String(name || '').trim().toLowerCase();
+      const sp = Number(salePrice || 0);
+      return `${n}::${sp}`;
+    }
+
+    function getItemBatchSalePrice(item) {
+      const explicitPrice = Number(item?.price || 0);
+      if (explicitPrice > 0) return explicitPrice;
+      const qty = Math.max(1, Number(item?.qty || 1));
+      const amt = Number(item?.amount || 0);
+      return amt > 0 ? Math.round((amt / qty) * 100) / 100 : 0;
+    }
+
+    function findStockBatchForItem(name, salePrice) {
+      const n = String(name || '').trim().toLowerCase();
+      if (!n) return null;
+      const sp = Number(salePrice || 0);
+      if (sp > 0) {
+        const exact = stockItems.find(s =>
+          String(s.name || '').trim().toLowerCase() === n &&
+          Number(s.finalSalePrice ?? s.salePrice ?? 0) === sp
+        );
+        if (exact) return exact;
+      }
+      return stockItems.find(s => String(s.name || '').trim().toLowerCase() === n) || null;
     }
 
     function isSaleScreenCurrentlyOpen() {
@@ -2596,6 +2624,7 @@
       `;
     }
 
+    /* ---------------- 1 & 2. STOCK GROUPED BY ITEM NAME + SELLING PRICE ---------------- */
     function saveStockEntry() {
       const name = (document.getElementById('stockItemName').value || '').trim();
       const skuBarcode = (document.getElementById('stockSkuBarcode').value || '').trim();
@@ -2610,23 +2639,35 @@
       const unit = document.getElementById('stockUnit').value || 'PCS';
 
       if (!name) return alert('Please enter Item Name.');
+      if (finalSalePrice <= 0) return alert('Please enter Final Sale Price greater than 0.');
       if (qty <= 0) return alert('Please enter Stock Qty greater than 0.');
 
       const parsedGst = parseGstRate(gstRaw, gstType);
+      const batchKey = getStockBatchKey(name, finalSalePrice);
 
-      const existingIdx = stockItems.findIndex(s => s.name.toLowerCase() === name.toLowerCase());
+      // Match strictly by Item Name + Final Sale Price so different selling prices stay separate,
+      // while same selling price (even if purchase price changed from 500 to 600) merges into same selling-price stock!
+      const existingIdx = stockItems.findIndex(s => getStockBatchKey(s.name, s.finalSalePrice ?? s.salePrice) === batchKey);
+
       if (existingIdx >= 0) {
-        stockItems[existingIdx].addedQty = Number(stockItems[existingIdx].addedQty || 0) + qty;
-        stockItems[existingIdx].purchasePrice = purchasePrice;
-        stockItems[existingIdx].salePrice = finalSalePrice;
-        stockItems[existingIdx].finalSalePrice = finalSalePrice;
-        stockItems[existingIdx].mrp = mrp;
-        stockItems[existingIdx].gstType = parsedGst.type;
-        stockItems[existingIdx].gst = parsedGst.rate;
-        stockItems[existingIdx].unit = unit;
-        if (skuBarcode) stockItems[existingIdx].skuBarcode = skuBarcode;
-        if (catBrand) stockItems[existingIdx].catBrand = catBrand;
-        if (supplierName) stockItems[existingIdx].supplierName = supplierName;
+        const cur = stockItems[existingIdx];
+        const prevAdded = Number(cur.addedQty || 0);
+        const prevPurchase = Number(cur.purchasePrice || 0);
+        const totalNewAdded = prevAdded + qty;
+
+        cur.addedQty = totalNewAdded;
+        cur.purchaseHistory = Array.isArray(cur.purchaseHistory) ? cur.purchaseHistory : (prevAdded > 0 ? [{ qty: prevAdded, purchasePrice: prevPurchase, date: todayISO() }] : []);
+        cur.purchaseHistory.push({ qty, purchasePrice, date: todayISO() });
+        cur.purchasePrice = purchasePrice;
+        cur.salePrice = finalSalePrice;
+        cur.finalSalePrice = finalSalePrice;
+        if (mrp > 0) cur.mrp = mrp;
+        cur.gstType = parsedGst.type;
+        cur.gst = parsedGst.rate;
+        cur.unit = unit;
+        if (skuBarcode) cur.skuBarcode = skuBarcode;
+        if (catBrand) cur.catBrand = catBrand;
+        if (supplierName) cur.supplierName = supplierName;
       } else {
         stockItems.push({
           id: 'stk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
@@ -2634,6 +2675,7 @@
           skuBarcode,
           catBrand,
           purchasePrice,
+          purchaseHistory: [{ qty, purchasePrice, date: todayISO() }],
           salePrice: finalSalePrice,
           finalSalePrice,
           mrp,
@@ -2671,32 +2713,68 @@
       updateStockGstPreview();
       updateSidebarCounts();
 
-      alert('Stock added! Opening View Stock...');
+      alert(`Stock added to ${name} (Sale ₹${finalSalePrice})! Opening View Stock...`);
       selectNavSection('view-stock');
     }
 
-    function computeSoldQtyMap() {
-      const soldMap = new Map();
+    function computeSoldQtyByBatchMap() {
+      const soldBatchMap = new Map();
+      const soldNameFallbackMap = new Map();
+
       bills.forEach(b => {
         if (b.status === 'Cancelled') return;
         (b.items || []).forEach(it => {
-          const k = String(it.name || '').trim().toLowerCase();
-          if (!k) return;
-          const netQty = Number(it.qty || 0) - Number(it.returnedQty || 0);
-          soldMap.set(k, (soldMap.get(k) || 0) + Math.max(0, netQty));
+          const n = String(it.name || '').trim().toLowerCase();
+          if (!n) return;
+          const netQty = Math.max(0, Number(it.qty || 0) - Number(it.returnedQty || 0));
+          const sp = getItemBatchSalePrice(it);
+
+          if (sp > 0) {
+            const bKey = `${n}::${sp}`;
+            soldBatchMap.set(bKey, (soldBatchMap.get(bKey) || 0) + netQty);
+          } else {
+            soldNameFallbackMap.set(n, (soldNameFallbackMap.get(n) || 0) + netQty);
+          }
         });
       });
-      return soldMap;
+
+      return { soldBatchMap, soldNameFallbackMap };
     }
 
     function computeStockLedger() {
-      const soldMap = computeSoldQtyMap();
+      const { soldBatchMap, soldNameFallbackMap } = computeSoldQtyByBatchMap();
+
+      const nameGroups = new Map();
+      stockItems.forEach(s => {
+        const n = String(s.name || '').trim().toLowerCase();
+        if (!n) return;
+        if (!nameGroups.has(n)) nameGroups.set(n, []);
+        nameGroups.get(n).push(s);
+      });
+
       return stockItems.map(s => {
+        const n = String(s.name || '').trim().toLowerCase();
+        const sp = Number(s.finalSalePrice ?? s.salePrice ?? 0);
+        const bKey = getStockBatchKey(n, sp);
+
         const added = Number(s.addedQty || 0) + Number(s.manualAdjQty || 0);
-        const sold = Number(soldMap.get(String(s.name || '').trim().toLowerCase()) || 0);
+        let sold = Number(soldBatchMap.get(bKey) || 0);
+
+        const siblings = nameGroups.get(n) || [s];
+        if (siblings.length === 1 && soldNameFallbackMap.has(n)) {
+          sold += Number(soldNameFallbackMap.get(n) || 0);
+        }
+
         const remaining = Math.max(0, added - sold);
+        const purRates = Array.isArray(s.purchaseHistory) && s.purchaseHistory.length > 0
+          ? [...new Set(s.purchaseHistory.map(p => Number(p.purchasePrice || 0)).filter(v => v > 0))]
+          : (Number(s.purchasePrice || 0) > 0 ? [Number(s.purchasePrice)] : []);
+
         return {
           ...s,
+          salePrice: sp,
+          finalSalePrice: sp,
+          purRates,
           added,
           sold,
           remaining,
@@ -2715,7 +2793,7 @@
     }
 
     function deleteStockItem(id) {
-      if (!confirm('Delete this stock entry?')) return;
+      if (!confirm('Delete this stock batch entry?')) return;
       stockItems = stockItems.filter(s => s.id !== id);
       saveStorage();
       renderViewStockSection();
@@ -2726,17 +2804,17 @@
       const q = (document.getElementById('stockFilterQuery')?.value || '').trim().toLowerCase();
       const alertMode = document.getElementById('stockAlertFilter')?.value || 'all';
 
-      const ledger = computeStockLedger().filter(s => {
+      const allLedger = computeStockLedger();
+      const ledger = allLedger.filter(s => {
         if (alertMode === 'low' && s.remaining > 10) return false;
         if (alertMode === 'out' && s.remaining > 0) return false;
         if (q) {
-          const hay = `${s.name} ${s.skuBarcode || ''} ${s.catBrand || ''} ${s.supplierName || ''}`.toLowerCase();
+          const hay = `${s.name} ${s.skuBarcode || ''} ${s.catBrand || ''} ${s.supplierName || ''} ${s.finalSalePrice} ${s.purchasePrice}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
 
-      const allLedger = computeStockLedger();
       const totalAdded = allLedger.reduce((acc, x) => acc + x.added, 0);
       const totalSold = allLedger.reduce((acc, x) => acc + x.sold, 0);
       const totalRem = allLedger.reduce((acc, x) => acc + x.remaining, 0);
@@ -2759,16 +2837,20 @@
       empty.style.display = 'none';
       tbody.innerHTML = ledger.map(s => {
         const metaParts = [s.skuBarcode, s.catBrand].filter(Boolean).join(' • ') || '-';
-        const dispSale = s.finalSalePrice > 0 ? s.finalSalePrice : s.salePrice;
+        const dispSale = Number(s.finalSalePrice ?? s.salePrice ?? 0);
         const priceParts = s.mrp > 0 ? `${formatINR(dispSale)} / MRP ₹${s.mrp}` : formatINR(dispSale);
         const gstParsed = parseGstRate(s.gst, s.gstType);
         const gstBadge = `${gstParsed.type} (${gstParsed.rate}%)`;
+        const purNote = s.purRates && s.purRates.length > 1
+          ? `<div style="font-size:10px; color:#64748b;">Batches: ${s.purRates.map(r => '₹' + r).join(', ')}</div>`
+          : '';
+
         return `
           <tr class="${s.isRedMark ? 'low-stock-row' : ''}">
             <td><strong>${escapeHtml(s.name)}</strong><div style="font-size:11px; color:#64748b;">${escapeHtml(s.supplierName || '')}</div></td>
             <td>${escapeHtml(metaParts)}</td>
-            <td>${formatINR(s.purchasePrice)}</td>
-            <td>${escapeHtml(priceParts)}</td>
+            <td><strong>${formatINR(s.purchasePrice)}</strong>${purNote}</td>
+            <td><strong>${escapeHtml(priceParts)}</strong></td>
             <td>${escapeHtml(gstBadge)}</td>
             <td>${s.added}</td>
             <td>${s.sold}</td>
@@ -2832,26 +2914,22 @@
       renderViewSaleSection();
     }
 
-    function getPurchaseUnitCostMap() {
-      const map = new Map();
-      stockItems.forEach(s => {
-        const k = String(s.name || '').trim().toLowerCase();
-        if (k) map.set(k, Number(s.purchasePrice || 0));
-      });
-      catalog.forEach(c => {
-        const k = String(c.name || '').trim().toLowerCase();
-        if (k && !map.has(k) && c.purchasePrice) {
-          map.set(k, Number(c.purchasePrice || 0));
-        }
-      });
-      return map;
+    function resolveItemPurchaseUnitCost(item) {
+      const n = String(item?.name || '').trim().toLowerCase();
+      if (!n) return 0;
+      const sp = getItemBatchSalePrice(item);
+      const matchedBatch = findStockBatchForItem(n, sp);
+      if (matchedBatch && Number(matchedBatch.purchasePrice || 0) > 0) {
+        return Number(matchedBatch.purchasePrice);
+      }
+      const cat = catalog.find(c => c.name.toLowerCase() === n);
+      return Number(cat?.purchasePrice || 0);
     }
 
     function estimateBillPurchaseCost(b) {
       if (b.status === 'Cancelled') return 0;
-      const priceMap = getPurchaseUnitCostMap();
       return (b.items || []).reduce((sum, it) => {
-        const p = priceMap.get(String(it.name || '').trim().toLowerCase()) || 0;
+        const p = resolveItemPurchaseUnitCost(it);
         const netQty = Math.max(0, Number(it.qty || 0) - Number(it.returnedQty || 0));
         return sum + (p * netQty);
       }, 0);
@@ -2908,7 +2986,6 @@
 
       renderSalesPnlChart(activeBills, totalSales, growthText, isNegativeGrowth, from, to);
 
-      const priceMap = getPurchaseUnitCostMap();
       const detailRows = [];
 
       filtered.slice().reverse().forEach(b => {
@@ -2918,7 +2995,7 @@
 
         items.forEach(it => {
           const netQty = Math.max(0, Number(it.qty || 1) - Number(it.returnedQty || 0));
-          const unitCost = priceMap.get(String(it.name || '').trim().toLowerCase()) || 0;
+          const unitCost = resolveItemPurchaseUnitCost(it);
           const purchaseAmt = unitCost * netQty;
           const saleAmt = Number(it.amount || 0);
           const profitAmt = b.status === 'Cancelled' ? 0 : (saleAmt - purchaseAmt);
@@ -3235,7 +3312,8 @@
         const sup = (s.supplierName || '').trim();
         if (!sup) return;
         const cur = supMap.get(sup) || { name: sup, items: [], purchaseVal: 0 };
-        cur.items.push(`${s.name} (${s.addedQty})`);
+        const sp = Number(s.finalSalePrice ?? s.salePrice ?? 0);
+        cur.items.push(`${s.name} @₹${sp} (${s.addedQty})`);
         cur.purchaseVal += Number(s.purchasePrice || 0) * Number(s.addedQty || 0);
         supMap.set(sup, cur);
       });
@@ -4037,7 +4115,12 @@
 
     function refreshDatalists() {
       const pList = document.getElementById('productDatalist');
-      pList.innerHTML = catalog.map(c => `<option value="${escapeHtml(c.name)}">₹${c.price} (${c.unit})</option>`).join('');
+      const stockOpts = stockItems.map(s => {
+        const sp = Number(s.finalSalePrice ?? s.salePrice ?? 0);
+        return `<option value="${escapeHtml(s.name)}">₹${sp} (${s.unit})</option>`;
+      });
+      const catOpts = catalog.map(c => `<option value="${escapeHtml(c.name)}">₹${c.price} (${c.unit})</option>`);
+      pList.innerHTML = [...new Set([...stockOpts, ...catOpts])].join('');
 
       const staffSet = new Set([
         ...staffTargets.map(s => (s.name || '').trim()).filter(Boolean),
@@ -5031,12 +5114,14 @@
 
     function onProductPick(input) {
       const q = input.value.trim().toLowerCase();
-      const stkMatch = stockItems.find(s => s.name.toLowerCase() === q);
+      const tr = input.closest('tr');
+      const currentPrice = Number(tr.querySelector('.item-price').value || 0);
+
+      const stkMatch = findStockBatchForItem(q, currentPrice);
       const catMatch = catalog.find(c => c.name.toLowerCase() === q);
       const match = stkMatch || catMatch;
 
       if (match) {
-        const tr = input.closest('tr');
         tr.querySelector('.item-price').value = match.finalSalePrice ?? match.salePrice ?? match.price ?? 0;
         tr.querySelector('.item-unit').value = match.unit || 'PCS';
         if (match.gstType) tr.querySelector('.item-gst-type').value = match.gstType;
@@ -5049,7 +5134,9 @@
       const tr = el.closest('tr');
       const nameVal = tr.querySelector('.item-name').value.trim();
       const q = nameVal.toLowerCase();
-      const stkMatch = stockItems.find(s => s.name.toLowerCase() === q);
+      const currentPrice = Number(tr.querySelector('.item-price').value || 0);
+
+      const stkMatch = findStockBatchForItem(q, currentPrice);
       const catMatch = catalog.find(c => c.name.toLowerCase() === q);
       const match = stkMatch || catMatch;
       if (match && el.classList.contains('item-name')) {
@@ -5328,75 +5415,84 @@
       const billNo = (st.billNumber || '').trim() || getNextBillNo();
       const date = st.billDate || todayISO();
       const time = isLiveClockActive ? currentTimeHHMMSS() : (st.billTime || currentTimeHHMMSS());
-      const total = Number(document.getElementById('grandTotalInput').value || 0);
+      const country = st.country || '';
 
-      if (!partyName) return alert('Please enter Party (Customer) Name.');
-      if (total <= 0) return alert('Please add at least one item with amount.');
+      if (!partyName) return alert('Please enter Party (Customer Name).');
+
+      const validItems = (st.items || []).filter(i => i.name.trim() !== '' || Number(i.amount || 0) !== 0);
+      if (validItems.length === 0) return alert('Please add at least one item.');
 
       registerRegularCustomer(partyName, phone);
 
+      const total = Number(document.getElementById('grandTotalInput').value || 0);
       const { effectiveReceived, balance } = computeEffectiveReceivedAndBalance(total);
-      const cleanedItems = st.items.filter(i => i.name.trim() !== '' || Number(i.amount || 0) !== 0);
-      const payments = st.payments.length > 0 ? st.payments : [{ type: 'Cash', amount: effectiveReceived }];
-      const paymentTypeSummary = payments.map(p => p.type).join(' + ');
+      const payments = (st.payments && st.payments.length > 0) ? st.payments : [{ type: 'Cash', amount: effectiveReceived }];
+      const primaryPaymentType = payments.length > 1 ? payments.map(p => p.type).join(' + ') : payments[0].type;
 
-      const billRecord = {
-        id: editingBillId || ('bill_' + Date.now()),
+      const billObj = {
+        id: editingBillId || ('bill_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+        businessName: permanentBizName,
+        businessPhone: permanentBizPhone,
+        businessEmail: permanentBizEmail,
         billNo,
         date,
         time,
         partyName,
         phone,
         staffName,
-        businessName: permanentBizName,
-        businessPhone: permanentBizPhone,
-        businessEmail: permanentBizEmail,
-        country: st.country,
+        country,
+        items: validItems,
         payments,
-        paymentType: paymentTypeSummary,
+        paymentType: primaryPaymentType,
+        extraDescriptions: st.extraDescriptions || [],
         roundOff: st.roundOff,
         manualAdj: st.manualAdj,
-        baseTotal: st.baseTotal ?? total,
-        gstAmount: st.gstAmount ?? 0,
-        taxBreakdown: st.taxBreakdown || [],
+        baseTotal: st.baseTotal || 0,
+        gstAmount: st.gstAmount || 0,
         gstLabel: st.gstLabel || 'GST (0%)',
+        taxBreakdown: st.taxBreakdown || [],
         total,
         received: effectiveReceived,
         receivedTicked: st.receivedTicked,
         balance,
-        status: 'Active',
-        items: cleanedItems,
-        extraDescriptions: st.extraDescriptions
+        status: 'Active'
       };
 
-      let savedId = billRecord.id;
       if (editingBillId) {
-        bills = bills.map(x => x.id === editingBillId ? billRecord : x);
-        editingBillId = null;
-        saleTabs = [];
-        saveStorage();
-        hideBillingTabOverlayAndReturn();
-        if (shouldPrint) setTimeout(() => printSingleBill(savedId), 200);
-        return;
+        const idx = bills.findIndex(b => b.id === editingBillId);
+        if (idx >= 0) bills[idx] = billObj;
+        else bills.push(billObj);
+      } else {
+        bills.push(billObj);
       }
 
-      bills.push(billRecord);
       saveStorage();
+      refreshDatalists();
 
-      saleTabs.splice(activeTabIndex, 1);
-      if (saleTabs.length > 0) {
-        if (activeTabIndex >= saleTabs.length) {
+      if (editingBillId) {
+        editingBillId = null;
+        saleTabs = [];
+        activeTabIndex = 0;
+        document.getElementById('saleScreen').style.display = 'none';
+        uiState.saleOpen = false;
+        persistUiState();
+        selectNavSection('sale');
+      } else {
+        saleTabs.splice(activeTabIndex, 1);
+        if (saleTabs.length === 0) {
+          saleTabs = [createBlankTabState(getNextBillNo())];
           activeTabIndex = 0;
+        } else if (activeTabIndex >= saleTabs.length) {
+          activeTabIndex = saleTabs.length - 1;
         }
         renderSaleTabsBar();
         loadTabIntoForm(activeTabIndex);
-        persistUiState();
-        if (shouldPrint) setTimeout(() => printSingleBill(savedId), 200);
-      } else {
-        saleTabs = [];
-        activeTabIndex = 0;
-        hideBillingTabOverlayAndReturn();
-        if (shouldPrint) setTimeout(() => printSingleBill(savedId), 200);
+      }
+
+      renderDashboard();
+
+      if (shouldPrint) {
+        printSingleBill(billObj.id);
       }
     }
 
@@ -5404,31 +5500,32 @@
       document.getElementById(id).style.display = 'none';
     }
 
-    // Clean Boot & Refresh-Safe State Restoration
-    refreshDatalists();
-    renderPermanentBusinessHeaderUI();
-    updateTimeModeButtonsUI();
-    updateStockGstPreview();
-    renderCalcHistory();
-    recalculateSalarySlipPreview();
+    /* ---------------- INIT ---------------- */
+    (function init() {
+      refreshDatalists();
+      applyPresetDate();
+      applyViewSalePreset();
+      renderPermanentBusinessHeaderUI();
+      updateTimeModeButtonsUI();
+      updateStockGstPreview();
+      recalculateSalarySlipPreview();
+      updateSidebarCounts();
 
-    const shouldRestoreSaleScreen = Boolean(
-      uiState.saleOpen &&
-      Array.isArray(saleTabs) &&
-      saleTabs.length > 0
-    );
-
-    if (shouldRestoreSaleScreen) {
-      if (activeTabIndex < 0 || activeTabIndex >= saleTabs.length) activeTabIndex = 0;
-      document.getElementById('dashboardScreen').style.display = 'none';
-      document.getElementById('saleScreen').style.display = 'block';
-      renderSaleTabsBar();
-      loadTabIntoForm(activeTabIndex);
-    } else {
-      uiState.saleOpen = false;
-      document.getElementById('saleScreen').style.display = 'none';
-      selectNavSection(activeNavKey || 'sale');
-    }
+      if (uiState.saleOpen) {
+        editingBillId = null;
+        document.getElementById('saleScreenTitle').textContent = 'Sale Billing';
+        if (!Array.isArray(saleTabs) || saleTabs.length === 0) {
+          saleTabs = [createBlankTabState(getNextBillNo())];
+          activeTabIndex = 0;
+        }
+        if (activeTabIndex >= saleTabs.length) activeTabIndex = 0;
+        showBillingTabOverlay();
+        renderSaleTabsBar();
+        loadTabIntoForm(activeTabIndex);
+      } else {
+        selectNavSection(activeNavKey || 'sale');
+      }
+    })();
   </script>
 </body>
 </html>
