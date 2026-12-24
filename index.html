@@ -157,6 +157,7 @@
       cursor: pointer;
       padding: 4px 6px;
     }
+    .pw-toggle-btn:hover { color: #1d4ed8; }
     .auth-row-between { display: flex; align-items: center; justify-content: space-between; margin: 6px 0 15px; font-size: 12.5px; }
     .auth-checkbox { display: inline-flex; align-items: center; gap: 6px; color: #475569; font-weight: 600; cursor: pointer; }
     .auth-link { background: none; border: none; color: #2563eb; font-weight: 700; font-size: 12.5px; cursor: pointer; padding: 0; }
@@ -233,6 +234,63 @@
     .otp-timer-row { text-align: center; font-size: 13px; color: #475569; margin-bottom: 18px; }
     .otp-timer-badge { font-weight: 800; color: #dc2626; font-variant-numeric: tabular-nums; }
 
+    /* Google Account & Business Setup Modal */
+    .google-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 10000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .google-modal-backdrop.open { display: flex; }
+    .google-modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: #fff;
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.35);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .google-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .google-account-choice {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      background: #f8fafc;
+    }
+    .google-account-choice:hover, .google-account-choice.selected {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+    .google-acc-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #1d4ed8;
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
     /* ================= DASHBOARD SHELL ================= */
     #dashboardScreen {
       min-height: 100vh;
@@ -246,6 +304,12 @@
       border-right: 1px solid #e5e7eb;
       padding: 12px 10px;
       flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .sidenav-top-group {
       display: flex;
       flex-direction: column;
       gap: 4px;
@@ -288,6 +352,60 @@
     }
     .sidenav-btn.active .sidenav-badge { background: #dbeafe; color: #1e40af; }
     .sidenav-badge.alert-red { background: #fee2e2; color: #dc2626; }
+
+    /* Bottom Profile + Logout inside Left Sidenav */
+    .sidenav-bottom-profile {
+      border-top: 1px solid #e5e7eb;
+      padding-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sidenav-user-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .sidenav-profile-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .sidenav-profile-icon img { width: 100%; height: 100%; object-fit: cover; }
+    .sidenav-user-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e293b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 96px;
+    }
+    .sidenav-logout-btn {
+      padding: 5px 9px;
+      border-radius: 6px;
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: #dc2626;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .sidenav-logout-btn:hover { background: #fee2e2; }
+
     .dash-content-area { flex: 1; min-width: 0; }
     .nav-section-view { display: none; }
     .nav-section-view.active { display: block; }
@@ -302,9 +420,18 @@
         flex-direction: row;
         overflow-x: auto;
         align-items: center;
+        justify-content: flex-start;
       }
+      .sidenav-top-group { flex-direction: row; align-items: center; }
       .sidenav-heading { display: none; }
       .sidenav-btn { width: auto; white-space: nowrap; padding: 7px 11px; font-size: 12px; }
+      .sidenav-bottom-profile {
+        border-top: none;
+        border-left: 1px solid #e5e7eb;
+        padding-top: 0;
+        padding-left: 10px;
+      }
+      .sidenav-user-name { display: none; }
     }
 
     /* Top Bar */
@@ -318,21 +445,6 @@
       gap: 12px;
       flex-wrap: wrap;
     }
-    .brand-group { display: flex; align-items: center; gap: 10px; }
-    .user-avatar-mini {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: #dbeafe;
-      color: #1d4ed8;
-      font-weight: 800;
-      font-size: 12px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-    .user-avatar-mini img { width: 100%; height: 100%; object-fit: cover; }
     .brand { font-weight: 800; font-size: 17px; color: #1e293b; letter-spacing: 0.3px; }
     .search-box { flex: 1; max-width: 340px; min-width: 180px; }
     .search-box input {
@@ -372,9 +484,8 @@
     .btn-outline:hover { background: #f3f4f6; }
     .btn-sm { padding: 4px 10px; font-size: 12px; border-radius: 5px; }
     .btn-danger { background: #fee2e2; color: #dc2626; }
-    .btn-success { background: #dcfce7; color: #16a34a; }
 
-    /* Subheader & Filter */
+    /* Subheader & Cards */
     .page-header {
       background: #fff;
       padding: 14px 18px;
@@ -386,27 +497,6 @@
       gap: 10px;
     }
     .page-title { font-size: 19px; font-weight: 700; color: #111827; }
-    .filter-bar {
-      background: #fff;
-      padding: 10px 18px;
-      border-bottom: 1px solid #e5e7eb;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      font-size: 13px;
-    }
-    .filter-pill {
-      padding: 6px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 16px;
-      background: #f8fafc;
-      font-size: 13px;
-      color: #1e293b;
-      outline: none;
-    }
-
-    /* Summary & Cards */
     .container { padding: 16px 18px; max-width: 1400px; margin: 0 auto; }
     .summary-row { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; align-items: stretch; }
     .summary-card {
@@ -423,7 +513,6 @@
     .summary-sub { font-size: 12px; color: #4b5563; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .text-green { color: #16a34a; }
     .text-red { color: #dc2626; }
-    .divider-v { width: 1px; height: 14px; background: #d1d5db; display: inline-block; }
 
     .card {
       background: #fff;
@@ -495,7 +584,6 @@
       box-shadow: 0 0 0 2px rgba(37,99,235,0.12);
     }
 
-    /* Area Sale Chart Card */
     .chart-box { padding: 16px 18px; }
     .sale-area-hero {
       display: flex;
@@ -513,7 +601,6 @@
     .sale-area-growth { margin-top: 12px; font-size: 13px; font-weight: 700; }
     .sale-area-right { flex: 1; min-width: 280px; }
 
-    /* Support Cards */
     .support-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; padding: 20px; }
     .support-action-card {
       background: #f8fafc;
@@ -527,7 +614,6 @@
       gap: 10px;
     }
 
-    /* Full-Screen Sale Overlay */
     #saleScreen {
       display: none;
       position: fixed;
@@ -653,7 +739,7 @@
         <div class="auth-title">Welcome Back</div>
         <div class="auth-subtitle">Sign in to access your showroom dashboard</div>
 
-        <button type="button" class="auth-google-btn" onclick="handleGoogleLogin()">
+        <button type="button" class="auth-google-btn" onclick="openGoogleAccountModal()">
           <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
           Continue with Google
         </button>
@@ -710,7 +796,7 @@
               <input type="text" id="signupName" placeholder="Full Name" required />
             </div>
             <div class="auth-field">
-              <label for="signupPhone">Mobile Number</label>
+              <label for="signupPhone">Business / Mobile No.</label>
               <input type="tel" id="signupPhone" placeholder="10-digit mobile" required />
             </div>
           </div>
@@ -721,19 +807,13 @@
               <input type="text" id="signupBusiness" placeholder="Showroom Name" required />
             </div>
             <div class="auth-field">
-              <label for="signupBizType">Business Type</label>
-              <select id="signupBizType">
-                <option value="Automobile Showroom">Automobile Showroom</option>
-                <option value="Electronics & Appliances">Electronics & Appliances</option>
-                <option value="Apparel & Footwear">Apparel & Footwear</option>
-                <option value="Retail / Wholesale">Retail / Wholesale</option>
-                <option value="Other">Other</option>
-              </select>
+              <label for="signupBizEmail">Business Email ID</label>
+              <input type="email" id="signupBizEmail" placeholder="business@showroom.com" required />
             </div>
           </div>
 
           <div class="auth-field">
-            <label for="signupEmail">Email Address</label>
+            <label for="signupEmail">Login Email Address</label>
             <input type="email" id="signupEmail" placeholder="name@showroom.com" required />
           </div>
 
@@ -802,13 +882,66 @@
   </div>
 </div>
 
+<!-- ================= GOOGLE ACCOUNT & BUSINESS DETAILS MODAL ================= -->
+<div id="googleAccountModal" class="google-modal-backdrop">
+  <div class="google-modal-card">
+    <div class="google-modal-head">
+      <div>
+        <div style="font-size:16px;font-weight:800;color:#0f172a;">Choose Google Account & Business Details</div>
+        <div style="font-size:12px;color:#64748b;">Select which Gmail to use and enter your showroom details</div>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeGoogleAccountModal()">✕</button>
+    </div>
+
+    <form onsubmit="completeGoogleLoginWithDetails(event)">
+      <div class="auth-field">
+        <label>Select Saved Gmail Account</label>
+        <div class="google-account-choice selected" onclick="selectPresetGoogleAccount('Vipin Singh', 'vipin.showroom@gmail.com', this)">
+          <div class="google-acc-avatar">VS</div>
+          <div>
+            <div style="font-size:13px;font-weight:700;color:#0f172a;">Vipin Singh</div>
+            <div style="font-size:11.5px;color:#475569;">vipin.showroom@gmail.com</div>
+          </div>
+        </div>
+        <div class="google-account-choice" onclick="selectPresetGoogleAccount('Showroom Admin', 'admin.showroompro@gmail.com', this)">
+          <div class="google-acc-avatar" style="background:#0f766e;">SA</div>
+          <div>
+            <div style="font-size:13px;font-weight:700;color:#0f172a;">Showroom Admin</div>
+            <div style="font-size:11.5px;color:#475569;">admin.showroompro@gmail.com</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-field">
+        <label for="gSelectedGmail">Selected / Custom Gmail ID</label>
+        <input type="email" id="gSelectedGmail" value="vipin.showroom@gmail.com" required />
+      </div>
+
+      <div class="auth-field">
+        <label for="gBusinessName">Business / Showroom Name</label>
+        <input type="text" id="gBusinessName" placeholder="e.g. Royal Motors & Electronics" required />
+      </div>
+
+      <div class="auth-grid-2">
+        <div class="auth-field">
+          <label for="gBusinessPhone">Business Number</label>
+          <input type="tel" id="gBusinessPhone" placeholder="e.g. 9876543210" required />
+        </div>
+        <div class="auth-field">
+          <label for="gBusinessEmail">Business Email ID</label>
+          <input type="email" id="gBusinessEmail" placeholder="e.g. info@myshowroom.com" required />
+        </div>
+      </div>
+
+      <button type="submit" class="auth-submit-btn" style="margin-top:6px;">Continue to Dashboard</button>
+    </form>
+  </div>
+</div>
+
 <!-- ================= DASHBOARD SCREEN ================= -->
 <div id="dashboardScreen">
   <div class="topbar">
-    <div class="brand-group">
-      <div class="user-avatar-mini" id="topUserAvatar">SP</div>
-      <div class="brand" id="topBrandName">Showroom Pro</div>
-    </div>
+    <div class="brand" id="topBrandName">Showroom Pro</div>
 
     <div class="search-box">
       <input type="text" id="globalSearch" placeholder="Search stock, sale, party..." oninput="renderAll()" />
@@ -817,39 +950,49 @@
     <div class="top-actions">
       <button type="button" class="btn btn-sale-soft" onclick="openSaleScreen()">+ Add Sale</button>
       <button type="button" class="btn btn-purchase-soft" onclick="switchSection('purchase')">+ Add Purchase</button>
-      <button type="button" class="btn btn-outline btn-sm" onclick="logoutUser()">Logout</button>
     </div>
   </div>
 
   <div class="dash-main-shell">
     <!-- Left Sidebar -->
     <aside class="left-sidenav">
-      <div class="sidenav-heading">Menu</div>
-      <button type="button" class="sidenav-btn active" data-sec="dashboard" onclick="switchSection('dashboard')">
-        <span class="sidenav-btn-left">📊 Dashboard</span>
-      </button>
-      <button type="button" class="sidenav-btn" data-sec="stock" onclick="switchSection('stock')">
-        <span class="sidenav-btn-left">📦 Stock</span>
-        <span class="sidenav-badge alert-red" id="lowStockBadge">0 Low</span>
-      </button>
-      <button type="button" class="sidenav-btn" data-sec="sale" onclick="switchSection('sale')">
-        <span class="sidenav-btn-left">🧾 Sale</span>
-        <span class="sidenav-badge" id="saleCountBadge">0</span>
-      </button>
-      <button type="button" class="sidenav-btn" data-sec="purchase" onclick="switchSection('purchase')">
-        <span class="sidenav-btn-left">🛒 Purchase</span>
-        <span class="sidenav-badge" id="purchaseCountBadge">0</span>
-      </button>
-      <button type="button" class="sidenav-btn" data-sec="parties" onclick="switchSection('parties')">
-        <span class="sidenav-btn-left">👥 Parties</span>
-        <span class="sidenav-badge" id="partyCountBadge">0</span>
-      </button>
-      <button type="button" class="sidenav-btn" data-sec="reports" onclick="switchSection('reports')">
-        <span class="sidenav-btn-left">📈 Reports</span>
-      </button>
-      <button type="button" class="sidenav-btn" data-sec="support" onclick="switchSection('support')">
-        <span class="sidenav-btn-left">🎧 Support</span>
-      </button>
+      <div class="sidenav-top-group">
+        <div class="sidenav-heading">Menu</div>
+        <button type="button" class="sidenav-btn active" data-sec="dashboard" onclick="switchSection('dashboard')">
+          <span class="sidenav-btn-left">📊 Dashboard</span>
+        </button>
+        <button type="button" class="sidenav-btn" data-sec="stock" onclick="switchSection('stock')">
+          <span class="sidenav-btn-left">📦 Stock</span>
+          <span class="sidenav-badge alert-red" id="lowStockBadge">0 Low</span>
+        </button>
+        <button type="button" class="sidenav-btn" data-sec="sale" onclick="switchSection('sale')">
+          <span class="sidenav-btn-left">🧾 Sale</span>
+          <span class="sidenav-badge" id="saleCountBadge">0</span>
+        </button>
+        <button type="button" class="sidenav-btn" data-sec="purchase" onclick="switchSection('purchase')">
+          <span class="sidenav-btn-left">🛒 Purchase</span>
+          <span class="sidenav-badge" id="purchaseCountBadge">0</span>
+        </button>
+        <button type="button" class="sidenav-btn" data-sec="parties" onclick="switchSection('parties')">
+          <span class="sidenav-btn-left">👥 Parties</span>
+          <span class="sidenav-badge" id="partyCountBadge">0</span>
+        </button>
+        <button type="button" class="sidenav-btn" data-sec="reports" onclick="switchSection('reports')">
+          <span class="sidenav-btn-left">📈 Reports</span>
+        </button>
+        <button type="button" class="sidenav-btn" data-sec="support" onclick="switchSection('support')">
+          <span class="sidenav-btn-left">🎧 Support</span>
+        </button>
+      </div>
+
+      <!-- Bottom Profile Icon + Logout in Left Nav -->
+      <div class="sidenav-bottom-profile">
+        <div class="sidenav-user-info">
+          <span class="sidenav-profile-icon" id="navProfileIcon">SP</span>
+          <span class="sidenav-user-name" id="navProfileName">Account</span>
+        </div>
+        <button type="button" class="sidenav-logout-btn" onclick="logoutUser()">Logout</button>
+      </div>
     </aside>
 
     <!-- Main Content Area -->
@@ -1150,6 +1293,7 @@
   let otpPurpose = 'signup';
   let pendingUser = null;
   let uploadedPhotoData = '';
+  let selectedGoogleName = 'Vipin Singh';
 
   function showAuthAlert(msg, type = 'info') {
     const el = document.getElementById('authAlert');
@@ -1243,16 +1387,53 @@
     });
   });
 
+  function openGoogleAccountModal() {
+    clearAuthAlert();
+    document.getElementById('googleAccountModal').classList.add('open');
+  }
+  function closeGoogleAccountModal() {
+    document.getElementById('googleAccountModal').classList.remove('open');
+  }
+  function selectPresetGoogleAccount(name, email, cardEl) {
+    selectedGoogleName = name;
+    document.getElementById('gSelectedGmail').value = email;
+    document.querySelectorAll('.google-account-choice').forEach(el => el.classList.remove('selected'));
+    if (cardEl) cardEl.classList.add('selected');
+  }
+  function completeGoogleLoginWithDetails(e) {
+    e.preventDefault();
+    const gmail = document.getElementById('gSelectedGmail').value.trim().toLowerCase();
+    const business = document.getElementById('gBusinessName').value.trim();
+    const phone = document.getElementById('gBusinessPhone').value.trim();
+    const bizEmail = document.getElementById('gBusinessEmail').value.trim().toLowerCase();
+
+    const gUser = {
+      name: selectedGoogleName || gmail.split('@')[0],
+      email: gmail,
+      business,
+      phone,
+      bizEmail,
+      photo: ''
+    };
+    localStorage.setItem('sp_active_user', JSON.stringify(gUser));
+    closeGoogleAccountModal();
+    openDashboard(gUser);
+  }
+
   function openDashboard(user) {
     document.getElementById('authScreen').style.display = 'none';
     document.getElementById('dashboardScreen').style.display = 'flex';
     if (user) {
       if (user.business) document.getElementById('topBrandName').textContent = user.business;
-      const avatarEl = document.getElementById('topUserAvatar');
-      if (user.photo) {
-        avatarEl.innerHTML = `<img src="${user.photo}" alt="Avatar">`;
-      } else if (user.name) {
-        avatarEl.textContent = user.name.slice(0, 2).toUpperCase();
+      const navIcon = document.getElementById('navProfileIcon');
+      const navName = document.getElementById('navProfileName');
+      if (navName) navName.textContent = user.name || 'Account';
+      if (navIcon) {
+        if (user.photo) {
+          navIcon.innerHTML = `<img src="${user.photo}" alt="Profile">`;
+        } else {
+          navIcon.textContent = (user.name || 'SP').slice(0, 2).toUpperCase();
+        }
       }
     }
     renderAll();
@@ -1263,12 +1444,6 @@
     document.getElementById('dashboardScreen').style.display = 'none';
     document.getElementById('authScreen').style.display = 'flex';
     switchAuthView('login');
-  }
-
-  function handleGoogleLogin() {
-    const gUser = { name: 'Showroom Owner', email: 'owner@showroompro.com', business: 'Showroom Pro' };
-    localStorage.setItem('sp_active_user', JSON.stringify(gUser));
-    openDashboard(gUser);
   }
 
   function handleLoginSubmit(e) {
@@ -1298,7 +1473,7 @@
       name: document.getElementById('signupName').value.trim(),
       phone: document.getElementById('signupPhone').value.trim(),
       business: document.getElementById('signupBusiness').value.trim(),
-      bizType: document.getElementById('signupBizType').value,
+      bizEmail: document.getElementById('signupBizEmail').value.trim().toLowerCase(),
       email: document.getElementById('signupEmail').value.trim().toLowerCase(),
       password: document.getElementById('signupPassword').value,
       photo: uploadedPhotoData
