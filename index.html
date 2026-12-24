@@ -793,7 +793,7 @@
       overflow-x: auto;
       margin-bottom: 16px;
     }
-    .items-table { width: 100%; border-collapse: collapse; min-width: 920px; }
+    .items-table { width: 100%; border-collapse: collapse; min-width: 980px; }
     .items-table th {
       background: #f1f5f9;
       border: 1px solid #e2e8f0;
@@ -820,6 +820,20 @@
     .items-table input:focus, .items-table select:focus {
       border-color: #2563eb;
       background: #eff6ff;
+    }
+    .gst-cell-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .gst-type-select {
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      color: #1e3a8a !important;
+      background: #eff6ff !important;
+      border: 1px solid #bfdbfe !important;
+      padding: 3px 4px !important;
+      border-radius: 4px !important;
     }
     .items-footer-bar {
       padding: 10px 14px;
@@ -873,10 +887,10 @@
       margin-top: 6px;
     }
 
-    .totals-box { display: flex; flex-direction: column; gap: 11px; max-width: 420px; margin-left: auto; width: 100%; }
+    .totals-box { display: flex; flex-direction: column; gap: 11px; max-width: 440px; margin-left: auto; width: 100%; }
     .total-line { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; }
-    .total-line input[type="number"] {
-      width: 125px;
+    .total-line input[type="number"], .total-line input[type="text"] {
+      width: 135px;
       padding: 7px 10px;
       border: 1px solid #cbd5e1;
       border-radius: 5px;
@@ -884,9 +898,21 @@
       font-weight: 700;
       font-size: 13px;
     }
+    .gst-summary-line {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+    .grand-total-line {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
     .round-controls { display: flex; align-items: center; gap: 8px; }
     .round-adj-input { width: 82px !important; font-size: 12px !important; }
-    .grand-total-input { background: #f1f5f9; font-size: 15px !important; color: #0f172a; }
+    .grand-total-input { background: #e2e8f0; font-size: 15px !important; color: #0f172a; }
 
     .tick-box-btn {
       width: 28px;
@@ -1131,7 +1157,7 @@
     </div>
 
     <div class="dash-main-shell">
-      <!-- Left Navigation Bar (1..8 + Showroom Pro Modules) -->
+      <!-- Left Navigation Bar -->
       <aside class="left-sidenav no-print">
         <div class="sidenav-heading">Navigation</div>
 
@@ -1181,7 +1207,7 @@
 
       <div class="dash-content-area">
 
-        <!-- 1. ADD STOCK VIEW (with Showroom Pro Product & Purchase Fields) -->
+        <!-- 1. ADD STOCK VIEW -->
         <section id="view-add-stock" class="nav-section-view">
           <div class="page-header">
             <div class="page-title">1. Add Stock / Purchase Stock</div>
@@ -1191,7 +1217,7 @@
             <div class="card">
               <div class="card-header">
                 <div class="card-title">Product & Purchase Entry</div>
-                <span style="font-size:12px; color:#64748b;">Tip: Use <code>-5</code> for 5% less (inclusive GST) or <code>5</code> for +5% GST</span>
+                <span style="font-size:12px; color:#64748b;">Tip: Use <code>-5</code> for -GST 5% or <code>5</code> for +GST 5%</span>
               </div>
               <div class="form-grid-4">
                 <div class="field-group">
@@ -1233,8 +1259,17 @@
 
               <div class="form-grid-4" style="padding-top:0;">
                 <div class="field-group">
-                  <label>GST % (e.g., -5, 0, 5, 12, 18, 28)</label>
-                  <input type="text" id="stockGstInput" placeholder="-5 or 5" value="-5" oninput="updateStockGstPreview()" />
+                  <label>GST Type & %</label>
+                  <div style="display:flex; gap:6px;">
+                    <select id="stockGstType" style="width:110px;" onchange="onStockGstTypeChange()">
+                      <option value="-GST">-GST</option>
+                      <option value="GST">GST</option>
+                      <option value="IGST">IGST</option>
+                      <option value="CGST">CGST</option>
+                      <option value="SGST">SGST</option>
+                    </select>
+                    <input type="text" id="stockGstInput" placeholder="5" value="-5" oninput="updateStockGstPreview()" />
+                  </div>
                 </div>
                 <div class="field-group">
                   <label>Supplier / Party Name</label>
@@ -1258,7 +1293,7 @@
           </div>
         </section>
 
-        <!-- 2. VIEW STOCK VIEW (with Filters, Adjustment & Red Mark ≤ 10) -->
+        <!-- 2. VIEW STOCK VIEW -->
         <section id="view-view-stock" class="nav-section-view">
           <div class="page-header">
             <div class="page-title">2. View Stock / Inventory</div>
@@ -1305,7 +1340,7 @@
                       <th>SKU / Size / Colour</th>
                       <th>Purchase</th>
                       <th>Sale / MRP</th>
-                      <th>GST %</th>
+                      <th>GST</th>
                       <th>Added</th>
                       <th>Sold</th>
                       <th>Remaining</th>
@@ -1325,7 +1360,7 @@
           </div>
         </section>
 
-        <!-- 3. VIEW SALE VIEW (Period / Date Filter + P&L Chart + Return/Cancel) -->
+        <!-- 3. VIEW SALE VIEW (Filtered Sale Transactions with Item, Customer, Phone, Staff, Purchase, Sale & Profit) -->
         <section id="view-view-sale" class="nav-section-view">
           <div class="page-header">
             <div class="page-title">3. View Sale (Date / Day / Month / Year & P&L)</div>
@@ -1386,21 +1421,20 @@
             <div class="card">
               <div class="card-header">
                 <div class="card-title">Filtered Sale Transactions</div>
-                <div id="vsTxnCount" style="font-size:12px; color:#64748b;">0 bills</div>
+                <div id="vsTxnCount" style="font-size:12px; color:#64748b;">0 items</div>
               </div>
               <div class="table-wrap">
                 <table>
                   <thead>
                     <tr>
-                      <th>Date</th>
-                      <th>Invoice No</th>
-                      <th>Party Name</th>
-                      <th>Phone</th>
+                      <th>Date / Bill</th>
+                      <th>Item</th>
+                      <th>Customer Name</th>
+                      <th>Phone No.</th>
                       <th>Staff</th>
-                      <th>Amount</th>
-                      <th>Received</th>
-                      <th>Balance</th>
-                      <th>Status / Action</th>
+                      <th>Purchase Amt</th>
+                      <th>Sale Amt</th>
+                      <th>Profit</th>
                     </tr>
                   </thead>
                   <tbody id="vsTxnBody"></tbody>
@@ -1413,7 +1447,7 @@
           </div>
         </section>
 
-        <!-- 4. SALE DASHBOARD VIEW (4th position) -->
+        <!-- 4. SALE DASHBOARD VIEW -->
         <section id="view-sale" class="nav-section-view active">
           <div class="page-header no-print">
             <div class="page-title">4. Sale Invoices</div>
@@ -1479,7 +1513,7 @@
           </div>
         </section>
 
-        <!-- 5. STAFF INCENTIVE VIEW (with Staff ID, Salary, Incentive % / Fixed & Paid Tracking) -->
+        <!-- 5. STAFF INCENTIVE VIEW -->
         <section id="view-staff" class="nav-section-view">
           <div class="page-header">
             <div class="page-title">5. Staff Incentive & Target Sheet</div>
@@ -1649,7 +1683,7 @@
           </div>
         </section>
 
-        <!-- 8. CUSTOMER SUPPORT VIEW (Hidden email & WhatsApp behind icons) -->
+        <!-- 8. CUSTOMER SUPPORT VIEW -->
         <section id="view-support" class="nav-section-view">
           <div class="page-header">
             <div class="page-title">8. Customer Support</div>
@@ -1679,7 +1713,7 @@
           </div>
         </section>
 
-        <!-- 9. EXPENSES VIEW (Showroom Pro Expense Management) -->
+        <!-- 9. EXPENSES VIEW -->
         <section id="view-expenses" class="nav-section-view">
           <div class="page-header">
             <div class="page-title">9. Expense Management</div>
@@ -1926,20 +1960,20 @@
         </div>
       </div>
 
-      <!-- Product Items Table (with Size / Colour / Stock Info) -->
+      <!-- Product Items Table (with GST Type Dropdown + GST / TAX %) -->
       <div class="items-card">
         <table class="items-table">
           <thead>
             <tr>
               <th style="width:36px;">#</th>
-              <th style="min-width:190px;">ITEM (Product Name)</th>
-              <th style="width:110px;">SIZE / COLOUR</th>
-              <th style="width:72px;">QTY</th>
-              <th style="width:80px;">UNIT</th>
-              <th style="width:105px;">PRICE/UNIT (₹)</th>
-              <th style="width:82px;">DISC %</th>
-              <th style="width:86px;">GST / TAX %</th>
-              <th style="width:110px;">AMOUNT (₹)</th>
+              <th style="min-width:185px;">ITEM (Product Name)</th>
+              <th style="width:105px;">SIZE / COLOUR</th>
+              <th style="width:70px;">QTY</th>
+              <th style="width:78px;">UNIT</th>
+              <th style="width:102px;">PRICE/UNIT (₹)</th>
+              <th style="width:78px;">DISC %</th>
+              <th style="width:132px;">GST / TAX %</th>
+              <th style="width:108px;">AMOUNT (₹)</th>
               <th style="width:42px;">DEL</th>
             </tr>
           </thead>
@@ -1950,14 +1984,14 @@
             <button type="button" class="btn btn-outline btn-sm" onclick="addItemRow()">+ ADD ROW</button>
             <button type="button" class="btn btn-purchase-soft btn-sm" onclick="openCatalogModal()">+ Add Item to List</button>
           </div>
-          <div style="font-size:13px; font-weight:700; display:flex; gap:20px;">
+          <div style="font-size:13px; font-weight:700; display:flex; gap:20px; flex-wrap:wrap;">
             <span>Total QTY: <span id="sumQty">0</span></span>
-            <span>Subtotal: ₹ <span id="sumSub">0.00</span></span>
+            <span>Item Base Total: ₹ <span id="sumSub">0.00</span></span>
           </div>
         </div>
       </div>
 
-      <!-- Payment, Description & Totals -->
+      <!-- Payment, Description & Totals (Total Amount -> GST -> Grand Total) -->
       <div class="sale-bottom-grid">
         <div style="display:flex; flex-direction:column; gap:14px;">
           <div class="field-group">
@@ -1989,7 +2023,7 @@
           </div>
         </div>
 
-        <!-- Right Totals -->
+        <!-- Right Totals: Total Amount -> GST -> Grand Total -->
         <div class="totals-box">
           <div class="total-line">
             <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
@@ -2002,7 +2036,17 @@
           </div>
 
           <div class="total-line">
-            <strong>Total</strong>
+            <strong>Total Amount</strong>
+            <input type="text" id="baseTotalAmountInput" readonly value="₹ 0" style="background:#f8fafc;" />
+          </div>
+
+          <div class="total-line gst-summary-line">
+            <strong id="gstBreakdownLabel" style="color:#1e3a8a;">GST (0%)</strong>
+            <input type="text" id="gstBreakdownAmountInput" readonly value="₹ 0" style="background:#fff; color:#1d4ed8;" />
+          </div>
+
+          <div class="total-line grand-total-line">
+            <strong>Grand Total</strong>
             <input type="number" id="grandTotalInput" class="grand-total-input" readonly value="0" />
           </div>
 
@@ -2207,10 +2251,10 @@
 
     if (!Array.isArray(catalog) || catalog.length === 0) {
       catalog = [
-        { name: 'T-Shirt', price: 1000, unit: 'PCS', gst: -5, purchasePrice: 500 },
-        { name: 'Shoes', price: 1999, unit: 'PAIR', gst: 5, purchasePrice: 1200 },
-        { name: 'Tracksuit', price: 1499, unit: 'PCS', gst: 5, purchasePrice: 900 },
-        { name: 'Hoodie', price: 1299, unit: 'PCS', gst: 5, purchasePrice: 750 }
+        { name: 'T-Shirt', price: 1000, unit: 'PCS', gstType: '-GST', gst: -5, purchasePrice: 500 },
+        { name: 'Shoes', price: 1999, unit: 'PAIR', gstType: 'GST', gst: 5, purchasePrice: 1200 },
+        { name: 'Tracksuit', price: 1499, unit: 'PCS', gstType: 'GST', gst: 5, purchasePrice: 900 },
+        { name: 'Hoodie', price: 1299, unit: 'PCS', gstType: 'GST', gst: 5, purchasePrice: 750 }
       ];
       localStorage.setItem(STORAGE_CATALOG, JSON.stringify(catalog));
     }
@@ -2298,55 +2342,94 @@
       }
     }
 
-    /* ---------------- 1 & 2: ADD STOCK & VIEW STOCK + GST (- / +) ---------------- */
-    function parseGstRate(rawGst) {
+    /* ---------------- GST PARSER & BREAKDOWN (-GST 5% / GST / IGST / CGST / SGST) ---------------- */
+    function parseGstRate(rawGst, forcedType = '') {
       const str = String(rawGst ?? '').trim();
-      if (!str) return { rate: 0, isLess: false };
-      const isLess = str.startsWith('-');
       const num = parseFloat(str);
-      if (isNaN(num)) return { rate: 0, isLess: false };
-      return { rate: num, isLess };
+      const absRate = !isNaN(num) ? Math.abs(num) : 0;
+
+      let type = String(forcedType || '').trim();
+      if (!type) {
+        type = str.startsWith('-') ? '-GST' : 'GST';
+      }
+      const isLess = type === '-GST' || (!forcedType && str.startsWith('-'));
+
+      return {
+        type,
+        rate: isLess ? -absRate : absRate,
+        absRate,
+        isLess
+      };
     }
 
-    function calcGstBreakdown(amount, rawGst) {
-      const { rate, isLess } = parseGstRate(rawGst);
-      const absRate = Math.abs(rate);
-      if (!absRate) {
-        return { rate: 0, isLess: false, taxable: amount, gstAmt: 0, finalAmt: amount };
+    function formatGstLabelText(type, absRate, isLess) {
+      if (!absRate) return `${type || 'GST'} (0%)`;
+      if (isLess) return `-GST ${absRate}%`;
+      return `${type || 'GST'} ${absRate}%`;
+    }
+
+    // Given row line input (after discount):
+    // If isLess (e.g., -GST 5% on ₹1000): ₹1000 is gross/inclusive -> base = 1000 / 1.05 = 952.38, gst = 47.62, grand = 1000
+    // If plus tax (e.g., GST 5% or IGST 18% on ₹1000): base = 1000, gst = 50, grand = 1050
+    function calcItemGstParts(lineAfterDisc, rawGst, forcedType = '') {
+      const info = parseGstRate(rawGst, forcedType);
+      if (!info.absRate) {
+        return {
+          ...info,
+          baseAmt: lineAfterDisc,
+          gstAmt: 0,
+          grandAmt: lineAfterDisc
+        };
       }
-      if (isLess) {
-        const taxable = Math.round((amount / (1 + absRate / 100)) * 100) / 100;
-        const gstAmt = Math.round((amount - taxable) * 100) / 100;
-        return { rate: -absRate, isLess: true, taxable, gstAmt, finalAmt: amount };
+      if (info.isLess) {
+        const baseAmt = lineAfterDisc / (1 + info.absRate / 100);
+        const gstAmt = lineAfterDisc - baseAmt;
+        return {
+          ...info,
+          baseAmt,
+          gstAmt,
+          grandAmt: lineAfterDisc
+        };
       } else {
-        const gstAmt = Math.round((amount * absRate / 100) * 100) / 100;
-        const finalAmt = Math.round((amount + gstAmt) * 100) / 100;
-        return { rate: absRate, isLess: false, taxable: amount, gstAmt, finalAmt };
+        const baseAmt = lineAfterDisc;
+        const gstAmt = baseAmt * (info.absRate / 100);
+        return {
+          ...info,
+          baseAmt,
+          gstAmt,
+          grandAmt: baseAmt + gstAmt
+        };
       }
+    }
+
+    function onStockGstTypeChange() {
+      const t = document.getElementById('stockGstType').value;
+      const inp = document.getElementById('stockGstInput');
+      const curNum = Math.abs(parseFloat(inp.value) || 0);
+      if (t === '-GST') {
+        inp.value = curNum ? `-${curNum}` : '-5';
+      } else {
+        inp.value = curNum ? String(curNum) : '5';
+      }
+      updateStockGstPreview();
     }
 
     function updateStockGstPreview() {
       const salePrice = Number(document.getElementById('stockSalePrice')?.value || 0);
+      const gstType = document.getElementById('stockGstType')?.value || '-GST';
       const gstRaw = document.getElementById('stockGstInput')?.value || '0';
       const box = document.getElementById('stockGstPreview');
       if (!box) return;
 
-      const info = calcGstBreakdown(salePrice, gstRaw);
-      if (info.isLess) {
-        box.innerHTML = `
-          <span><strong>Mode:</strong> Less / Inclusive GST (<code>${info.rate}%</code>)</span>
-          <span><strong>Base Price:</strong> ₹${info.taxable.toFixed(2)}</span>
-          <span><strong>GST Amount:</strong> ₹${info.gstAmt.toFixed(2)}</span>
-          <span><strong>Final Sale Price:</strong> ₹${info.finalAmt.toFixed(2)}</span>
-        `;
-      } else {
-        box.innerHTML = `
-          <span><strong>Mode:</strong> Plus GST (<code>+${info.rate}%</code>)</span>
-          <span><strong>Base Price:</strong> ₹${info.taxable.toFixed(2)}</span>
-          <span><strong>GST Amount:</strong> ₹${info.gstAmt.toFixed(2)}</span>
-          <span><strong>Final with GST:</strong> ₹${info.finalAmt.toFixed(2)}</span>
-        `;
-      }
+      const part = calcItemGstParts(salePrice, gstRaw, gstType);
+      const tag = formatGstLabelText(part.type, part.absRate, part.isLess);
+
+      box.innerHTML = `
+        <span><strong>Tax Mode:</strong> <code>${escapeHtml(tag)}</code></span>
+        <span><strong>Total Amount (Base):</strong> ₹${part.baseAmt.toFixed(2)}</span>
+        <span><strong>GST Amount:</strong> ₹${part.gstAmt.toFixed(2)}</span>
+        <span><strong>Grand Total:</strong> ₹${part.grandAmt.toFixed(2)}</span>
+      `;
     }
 
     function saveStockEntry() {
@@ -2358,6 +2441,7 @@
       const salePrice = Number(document.getElementById('stockSalePrice').value || 0);
       const mrp = Number(document.getElementById('stockMrp').value || 0);
       const qty = Number(document.getElementById('stockQty').value || 0);
+      const gstType = document.getElementById('stockGstType').value || '-GST';
       const gstRaw = (document.getElementById('stockGstInput').value || '0').trim();
       const supplierName = (document.getElementById('stockSupplierName').value || '').trim();
       const unit = document.getElementById('stockUnit').value || 'PCS';
@@ -2365,8 +2449,7 @@
       if (!name) return alert('Please enter Item Name.');
       if (qty <= 0) return alert('Please enter Stock Qty greater than 0.');
 
-      const gstNum = parseFloat(gstRaw);
-      const cleanGst = isNaN(gstNum) ? 0 : gstNum;
+      const parsedGst = parseGstRate(gstRaw, gstType);
 
       const existingIdx = stockItems.findIndex(s =>
         s.name.toLowerCase() === name.toLowerCase() &&
@@ -2377,7 +2460,8 @@
         stockItems[existingIdx].purchasePrice = purchasePrice;
         stockItems[existingIdx].salePrice = salePrice;
         stockItems[existingIdx].mrp = mrp;
-        stockItems[existingIdx].gst = cleanGst;
+        stockItems[existingIdx].gstType = parsedGst.type;
+        stockItems[existingIdx].gst = parsedGst.rate;
         stockItems[existingIdx].unit = unit;
         if (skuBarcode) stockItems[existingIdx].skuBarcode = skuBarcode;
         if (catBrand) stockItems[existingIdx].catBrand = catBrand;
@@ -2392,7 +2476,8 @@
           purchasePrice,
           salePrice,
           mrp,
-          gst: cleanGst,
+          gstType: parsedGst.type,
+          gst: parsedGst.rate,
           supplierName,
           unit,
           addedQty: qty,
@@ -2404,11 +2489,12 @@
       if (catIdx >= 0) {
         catalog[catIdx].price = salePrice;
         catalog[catIdx].unit = unit;
-        catalog[catIdx].gst = cleanGst;
+        catalog[catIdx].gstType = parsedGst.type;
+        catalog[catIdx].gst = parsedGst.rate;
         catalog[catIdx].purchasePrice = purchasePrice;
         catalog[catIdx].sizeColour = sizeColour;
       } else {
-        catalog.push({ name, price: salePrice, unit, gst: cleanGst, purchasePrice, sizeColour });
+        catalog.push({ name, price: salePrice, unit, gstType: parsedGst.type, gst: parsedGst.rate, purchasePrice, sizeColour });
       }
 
       saveStorage();
@@ -2515,13 +2601,15 @@
       tbody.innerHTML = ledger.map(s => {
         const metaParts = [s.skuBarcode, s.sizeColour, s.catBrand].filter(Boolean).join(' • ') || '-';
         const priceParts = s.mrp > 0 ? `${formatINR(s.salePrice)} / MRP ₹${s.mrp}` : formatINR(s.salePrice);
+        const gstParsed = parseGstRate(s.gst, s.gstType);
+        const gstBadge = formatGstLabelText(gstParsed.type, gstParsed.absRate, gstParsed.isLess);
         return `
           <tr class="${s.isRedMark ? 'low-stock-row' : ''}">
             <td><strong>${escapeHtml(s.name)}</strong><div style="font-size:11px; color:#64748b;">${escapeHtml(s.supplierName || '')}</div></td>
             <td>${escapeHtml(metaParts)}</td>
             <td>${formatINR(s.purchasePrice)}</td>
             <td>${escapeHtml(priceParts)}</td>
-            <td>${s.gst < 0 ? `${s.gst}% (Less)` : `+${s.gst}%`}</td>
+            <td>${escapeHtml(gstBadge)}</td>
             <td>${s.added}</td>
             <td>${s.sold}</td>
             <td><strong>${s.remaining}</strong></td>
@@ -2542,7 +2630,7 @@
       }).join('');
     }
 
-    /* ---------------- 3. VIEW SALE + CHART + PERIOD PRESETS ---------------- */
+    /* ---------------- 3. VIEW SALE + CHART + DETAILED TRANSACTION ROWS ---------------- */
     function applyViewSalePreset() {
       const preset = document.getElementById('vsPreset').value;
       const fromEl = document.getElementById('vsFrom');
@@ -2584,9 +2672,24 @@
       renderViewSaleSection();
     }
 
+    function getPurchaseUnitCostMap() {
+      const map = new Map();
+      stockItems.forEach(s => {
+        const k = String(s.name || '').trim().toLowerCase();
+        if (k) map.set(k, Number(s.purchasePrice || 0));
+      });
+      catalog.forEach(c => {
+        const k = String(c.name || '').trim().toLowerCase();
+        if (k && !map.has(k) && c.purchasePrice) {
+          map.set(k, Number(c.purchasePrice || 0));
+        }
+      });
+      return map;
+    }
+
     function estimateBillPurchaseCost(b) {
       if (b.status === 'Cancelled') return 0;
-      const priceMap = new Map(stockItems.map(s => [String(s.name || '').trim().toLowerCase(), Number(s.purchasePrice || 0)]));
+      const priceMap = getPurchaseUnitCostMap();
       return (b.items || []).reduce((sum, it) => {
         const p = priceMap.get(String(it.name || '').trim().toLowerCase()) || 0;
         const netQty = Math.max(0, Number(it.qty || 0) - Number(it.returnedQty || 0));
@@ -2597,10 +2700,16 @@
     function renderViewSaleSection() {
       const from = document.getElementById('vsFrom').value;
       const to = document.getElementById('vsTo').value;
+      const q = (document.getElementById('globalSearch')?.value || '').trim().toLowerCase();
 
       const filtered = bills.filter(b => {
         if (from && b.date < from) return false;
         if (to && b.date > to) return false;
+        if (q) {
+          const itemNames = (b.items || []).map(i => i.name).join(' ');
+          const hay = `${b.billNo} ${b.partyName} ${b.phone} ${b.staffName} ${itemNames}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
         return true;
       });
 
@@ -2636,28 +2745,60 @@
       grEl.textContent = growthText;
       grEl.className = 'summary-amount ' + (growthText.startsWith('-') ? 'text-red' : 'text-green');
 
-      document.getElementById('vsTxnCount').textContent = `${filtered.length} bill${filtered.length === 1 ? '' : 's'}`;
-
       renderSalesPnlChart(activeBills);
+
+      // Build detailed item-level rows: Item, Customer, Phone, Staff, Purchase Amt, Sale Amt, Profit
+      const priceMap = getPurchaseUnitCostMap();
+      const detailRows = [];
+
+      filtered.slice().reverse().forEach(b => {
+        const items = (b.items && b.items.length > 0)
+          ? b.items.filter(i => (i.name || '').trim() !== '' || Number(i.amount || 0) > 0)
+          : [{ name: 'Item', qty: 1, amount: b.total }];
+
+        items.forEach(it => {
+          const netQty = Math.max(0, Number(it.qty || 1) - Number(it.returnedQty || 0));
+          const unitCost = priceMap.get(String(it.name || '').trim().toLowerCase()) || 0;
+          const purchaseAmt = unitCost * netQty;
+          const saleAmt = Number(it.amount || 0);
+          const profitAmt = b.status === 'Cancelled' ? 0 : (saleAmt - purchaseAmt);
+
+          detailRows.push({
+            dateStr: formatDateDDMMYYYY(b.date),
+            billNo: b.billNo,
+            itemLabel: `${it.name || 'Item'}${netQty > 1 ? ` (x${netQty})` : ''}`,
+            customerName: b.partyName || '-',
+            phone: b.phone || '-',
+            staff: b.staffName || '-',
+            purchaseAmt,
+            saleAmt,
+            profitAmt,
+            isCancelled: b.status === 'Cancelled'
+          });
+        });
+      });
+
+      document.getElementById('vsTxnCount').textContent = `${detailRows.length} item${detailRows.length === 1 ? '' : 's'}`;
 
       const tbody = document.getElementById('vsTxnBody');
       const empty = document.getElementById('vsEmpty');
-      if (!filtered.length) {
+      if (!detailRows.length) {
         tbody.innerHTML = '';
         empty.style.display = 'block';
       } else {
         empty.style.display = 'none';
-        tbody.innerHTML = filtered.slice().reverse().map(b => `
-          <tr class="${b.status === 'Cancelled' ? 'cancelled-row' : ''}">
-            <td>${formatDateDDMMYYYY(b.date)}</td>
-            <td><strong>#${escapeHtml(b.billNo)}</strong></td>
-            <td>${escapeHtml(b.partyName)}</td>
-            <td>${escapeHtml(b.phone || '-')}</td>
-            <td>${escapeHtml(b.staffName || '-')}</td>
-            <td><strong>${formatINR(b.total)}</strong></td>
-            <td class="text-green">${formatINR(b.received)}</td>
-            <td class="text-red">${formatINR(b.balance)}</td>
-            <td>${b.status === 'Cancelled' ? '<span class="badge badge-cancelled">Cancelled</span>' : '<span class="badge badge-paid">Active</span>'}</td>
+        tbody.innerHTML = detailRows.map(r => `
+          <tr class="${r.isCancelled ? 'cancelled-row' : ''}">
+            <td>${escapeHtml(r.dateStr)}<div style="font-size:11px; color:#64748b;">#${escapeHtml(r.billNo)}</div></td>
+            <td><strong>${escapeHtml(r.itemLabel)}</strong></td>
+            <td>${escapeHtml(r.customerName)}</td>
+            <td>${escapeHtml(r.phone)}</td>
+            <td>${escapeHtml(r.staff)}</td>
+            <td>${formatINR(r.purchaseAmt)}</td>
+            <td><strong>${formatINR(r.saleAmt)}</strong></td>
+            <td class="${r.profitAmt >= 0 ? 'text-green' : 'text-red'}">
+              <strong>${r.profitAmt >= 0 ? '+' : '-'} ${formatINR(Math.abs(r.profitAmt))}</strong>
+            </td>
           </tr>
         `).join('');
       }
@@ -2876,7 +3017,6 @@
         }).join('');
       }
 
-      // Supplier Ledger from Stock Entries
       const supMap = new Map();
       stockItems.forEach(s => {
         const sup = (s.supplierName || '').trim();
@@ -2916,7 +3056,7 @@
       }
     }
 
-    /* ---------------- 8. CUSTOMER SUPPORT (EMAIL & WHATSAPP ICONS) ---------------- */
+    /* ---------------- 8. CUSTOMER SUPPORT ---------------- */
     function openSupportEmail() {
       const subject = encodeURIComponent('Customer Support Request');
       window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${subject}`;
@@ -3035,7 +3175,7 @@
       reader.readAsText(file);
     }
 
-    /* ---------------- REGULAR CUSTOMERS & LIVE SEARCH (NAME OR NUMBER) ---------------- */
+    /* ---------------- REGULAR CUSTOMERS & LIVE SEARCH ---------------- */
     function normalizePhone(ph) {
       return String(ph || '').replace(/\D/g, '');
     }
@@ -3312,6 +3452,18 @@
       const modes = ['Cash', 'UPI', 'Online', 'Card', 'Bank', 'Credit / Udhaar', 'Cheque'];
       const normalized = selectedType === 'UPI / Online' ? 'UPI' : (selectedType || 'Cash');
       return modes.map(m => `<option value="${m}" ${normalized === m ? 'selected' : ''}>${m}</option>`).join('');
+    }
+
+    function renderGstTypeOptions(selectedGstType) {
+      const types = [
+        { val: '-GST', label: '-GST (Inclusive)' },
+        { val: 'GST', label: 'GST' },
+        { val: 'IGST', label: 'IGST' },
+        { val: 'CGST', label: 'CGST' },
+        { val: 'SGST', label: 'SGST' }
+      ];
+      const cur = selectedGstType || '-GST';
+      return types.map(t => `<option value="${t.val}" ${cur === t.val ? 'selected' : ''}>${t.label}</option>`).join('');
     }
 
     function formatINR(num) {
@@ -3717,7 +3869,7 @@
       }).join('');
     }
 
-    /* ---------------- THREE DOTS MENU (INCLUDING RETURN & CANCEL) ---------------- */
+    /* ---------------- THREE DOTS MENU ---------------- */
     function toggleDotsMenu(event, billId) {
       event.stopPropagation();
       const menu = document.getElementById('sharedDotsMenu');
@@ -3817,7 +3969,8 @@
         `Party: ${b.partyName}${b.phone ? ' (' + b.phone + ')' : ''}`,
         itemsText,
         `Payment: ${payText}`,
-        `Total: ₹${b.total} | Received: ₹${b.received} | Balance: ₹${b.balance}`,
+        `Total Amount: ₹${b.baseTotal ?? b.total} | ${b.gstLabel || 'GST'}: ₹${b.gstAmount ?? 0} | Grand Total: ₹${b.total}`,
+        `Received: ₹${b.received} | Balance: ₹${b.balance}`,
         permanentDescription ? `\nNote: ${permanentDescription}` : ''
       ].filter(Boolean).join('\n');
     }
@@ -3888,7 +4041,9 @@
           <tbody>${rowsHtml}</tbody>
         </table>
         <div style="text-align:right; font-size:14px; line-height:1.7;">
-          <div><strong>Total:</strong> ₹${b.total}</div>
+          <div><strong>Total Amount:</strong> ₹${Number(b.baseTotal ?? b.total).toFixed(2)}</div>
+          <div><strong>${escapeHtml(b.gstLabel || 'GST')}:</strong> ₹${Number(b.gstAmount ?? 0).toFixed(2)}</div>
+          <div><strong>Grand Total:</strong> ₹${b.total}</div>
           <div><strong>Received:</strong> ₹${b.received}</div>
           <div><strong>Balance:</strong> ₹${b.balance}</div>
         </div>
@@ -4009,7 +4164,7 @@
       const price = Number(document.getElementById('catPrice').value || 0);
       const unit = document.getElementById('catUnit').value;
       if (!name) return alert('Enter item name');
-      catalog.push({ name, price, unit, gst: 0, purchasePrice: 0 });
+      catalog.push({ name, price, unit, gstType: 'GST', gst: 0, purchasePrice: 0 });
       document.getElementById('catName').value = '';
       document.getElementById('catPrice').value = '';
       saveStorage();
@@ -4044,7 +4199,7 @@
         billTime: currentTimeHHMMSS(),
         isLiveClock: true,
         country: '',
-        items: [{ name: '', sizeColour: '', qty: 1, unit: 'PCS', price: 0, disc: 0, tax: 0, amount: 0 }],
+        items: [{ name: '', sizeColour: '', qty: 1, unit: 'PCS', price: 0, disc: 0, gstType: '-GST', tax: -5, amount: 0 }],
         payments: [{ type: 'Cash', amount: 0 }],
         extraDescriptions: [],
         roundOff: true,
@@ -4152,8 +4307,8 @@
         isLiveClock: false,
         country: b.country || '',
         items: (b.items && b.items.length) ? b.items.map(i => ({
-          name: i.name, sizeColour: i.sizeColour || '', qty: i.qty, unit: i.unit || 'PCS', price: i.price, disc: i.disc || 0, tax: i.tax || 0, amount: i.amount
-        })) : [{ name: '', sizeColour: '', qty: 1, unit: 'PCS', price: 0, disc: 0, tax: 0, amount: 0 }],
+          name: i.name, sizeColour: i.sizeColour || '', qty: i.qty, unit: i.unit || 'PCS', price: i.price, disc: i.disc || 0, gstType: i.gstType || '-GST', tax: i.tax ?? 0, amount: i.amount
+        })) : [{ name: '', sizeColour: '', qty: 1, unit: 'PCS', price: 0, disc: 0, gstType: '-GST', tax: 0, amount: 0 }],
         payments: (b.payments && b.payments.length) ? b.payments.map(p => ({ type: p.type, amount: p.amount })) : [{ type: b.paymentType || 'Cash', amount: b.received || 0 }],
         extraDescriptions: b.extraDescriptions ? [...b.extraDescriptions] : [],
         roundOff: b.roundOff !== undefined ? b.roundOff : true,
@@ -4213,7 +4368,7 @@
       tbody.innerHTML = '';
       const rowsToLoad = (Array.isArray(st.items) && st.items.length > 0)
         ? st.items
-        : [{ name: '', sizeColour: '', qty: 1, unit: 'PCS', price: 0, disc: 0, tax: 0, amount: 0 }];
+        : [{ name: '', sizeColour: '', qty: 1, unit: 'PCS', price: 0, disc: 0, gstType: '-GST', tax: 0, amount: 0 }];
       rowsToLoad.forEach(item => appendItemRowElement(item));
       ensureTrailingBlankRow();
 
@@ -4337,9 +4492,9 @@
       syncActiveTabState();
     }
 
-    /* ---------------- ITEM ROWS, AUTO-FILL FROM STOCK & GST (- / +) ---------------- */
+    /* ---------------- ITEM ROWS, GST TYPE DROPDOWN & RECALCULATION ---------------- */
     function addItemRow() {
-      appendItemRowElement({ name: '', sizeColour: '', qty: 1, unit: 'PCS', price: 0, disc: 0, tax: 0, amount: 0 });
+      appendItemRowElement({ name: '', sizeColour: '', qty: 1, unit: 'PCS', price: 0, disc: 0, gstType: '-GST', tax: -5, amount: 0 });
       recalculateBill(false);
     }
 
@@ -4362,18 +4517,37 @@
         </td>
         <td><input type="number" class="item-price" value="${item.price}" min="0" step="any" oninput="onItemRowEdited(this)" /></td>
         <td><input type="number" class="item-disc" value="${item.disc || 0}" min="0" max="100" step="any" oninput="recalculateBill(false)" /></td>
-        <td><input type="text" class="item-tax" value="${item.tax ?? 0}" placeholder="0 or -5" oninput="recalculateBill(false)" style="text-align:center;" /></td>
+        <td>
+          <div class="gst-cell-wrap">
+            <select class="gst-type-select item-gst-type" onchange="onRowGstTypeChange(this)">
+              ${renderGstTypeOptions(item.gstType)}
+            </select>
+            <input type="text" class="item-tax" value="${item.tax ?? 0}" placeholder="0 or 5" oninput="recalculateBill(false)" style="text-align:center;" />
+          </div>
+        </td>
         <td><input type="number" class="item-amt" value="${Number(item.amount || 0).toFixed(2)}" min="0" step="any" oninput="onItemAmountEdited(this)" style="font-weight:700; text-align:right;" /></td>
         <td style="text-align:center;"><button type="button" class="dustbin-btn" title="Delete Row" onclick="deleteItemRow(this)">🗑️</button></td>
       `;
       tbody.appendChild(tr);
     }
 
+    function onRowGstTypeChange(sel) {
+      const tr = sel.closest('tr');
+      const taxInp = tr.querySelector('.item-tax');
+      const absVal = Math.abs(parseFloat(taxInp.value) || 0);
+      if (sel.value === '-GST') {
+        taxInp.value = absVal ? `-${absVal}` : '-5';
+      } else {
+        taxInp.value = absVal ? String(absVal) : '5';
+      }
+      recalculateBill(false);
+    }
+
     function ensureTrailingBlankRow() {
       const tbody = document.getElementById('itemRowsBody');
       const rows = [...tbody.children];
       if (rows.length === 0) {
-        appendItemRowElement({ name: '', sizeColour: '', qty: 1, unit: 'PCS', price: 0, disc: 0, tax: 0, amount: 0 });
+        appendItemRowElement({ name: '', sizeColour: '', qty: 1, unit: 'PCS', price: 0, disc: 0, gstType: '-GST', tax: 0, amount: 0 });
         return;
       }
       const lastRow = rows[rows.length - 1];
@@ -4381,7 +4555,7 @@
       const lastPrice = Number(lastRow.querySelector('.item-price').value || 0);
       const lastAmt = Number(lastRow.querySelector('.item-amt').value || 0);
       if (lastName !== '' || lastPrice > 0 || lastAmt > 0) {
-        appendItemRowElement({ name: '', sizeColour: '', qty: 1, unit: 'PCS', price: 0, disc: 0, tax: 0, amount: 0 });
+        appendItemRowElement({ name: '', sizeColour: '', qty: 1, unit: 'PCS', price: 0, disc: 0, gstType: '-GST', tax: 0, amount: 0 });
       }
     }
 
@@ -4395,6 +4569,7 @@
         const tr = input.closest('tr');
         tr.querySelector('.item-price').value = match.salePrice ?? match.price ?? 0;
         tr.querySelector('.item-unit').value = match.unit || 'PCS';
+        if (match.gstType) tr.querySelector('.item-gst-type').value = match.gstType;
         tr.querySelector('.item-tax').value = match.gst ?? 0;
         if (match.sizeColour && !tr.querySelector('.item-size-col').value) {
           tr.querySelector('.item-size-col').value = match.sizeColour;
@@ -4413,6 +4588,7 @@
       if (match && el.classList.contains('item-name')) {
         tr.querySelector('.item-price').value = match.salePrice ?? match.price ?? 0;
         tr.querySelector('.item-unit').value = match.unit || 'PCS';
+        if (match.gstType) tr.querySelector('.item-gst-type').value = match.gstType;
         tr.querySelector('.item-tax').value = match.gst ?? 0;
         if (match.sizeColour && !tr.querySelector('.item-size-col').value) {
           tr.querySelector('.item-size-col').value = match.sizeColour;
@@ -4430,9 +4606,9 @@
       const newAmt = Math.max(0, Number(amtInput.value || 0));
       const qty = Math.max(1, Number(tr.querySelector('.item-qty').value || 1));
       const disc = Number(tr.querySelector('.item-disc').value || 0);
+      const gstType = tr.querySelector('.item-gst-type').value;
       const taxRaw = tr.querySelector('.item-tax').value;
-      const { rate, isLess } = parseGstRate(taxRaw);
-      const absRate = Math.abs(rate);
+      const { absRate, isLess } = parseGstRate(taxRaw, gstType);
 
       const discFactor = 1 - (disc / 100);
       const taxFactor = isLess ? 1 : (1 + absRate / 100);
@@ -4456,6 +4632,7 @@
         tr.querySelector('.item-qty').value = 1;
         tr.querySelector('.item-price').value = 0;
         tr.querySelector('.item-disc').value = 0;
+        tr.querySelector('.item-gst-type').value = '-GST';
         tr.querySelector('.item-tax').value = 0;
         tr.querySelector('.item-amt').value = '0.00';
         recalculateBill(false);
@@ -4510,36 +4687,42 @@
 
     function recalculateBill(allowAutoAddRow = false, skipAmountOverwriteRow = null, shouldSync = true) {
       const rows = [...document.getElementById('itemRowsBody').children];
-      let sumQty = 0, subtotal = 0;
+      let sumQty = 0;
+      let totalBaseAmt = 0;
+      let totalGstAmt = 0;
+      let totalGrossAmt = 0;
+      const gstLabelsSet = new Set();
 
       rows.forEach(tr => {
         const name = tr.querySelector('.item-name').value.trim();
         const qty = Number(tr.querySelector('.item-qty').value || 0);
         const price = Number(tr.querySelector('.item-price').value || 0);
         const disc = Number(tr.querySelector('.item-disc').value || 0);
+        const gstType = tr.querySelector('.item-gst-type').value;
         const taxRaw = tr.querySelector('.item-tax').value;
         const amtInput = tr.querySelector('.item-amt');
 
-        let amt = 0;
+        const baseAfterDisc = (qty * price) - ((qty * price) * disc / 100);
+        const part = calcItemGstParts(baseAfterDisc, taxRaw, gstType);
+
+        let lineAmt = part.grandAmt;
         if (tr === skipAmountOverwriteRow) {
-          amt = Number(amtInput.value || 0);
+          lineAmt = Number(amtInput.value || 0);
         } else {
-          const base = qty * price;
-          const afterDisc = base - (base * disc / 100);
-          const { rate, isLess } = parseGstRate(taxRaw);
-          const absRate = Math.abs(rate);
-          if (isLess && absRate > 0) {
-            amt = afterDisc;
-          } else {
-            amt = afterDisc + (afterDisc * absRate / 100);
-          }
-          amtInput.value = amt.toFixed(2);
+          amtInput.value = lineAmt.toFixed(2);
         }
 
-        if (name !== '' || amt > 0) {
+        if (name !== '' || lineAmt > 0) {
           sumQty += qty;
         }
-        subtotal += amt;
+
+        totalBaseAmt += part.baseAmt;
+        totalGstAmt += part.gstAmt;
+        totalGrossAmt += lineAmt;
+
+        if (part.absRate > 0) {
+          gstLabelsSet.add(formatGstLabelText(part.type, part.absRate, part.isLess));
+        }
       });
 
       if (allowAutoAddRow) {
@@ -4547,19 +4730,41 @@
       }
 
       document.getElementById('sumQty').textContent = sumQty;
-      document.getElementById('sumSub').textContent = subtotal.toFixed(2);
+      document.getElementById('sumSub').textContent = totalBaseAmt.toFixed(2);
 
-      let roundDiff = 0;
-      let baseTotal = subtotal;
-      if (document.getElementById('roundOffCheck').checked) {
-        baseTotal = Math.round(subtotal);
-        roundDiff = baseTotal - subtotal;
-      }
-      document.getElementById('roundOffAutoText').textContent = roundDiff.toFixed(2);
-
+      const roundChecked = document.getElementById('roundOffCheck').checked;
       const manualAdj = Number(document.getElementById('manualAdjInput').value || 0);
-      const finalTotal = Math.max(0, baseTotal + manualAdj);
+
+      let roundedGross = totalGrossAmt;
+      let roundDiff = 0;
+      if (roundChecked) {
+        roundedGross = Math.round(totalGrossAmt);
+        roundDiff = roundedGross - totalGrossAmt;
+      }
+
+      const finalTotal = Math.max(0, roundedGross + manualAdj);
+
+      // Adjust base/GST cleanly when round-off or manual adjustment applies
+      const scaleFactor = totalGrossAmt > 0 ? (finalTotal / totalGrossAmt) : 1;
+      const displayBaseAmt = totalGrossAmt > 0 ? (totalBaseAmt * scaleFactor) : 0;
+      const displayGstAmt = totalGrossAmt > 0 ? (totalGstAmt * scaleFactor) : 0;
+
+      const gstLabelText = gstLabelsSet.size > 0
+        ? `GST (${[...gstLabelsSet].join(', ')})`
+        : 'GST (0%)';
+
+      document.getElementById('roundOffAutoText').textContent = roundDiff.toFixed(2);
+      document.getElementById('baseTotalAmountInput').value = `₹ ${displayBaseAmt.toFixed(2)}`;
+      document.getElementById('gstBreakdownLabel').textContent = gstLabelText;
+      document.getElementById('gstBreakdownAmountInput').value = `₹ ${displayGstAmt.toFixed(2)}`;
       document.getElementById('grandTotalInput').value = finalTotal;
+
+      // Store latest breakdown on active tab for saving
+      if (saleTabs[activeTabIndex]) {
+        saleTabs[activeTabIndex].baseTotal = Math.round(displayBaseAmt * 100) / 100;
+        saleTabs[activeTabIndex].gstAmount = Math.round(displayGstAmt * 100) / 100;
+        saleTabs[activeTabIndex].gstLabel = gstLabelText;
+      }
 
       updateBalanceDisplay();
       if (shouldSync) syncActiveTabState();
@@ -4625,6 +4830,7 @@
         unit: tr.querySelector('.item-unit').value,
         price: Number(tr.querySelector('.item-price').value || 0),
         disc: Number(tr.querySelector('.item-disc').value || 0),
+        gstType: tr.querySelector('.item-gst-type').value,
         tax: tr.querySelector('.item-tax').value,
         amount: Number(tr.querySelector('.item-amt').value || 0)
       }));
@@ -4672,6 +4878,9 @@
         paymentType: paymentTypeSummary,
         roundOff: st.roundOff,
         manualAdj: st.manualAdj,
+        baseTotal: st.baseTotal ?? total,
+        gstAmount: st.gstAmount ?? 0,
+        gstLabel: st.gstLabel || 'GST (0%)',
         total,
         received: effectiveReceived,
         receivedTicked: st.receivedTicked,
