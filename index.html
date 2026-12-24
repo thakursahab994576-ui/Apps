@@ -909,6 +909,10 @@
       border-radius: 6px;
       padding: 7px 10px;
     }
+    .gst-summary-line.minus-tax {
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
     .grand-total-line {
       background: #f8fafc;
       border: 1px solid #cbd5e1;
@@ -1271,11 +1275,15 @@
                 <div class="field-group">
                   <label>GST Type & %</label>
                   <div style="display:flex; gap:6px;">
-                    <select id="stockGstType" style="width:95px;" onchange="updateStockGstPreview()">
+                    <select id="stockGstType" style="width:105px;" onchange="updateStockGstPreview()">
                       <option value="GST">GST</option>
                       <option value="IGST">IGST</option>
                       <option value="CGST">CGST</option>
                       <option value="SGST">SGST</option>
+                      <option value="GST -">GST -</option>
+                      <option value="IGST -">IGST -</option>
+                      <option value="CGST -">CGST -</option>
+                      <option value="SGST -">SGST -</option>
                     </select>
                     <input type="text" id="stockGstInput" placeholder="e.g. 5" value="0" oninput="updateStockGstPreview()" />
                   </div>
@@ -1960,7 +1968,7 @@
         </div>
       </div>
 
-      <!-- Product Items Table (No Size/Colour column; Amount = Qty * Price - Disc) -->
+      <!-- Product Items Table -->
       <div class="items-card">
         <table class="items-table">
           <thead>
@@ -1971,7 +1979,7 @@
               <th style="width:82px;">UNIT</th>
               <th style="width:106px;">PRICE/UNIT (₹)</th>
               <th style="width:80px;">DISC %</th>
-              <th style="width:136px;">GST / TAX %</th>
+              <th style="width:142px;">GST / TAX %</th>
               <th style="width:112px;">AMOUNT (₹)</th>
               <th style="width:42px;">DEL</th>
             </tr>
@@ -2022,7 +2030,7 @@
           </div>
         </div>
 
-        <!-- Right Totals: Total Amount -> Individual GST/IGST/CGST/SGST Breakdown -> Grand Total -->
+        <!-- Right Totals: Total Amount -> Individual GST/IGST/CGST/SGST (+/-) Breakdown -> Grand Total -->
         <div class="totals-box">
           <div class="total-line">
             <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
@@ -2180,8 +2188,8 @@
   </div>
 
   <script>
-    const STORAGE_BILLS = 'billing_app_bills_v13';
-    const STORAGE_CATALOG = 'billing_app_catalog_v4';
+    const STORAGE_BILLS = 'billing_app_bills_v14';
+    const STORAGE_CATALOG = 'billing_app_catalog_v5';
     const STORAGE_PERM_DESC = 'billing_app_perm_desc_v2';
     const STORAGE_BIZ_NAME = 'billing_app_biz_name_v1';
     const STORAGE_BIZ_PHONE = 'billing_app_biz_phone_v1';
@@ -2192,6 +2200,7 @@
     const STORAGE_STOCK = 'billing_app_stock_v2';
     const STORAGE_STAFF_TARGETS = 'billing_app_staff_targets_v1';
     const STORAGE_EXPENSES = 'billing_app_expenses_v1';
+    const STORAGE_UI_STATE = 'billing_app_ui_state_v1';
 
     const SUPPORT_EMAIL = 'vs4539876@gmail.com';
     const SUPPORT_WHATSAPP = '8865919649';
@@ -2231,6 +2240,13 @@
     let calcHistory = safeJsonParse(STORAGE_CALC_HIST, []);
     if (!Array.isArray(calcHistory)) calcHistory = [];
 
+    let uiState = safeJsonParse(STORAGE_UI_STATE, {
+      saleOpen: false,
+      activeNavKey: 'sale',
+      saleTabs: [],
+      activeTabIndex: 0
+    });
+
     let isEditingPermDesc = !permanentDescription;
     let isEditingBizName = !permanentBizName;
     let isEditingBizPhone = !permanentBizPhone;
@@ -2239,10 +2255,10 @@
     let activeMenuBillId = null;
     let editingBillId = null;
 
-    let saleTabs = [];
-    let activeTabIndex = 0;
+    let saleTabs = Array.isArray(uiState.saleTabs) ? uiState.saleTabs : [];
+    let activeTabIndex = Number.isInteger(uiState.activeTabIndex) ? uiState.activeTabIndex : 0;
     let isLiveClockActive = true;
-    let activeNavKey = 'sale';
+    let activeNavKey = uiState.activeNavKey || 'sale';
 
     if (!Array.isArray(catalog) || catalog.length === 0) {
       catalog = [
@@ -2252,6 +2268,24 @@
         { name: 'Hoodie', price: 1299, unit: 'PCS', gstType: 'IGST', gst: 5, purchasePrice: 750 }
       ];
       localStorage.setItem(STORAGE_CATALOG, JSON.stringify(catalog));
+    }
+
+    function isSaleScreenCurrentlyOpen() {
+      const el = document.getElementById('saleScreen');
+      return Boolean(el && el.style.display === 'block');
+    }
+
+    function persistUiState() {
+      try {
+        localStorage.setItem(STORAGE_UI_STATE, JSON.stringify({
+          saleOpen: isSaleScreenCurrentlyOpen(),
+          activeNavKey,
+          saleTabs,
+          activeTabIndex
+        }));
+      } catch (err) {
+        console.error(err);
+      }
     }
 
     function saveStorage() {
@@ -2268,10 +2302,18 @@
         localStorage.setItem(STORAGE_BIZ_EMAIL, permanentBizEmail);
         localStorage.setItem(STORAGE_TIME_MODE, timeFormatMode);
         localStorage.setItem(STORAGE_CALC_HIST, JSON.stringify(calcHistory));
+        persistUiState();
       } catch (err) {
         console.error(err);
       }
     }
+
+    window.addEventListener('beforeunload', () => {
+      if (isSaleScreenCurrentlyOpen()) {
+        syncActiveTabState(false);
+      }
+      persistUiState();
+    });
 
     /* ---------------- NAVIGATION SWITCHER ---------------- */
     function selectNavSection(sectionKey) {
@@ -2306,6 +2348,7 @@
       const targetSec = document.getElementById(targetSecId);
       if (targetSec) targetSec.classList.add('active');
 
+      persistUiState();
       renderActiveNavSection();
     }
 
@@ -2337,21 +2380,26 @@
       }
     }
 
-    /* ---------------- TAX & AMOUNT CALCULATION ----------------
-       - Item Amount = (qty * price) after discount (e.g. Qty 1 * 1000 = 1000, Qty 2 * 1000 = 2000)
-       - Tax amount for each line = lineAmount * (rate / 100)
-       - Right side shows each tax type (GST, IGST, CGST, SGST) with its rate & amount
-       - Grand Total = Total Item Amount + All Tax Amounts + Round/Adj
-    ------------------------------------------------------------ */
+    /* ---------------- TAX (+ / -) & AMOUNT CALCULATION ----------------
+       Supported tax types:
+       - Plus:  GST, IGST, CGST, SGST
+       - Minus: GST -, IGST -, CGST -, SGST -
+       If a minus type is selected (e.g. "CGST -"), tax amount is NEGATIVE even if rate is entered as "5".
+    ------------------------------------------------------------------ */
+    const VALID_TAX_TYPES = ['GST', 'IGST', 'CGST', 'SGST', 'GST -', 'IGST -', 'CGST -', 'SGST -'];
+
     function parseGstRate(rawGst, forcedType = '') {
       const str = String(rawGst ?? '').trim();
       const num = parseFloat(str);
-      const rate = !isNaN(num) ? Math.abs(num) : 0;
-      const validTypes = ['GST', 'IGST', 'CGST', 'SGST'];
-      const type = validTypes.includes(String(forcedType || '').toUpperCase())
-        ? String(forcedType).toUpperCase()
-        : 'GST';
-      return { type, rate };
+      const absRate = !isNaN(num) ? Math.abs(num) : 0;
+
+      const upper = String(forcedType || '').trim().toUpperCase();
+      const matched = VALID_TAX_TYPES.find(t => t.toUpperCase() === upper);
+      const type = matched || 'GST';
+      const isMinusType = type.endsWith(' -') || num < 0;
+      const signedRate = isMinusType ? -absRate : absRate;
+
+      return { type, absRate, signedRate, isMinusType };
     }
 
     function updateStockGstPreview() {
@@ -2364,12 +2412,12 @@
 
       const lineAmt = salePrice * qty;
       const parsed = parseGstRate(gstRaw, gstType);
-      const taxAmt = lineAmt * (parsed.rate / 100);
+      const taxAmt = lineAmt * (parsed.signedRate / 100);
       const grand = lineAmt + taxAmt;
 
       box.innerHTML = `
         <span><strong>Item Amount:</strong> ₹${lineAmt.toFixed(2)}</span>
-        <span><strong>${parsed.type} (${parsed.rate}%):</strong> ₹${taxAmt.toFixed(2)}</span>
+        <span><strong>${escapeHtml(parsed.type)} (${parsed.signedRate}%):</strong> ₹${taxAmt.toFixed(2)}</span>
         <span><strong>Grand Total:</strong> ₹${grand.toFixed(2)}</span>
       `;
     }
@@ -2399,7 +2447,7 @@
         stockItems[existingIdx].salePrice = salePrice;
         stockItems[existingIdx].mrp = mrp;
         stockItems[existingIdx].gstType = parsedGst.type;
-        stockItems[existingIdx].gst = parsedGst.rate;
+        stockItems[existingIdx].gst = parsedGst.signedRate;
         stockItems[existingIdx].unit = unit;
         if (skuBarcode) stockItems[existingIdx].skuBarcode = skuBarcode;
         if (catBrand) stockItems[existingIdx].catBrand = catBrand;
@@ -2414,7 +2462,7 @@
           salePrice,
           mrp,
           gstType: parsedGst.type,
-          gst: parsedGst.rate,
+          gst: parsedGst.signedRate,
           supplierName,
           unit,
           addedQty: qty,
@@ -2427,10 +2475,10 @@
         catalog[catIdx].price = salePrice;
         catalog[catIdx].unit = unit;
         catalog[catIdx].gstType = parsedGst.type;
-        catalog[catIdx].gst = parsedGst.rate;
+        catalog[catIdx].gst = parsedGst.signedRate;
         catalog[catIdx].purchasePrice = purchasePrice;
       } else {
-        catalog.push({ name, price: salePrice, unit, gstType: parsedGst.type, gst: parsedGst.rate, purchasePrice });
+        catalog.push({ name, price: salePrice, unit, gstType: parsedGst.type, gst: parsedGst.signedRate, purchasePrice });
       }
 
       saveStorage();
@@ -2537,7 +2585,7 @@
         const metaParts = [s.skuBarcode, s.catBrand].filter(Boolean).join(' • ') || '-';
         const priceParts = s.mrp > 0 ? `${formatINR(s.salePrice)} / MRP ₹${s.mrp}` : formatINR(s.salePrice);
         const gstParsed = parseGstRate(s.gst, s.gstType);
-        const gstBadge = `${gstParsed.type} (${gstParsed.rate}%)`;
+        const gstBadge = `${gstParsed.type} (${gstParsed.signedRate}%)`;
         return `
           <tr class="${s.isRedMark ? 'low-stock-row' : ''}">
             <td><strong>${escapeHtml(s.name)}</strong><div style="font-size:11px; color:#64748b;">${escapeHtml(s.supplierName || '')}</div></td>
@@ -3389,9 +3437,8 @@
     }
 
     function renderGstTypeOptions(selectedGstType) {
-      const types = ['GST', 'IGST', 'CGST', 'SGST'];
-      const cur = types.includes(selectedGstType) ? selectedGstType : 'GST';
-      return types.map(t => `<option value="${t}" ${cur === t ? 'selected' : ''}>${t}</option>`).join('');
+      const cur = VALID_TAX_TYPES.includes(selectedGstType) ? selectedGstType : 'GST';
+      return VALID_TAX_TYPES.map(t => `<option value="${t}" ${cur === t ? 'selected' : ''}>${t}</option>`).join('');
     }
 
     function formatINR(num) {
@@ -3493,8 +3540,7 @@
 
     setInterval(() => {
       if (!isLiveClockActive) return;
-      const saleScreen = document.getElementById('saleScreen');
-      if (!saleScreen || saleScreen.style.display === 'none') return;
+      if (!isSaleScreenCurrentlyOpen()) return;
       const timeInput = document.getElementById('billTime');
       if (!timeInput || document.activeElement === timeInput) return;
 
@@ -4121,22 +4167,32 @@
       renderCatalogList();
     }
 
-    /* ---------------- BILLING TAB SCREEN ---------------- */
+    /* ---------------- BILLING TAB SCREEN (Starts at 001 + Refresh Safe) ---------------- */
+    function formatInvoiceNumber(num) {
+      const n = Math.max(1, parseInt(num, 10) || 1);
+      return String(n).padStart(3, '0');
+    }
+
     function getNextBillNo() {
-      const billNums = bills.map(b => parseInt(b.billNo, 10)).filter(n => !isNaN(n));
-      const tabNums = saleTabs.map(t => parseInt(t.billNumber, 10)).filter(n => !isNaN(n));
-      const existingMax = billNums.length > 0 ? Math.max(...billNums) : 1000;
-      const tabMax = tabNums.length > 0 ? Math.max(...tabNums) : 1000;
-      return Math.max(existingMax, tabMax) + 1;
+      const billNums = bills
+        .map(b => parseInt(String(b.billNo || '').replace(/\D/g, ''), 10))
+        .filter(n => !isNaN(n) && n > 0 && n < 1000);
+      const tabNums = saleTabs
+        .map(t => parseInt(String(t.billNumber || '').replace(/\D/g, ''), 10))
+        .filter(n => !isNaN(n) && n > 0 && n < 1000);
+      const existingMax = billNums.length > 0 ? Math.max(...billNums) : 0;
+      const tabMax = tabNums.length > 0 ? Math.max(...tabNums) : 0;
+      return formatInvoiceNumber(Math.max(existingMax, tabMax) + 1);
     }
 
     function createBlankTabState(customBillNo) {
+      const formattedNo = formatInvoiceNumber(customBillNo || getNextBillNo());
       return {
-        tabLabel: `Bill #${customBillNo}`,
+        tabLabel: `Bill #${formattedNo}`,
         partyName: '',
         partyPhone: '',
         staffName: '',
-        billNumber: String(customBillNo),
+        billNumber: formattedNo,
         billDate: todayISO(),
         billTime: currentTimeHHMMSS(),
         isLiveClock: true,
@@ -4157,11 +4213,13 @@
       saleEl.style.display = 'block';
       saleEl.scrollTop = 0;
       window.scrollTo(0, 0);
+      persistUiState();
     }
 
     function hideBillingTabOverlayAndReturn() {
       document.getElementById('saleScreen').style.display = 'none';
       document.getElementById('dashboardScreen').style.display = 'flex';
+      persistUiState();
       renderActiveNavSection();
       window.scrollTo(0, 0);
     }
@@ -4189,6 +4247,7 @@
       activeTabIndex = saleTabs.length - 1;
       renderSaleTabsBar();
       loadTabIntoForm(activeTabIndex);
+      persistUiState();
     }
 
     function switchSaleTab(idx) {
@@ -4196,6 +4255,7 @@
       activeTabIndex = idx;
       renderSaleTabsBar();
       loadTabIntoForm(activeTabIndex);
+      persistUiState();
     }
 
     function closeSaleTab(e, idx) {
@@ -4210,6 +4270,7 @@
       if (activeTabIndex >= saleTabs.length) activeTabIndex = saleTabs.length - 1;
       renderSaleTabsBar();
       loadTabIntoForm(activeTabIndex);
+      persistUiState();
     }
 
     function renderSaleTabsBar() {
@@ -4287,7 +4348,7 @@
       updateRegularCustomerIndicator();
 
       document.getElementById('staffName').value = st.staffName || '';
-      document.getElementById('billNumber').value = st.billNumber || String(getNextBillNo());
+      document.getElementById('billNumber').value = st.billNumber || getNextBillNo();
       document.getElementById('billDate').value = st.billDate || todayISO();
       document.getElementById('billTime').value = st.billTime || currentTimeHHMMSS();
       updateTimeModeButtonsUI();
@@ -4604,7 +4665,6 @@
       let totalItemAmt = 0;
       let totalTaxAmt = 0;
 
-      // Group tax amounts by tax type (e.g. GST, IGST, CGST, SGST)
       const taxGroups = new Map();
 
       rows.forEach(tr => {
@@ -4632,13 +4692,13 @@
         totalItemAmt += lineAmt;
 
         const parsed = parseGstRate(taxRaw, gstType);
-        const rowTaxAmt = lineAmt * (parsed.rate / 100);
+        const rowTaxAmt = lineAmt * (parsed.signedRate / 100);
         totalTaxAmt += rowTaxAmt;
 
-        if (parsed.rate > 0 || rowTaxAmt > 0) {
+        if (parsed.absRate > 0 || rowTaxAmt !== 0) {
           const prev = taxGroups.get(parsed.type) || { type: parsed.type, amount: 0, rates: new Set() };
           prev.amount += rowTaxAmt;
-          if (parsed.rate > 0) prev.rates.add(parsed.rate);
+          if (parsed.absRate > 0) prev.rates.add(parsed.signedRate);
           taxGroups.set(parsed.type, prev);
         }
       });
@@ -4650,7 +4710,6 @@
       document.getElementById('sumQty').textContent = sumQty;
       document.getElementById('sumSub').textContent = totalItemAmt.toFixed(2);
 
-      // Render individual GST / IGST / CGST / SGST lines on right side
       const gstContainer = document.getElementById('gstBreakdownContainer');
       const taxBreakdownList = [];
 
@@ -4666,11 +4725,12 @@
         gstContainer.innerHTML = [...taxGroups.values()].map(g => {
           const ratesArr = [...g.rates];
           const label = ratesArr.length > 0 ? `${g.type} (${ratesArr.map(r => `${r}%`).join(', ')})` : g.type;
+          const isNeg = g.amount < 0;
           taxBreakdownList.push({ label, amount: Math.round(g.amount * 100) / 100 });
           return `
-            <div class="total-line gst-summary-line">
-              <strong style="color:#1e3a8a;">${escapeHtml(label)}</strong>
-              <input type="text" readonly value="₹ ${g.amount.toFixed(2)}" style="background:#fff; color:#1d4ed8;" />
+            <div class="total-line gst-summary-line ${isNeg ? 'minus-tax' : ''}">
+              <strong style="color:${isNeg ? '#b91c1c' : '#1e3a8a'};">${escapeHtml(label)}</strong>
+              <input type="text" readonly value="₹ ${g.amount.toFixed(2)}" style="background:#fff; color:${isNeg ? '#dc2626' : '#1d4ed8'};" />
             </div>
           `;
         }).join('');
@@ -4739,7 +4799,7 @@
       document.getElementById('partyBalHint').textContent = `BAL: ${formatINR(balance)}`;
     }
 
-    function syncActiveTabState() {
+    function syncActiveTabState(refreshTabsBar = true) {
       const st = saleTabs[activeTabIndex];
       if (!st) return;
 
@@ -4770,7 +4830,8 @@
 
       st.payments = readPaymentsFromDOM();
       st.extraDescriptions = [...document.querySelectorAll('.extra-desc-input')].map(i => i.value.trim()).filter(Boolean);
-      renderSaleTabsBar();
+      if (refreshTabsBar) renderSaleTabsBar();
+      persistUiState();
     }
 
     function saveBill(shouldPrint) {
@@ -4780,7 +4841,7 @@
       const partyName = (st.partyName || '').trim();
       const staffName = (st.staffName || '').trim();
       const phone = (st.partyPhone || '').trim();
-      const billNo = (st.billNumber || '').trim();
+      const billNo = (st.billNumber || '').trim() || getNextBillNo();
       const date = st.billDate || todayISO();
       const time = isLiveClockActive ? currentTimeHHMMSS() : (st.billTime || currentTimeHHMMSS());
       const total = Number(document.getElementById('grandTotalInput').value || 0);
@@ -4845,6 +4906,7 @@
         }
         renderSaleTabsBar();
         loadTabIntoForm(activeTabIndex);
+        persistUiState();
         if (shouldPrint) setTimeout(() => printSingleBill(savedId), 200);
       } else {
         saleTabs = [];
@@ -4858,13 +4920,22 @@
       document.getElementById(id).style.display = 'none';
     }
 
-    // Init
+    // Init & Restore Refresh-Safe State
     refreshDatalists();
     renderPermanentBusinessHeaderUI();
     updateTimeModeButtonsUI();
     updateStockGstPreview();
     renderCalcHistory();
-    renderDashboard();
+
+    if (uiState.saleOpen && Array.isArray(saleTabs) && saleTabs.length > 0) {
+      if (activeTabIndex < 0 || activeTabIndex >= saleTabs.length) activeTabIndex = 0;
+      document.getElementById('dashboardScreen').style.display = 'none';
+      showBillingTabOverlay();
+      renderSaleTabsBar();
+      loadTabIntoForm(activeTabIndex);
+    } else {
+      selectNavSection(activeNavKey || 'sale');
+    }
   </script>
 </body>
 </html>
