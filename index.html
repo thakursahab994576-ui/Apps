@@ -234,61 +234,195 @@
     .otp-timer-row { text-align: center; font-size: 13px; color: #475569; margin-bottom: 18px; }
     .otp-timer-badge { font-weight: 800; color: #dc2626; font-variant-numeric: tabular-nums; }
 
-    /* Google Account & Business Setup Modal */
-    .google-modal-backdrop {
+    /* ================= GOOGLE ACCOUNT CHOOSER & POST-LOGIN DETAILS ================= */
+    .google-flow-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.65);
+      background: #111827;
       z-index: 10000;
+      overflow-y: auto;
+      padding: 20px 14px;
+    }
+    .google-flow-backdrop.open {
+      display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
     }
-    .google-modal-backdrop.open { display: flex; }
-    .google-modal-card {
+    .g-chooser-card {
       width: 100%;
-      max-width: 440px;
-      background: #fff;
-      border-radius: 14px;
-      padding: 22px;
-      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.35);
-      max-height: 92vh;
-      overflow-y: auto;
+      max-width: 430px;
+      background: #18191c;
+      color: #e8eaed;
+      border: 1px solid #303134;
+      border-radius: 18px;
+      padding: 24px 20px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
     }
-    .google-modal-head {
+    .g-top-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 12px;
+      margin-bottom: 18px;
     }
-    .google-account-choice {
+    .g-top-brand {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 9px;
-      margin-bottom: 8px;
-      cursor: pointer;
-      background: #f8fafc;
-    }
-    .google-account-choice:hover, .google-account-choice.selected {
-      border-color: #2563eb;
-      background: #eff6ff;
-    }
-    .google-acc-avatar {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: #1d4ed8;
-      color: #fff;
-      font-weight: 800;
+      gap: 8px;
       font-size: 13px;
+      font-weight: 600;
+      color: #e8eaed;
+    }
+    .g-close-btn {
+      background: #28292d;
+      color: #e8eaed;
+      border: 1px solid #3c4043;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .g-heading {
+      text-align: center;
+      font-size: 24px;
+      font-weight: 500;
+      color: #f1f3f4;
+      margin-bottom: 6px;
+    }
+    .g-sub {
+      text-align: center;
+      font-size: 13px;
+      color: #9aa0a6;
+      margin-bottom: 20px;
+    }
+    .g-account-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 10px;
+      border-bottom: 1px solid #2c2e33;
+      cursor: pointer;
+      border-radius: 10px;
+      transition: background 0.14s;
+    }
+    .g-account-row:hover { background: #232529; }
+    .g-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+      color: #fff;
       flex-shrink: 0;
+    }
+    .g-acc-meta { min-width: 0; flex: 1; }
+    .g-acc-name { font-size: 14px; font-weight: 600; color: #e8eaed; }
+    .g-acc-email { font-size: 12px; color: #9aa0a6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .g-use-other-input-box {
+      margin-top: 12px;
+      padding: 12px;
+      background: #202124;
+      border: 1px solid #3c4043;
+      border-radius: 10px;
+      display: none;
+    }
+    .g-use-other-input-box.open { display: block; }
+    .g-use-other-input-box input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid #5f6368;
+      background: #18191c;
+      color: #fff;
+      font-size: 13px;
+      margin-bottom: 8px;
+      outline: none;
+    }
+    .g-consent-box { display: none; }
+    .g-consent-box.open { display: block; }
+    .g-consent-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #202124;
+      border: 1px solid #3c4043;
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      color: #e8eaed;
+      margin: 0 auto 16px;
+    }
+    .g-consent-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .g-btn-secondary {
+      background: transparent;
+      color: #8ab4f8;
+      border: 1px solid #3c4043;
+      border-radius: 20px;
+      padding: 8px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .g-btn-primary {
+      background: #8ab4f8;
+      color: #202124;
+      border: none;
+      border-radius: 20px;
+      padding: 8px 20px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .g-processing-box {
+      display: none;
+      text-align: center;
+      padding: 36px 14px;
+    }
+    .g-processing-box.open { display: block; }
+    .g-spinner {
+      width: 36px;
+      height: 36px;
+      border: 3px solid #303134;
+      border-top-color: #8ab4f8;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      animation: spinLoader 0.8s linear infinite;
+    }
+    @keyframes spinLoader { to { transform: rotate(360deg); } }
+
+    /* Step 2: Post-Login Business Details Card (Light Theme) */
+    .g-details-card {
+      display: none;
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 18px;
+      padding: 26px 24px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
+    }
+    .g-details-card.open { display: block; }
+    .g-signed-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      padding: 4px 10px;
+      border-radius: 14px;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 12px;
     }
 
     /* ================= DASHBOARD SHELL ================= */
@@ -309,11 +443,7 @@
       justify-content: space-between;
       gap: 12px;
     }
-    .sidenav-top-group {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
+    .sidenav-top-group { display: flex; flex-direction: column; gap: 4px; }
     .sidenav-heading {
       font-size: 11px;
       font-weight: 800;
@@ -353,7 +483,7 @@
     .sidenav-btn.active .sidenav-badge { background: #dbeafe; color: #1e40af; }
     .sidenav-badge.alert-red { background: #fee2e2; color: #dc2626; }
 
-    /* Bottom Profile + Logout inside Left Sidenav */
+    /* Bottom Profile Icon + Logout inside Left Sidenav */
     .sidenav-bottom-profile {
       border-top: 1px solid #e5e7eb;
       padding-top: 10px;
@@ -698,7 +828,6 @@
 <!-- ================= AUTH / LOGIN SCREEN ================= -->
 <div id="authScreen">
   <div class="auth-wrapper">
-    <!-- Left Branding Panel -->
     <div class="auth-brand-panel">
       <div class="auth-logo-row">
         <div class="auth-logo-icon">SP</div>
@@ -722,7 +851,6 @@
       <div class="auth-brand-footer">© 2026 Showroom Pro • All Rights Reserved</div>
     </div>
 
-    <!-- Right Form Panel -->
     <div class="auth-form-panel">
       <div class="mobile-brand-header">
         <div class="auth-logo-icon" style="width:38px;height:38px;font-size:17px;">SP</div>
@@ -739,7 +867,7 @@
         <div class="auth-title">Welcome Back</div>
         <div class="auth-subtitle">Sign in to access your showroom dashboard</div>
 
-        <button type="button" class="auth-google-btn" onclick="openGoogleAccountModal()">
+        <button type="button" class="auth-google-btn" onclick="startGoogleLoginFlow()">
           <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
           Continue with Google
         </button>
@@ -882,55 +1010,122 @@
   </div>
 </div>
 
-<!-- ================= GOOGLE ACCOUNT & BUSINESS DETAILS MODAL ================= -->
-<div id="googleAccountModal" class="google-modal-backdrop">
-  <div class="google-modal-card">
-    <div class="google-modal-head">
-      <div>
-        <div style="font-size:16px;font-weight:800;color:#0f172a;">Choose Google Account & Business Details</div>
-        <div style="font-size:12px;color:#64748b;">Select which Gmail to use and enter your showroom details</div>
+<!-- ================= GOOGLE ACCOUNT PICKER -> CONSENT -> POST-LOGIN BUSINESS DETAILS ================= -->
+<div id="googleFlowOverlay" class="google-flow-backdrop">
+  <!-- Phase 1A: Choose an account -->
+  <div id="gChooserPanel" class="g-chooser-card">
+    <div class="g-top-bar">
+      <div class="g-top-brand">
+        <span>G</span>
+        <span>Sign in with Google</span>
       </div>
-      <button type="button" class="btn btn-outline btn-sm" onclick="closeGoogleAccountModal()">✕</button>
+      <button type="button" class="g-close-btn" onclick="closeGoogleFlow()">✕</button>
     </div>
 
-    <form onsubmit="completeGoogleLoginWithDetails(event)">
+    <div class="g-heading">Choose an account</div>
+    <div class="g-sub">to continue to <strong>Showroom Pro</strong></div>
+
+    <div class="g-account-row" onclick="selectGoogleAccount('Thakur Boy', 'thakurboy4539876@gmail.com', '#7e57c2')">
+      <div class="g-avatar" style="background:#7e57c2;">T</div>
+      <div class="g-acc-meta">
+        <div class="g-acc-name">Thakur Boy</div>
+        <div class="g-acc-email">thakurboy4539876@gmail.com</div>
+      </div>
+    </div>
+
+    <div class="g-account-row" onclick="selectGoogleAccount('Sanjeev Thakur', 'sanjeevthakur4539876@gmail.com', '#0288d1')">
+      <div class="g-avatar" style="background:#0288d1;">S</div>
+      <div class="g-acc-meta">
+        <div class="g-acc-name">Sanjeev Thakur</div>
+        <div class="g-acc-email">sanjeevthakur4539876@gmail.com</div>
+      </div>
+    </div>
+
+    <div class="g-account-row" onclick="selectGoogleAccount('Thakur Sahab', 'thakursahab994576@gmail.com', '#00796b')">
+      <div class="g-avatar" style="background:#00796b;">T</div>
+      <div class="g-acc-meta">
+        <div class="g-acc-name">Thakur Sahab</div>
+        <div class="g-acc-email">thakursahab994576@gmail.com</div>
+      </div>
+    </div>
+
+    <div class="g-account-row" onclick="selectGoogleAccount('Sanjeev Thakur', 'vs4539876@gmail.com', '#8e24aa')">
+      <div class="g-avatar" style="background:#8e24aa;">S</div>
+      <div class="g-acc-meta">
+        <div class="g-acc-name">Sanjeev Thakur</div>
+        <div class="g-acc-email">vs4539876@gmail.com</div>
+      </div>
+    </div>
+
+    <div class="g-account-row" onclick="toggleCustomGoogleInput()">
+      <div class="g-avatar" style="background:#3c4043;">+</div>
+      <div class="g-acc-meta">
+        <div class="g-acc-name">Use another account</div>
+        <div class="g-acc-email">Enter any Gmail address</div>
+      </div>
+    </div>
+
+    <div id="gCustomAccountBox" class="g-use-other-input-box">
+      <input type="email" id="gCustomEmailInput" placeholder="Enter your Gmail address" />
+      <input type="text" id="gCustomNameInput" placeholder="Your Full Name (optional)" />
+      <button type="button" class="g-btn-primary" style="width:100%;" onclick="submitCustomGoogleAccount()">Next</button>
+    </div>
+  </div>
+
+  <!-- Phase 1B: Consent & Processing -->
+  <div id="gConsentPanel" class="g-chooser-card g-consent-box">
+    <div class="g-top-bar">
+      <div class="g-top-brand">
+        <span>G</span>
+        <span>Sign in with Google</span>
+      </div>
+      <button type="button" class="g-close-btn" onclick="closeGoogleFlow()">✕</button>
+    </div>
+
+    <div id="gConsentContent">
+      <div class="g-heading" style="font-size:21px;">Sign in to Showroom Pro</div>
+      <div style="text-align:center;margin-top:8px;">
+        <div class="g-consent-chip">
+          <span id="gConsentAvatar" class="g-avatar" style="width:22px;height:22px;font-size:11px;background:#8e24aa;">S</span>
+          <span id="gConsentEmailText">vs4539876@gmail.com</span>
+        </div>
+      </div>
+      <p style="font-size:12.5px;color:#bdc1c6;line-height:1.55;text-align:center;">
+        Google will share your name and email address with <strong>Showroom Pro</strong> so your account is created before business setup.
+      </p>
+      <div class="g-consent-actions">
+        <button type="button" class="g-btn-secondary" onclick="backToGoogleChooser()">Back</button>
+        <button type="button" class="g-btn-primary" onclick="confirmGoogleConsent()">Continue</button>
+      </div>
+    </div>
+
+    <div id="gProcessingBox" class="g-processing-box">
+      <div class="g-spinner"></div>
+      <div style="font-size:15px;font-weight:600;color:#e8eaed;">Processing your request...</div>
+      <div style="font-size:12px;color:#9aa0a6;margin-top:4px;">Signing in with Google account</div>
+    </div>
+  </div>
+
+  <!-- Phase 2: Post-Login Business Details (After Google ID is created) -->
+  <div id="gBusinessDetailsCard" class="g-details-card">
+    <div class="g-signed-badge">✓ Google ID Linked: <span id="gLinkedEmailBadge"></span></div>
+    <div class="auth-title">Tell us about your business</div>
+    <div class="auth-subtitle">Complete your showroom details to open your dashboard</div>
+
+    <form onsubmit="saveGoogleBusinessDetails(event)">
       <div class="auth-field">
-        <label>Select Saved Gmail Account</label>
-        <div class="google-account-choice selected" onclick="selectPresetGoogleAccount('Vipin Singh', 'vipin.showroom@gmail.com', this)">
-          <div class="google-acc-avatar">VS</div>
-          <div>
-            <div style="font-size:13px;font-weight:700;color:#0f172a;">Vipin Singh</div>
-            <div style="font-size:11.5px;color:#475569;">vipin.showroom@gmail.com</div>
-          </div>
-        </div>
-        <div class="google-account-choice" onclick="selectPresetGoogleAccount('Showroom Admin', 'admin.showroompro@gmail.com', this)">
-          <div class="google-acc-avatar" style="background:#0f766e;">SA</div>
-          <div>
-            <div style="font-size:13px;font-weight:700;color:#0f172a;">Showroom Admin</div>
-            <div style="font-size:11.5px;color:#475569;">admin.showroompro@gmail.com</div>
-          </div>
-        </div>
+        <label for="bizDetailName">Business Name</label>
+        <input type="text" id="bizDetailName" placeholder="e.g. Royal Showroom & Auto" required />
       </div>
 
       <div class="auth-field">
-        <label for="gSelectedGmail">Selected / Custom Gmail ID</label>
-        <input type="email" id="gSelectedGmail" value="vipin.showroom@gmail.com" required />
+        <label for="bizDetailNumber">Business Number</label>
+        <input type="tel" id="bizDetailNumber" placeholder="e.g. 9876543210" required />
       </div>
 
       <div class="auth-field">
-        <label for="gBusinessName">Business / Showroom Name</label>
-        <input type="text" id="gBusinessName" placeholder="e.g. Royal Motors & Electronics" required />
-      </div>
-
-      <div class="auth-grid-2">
-        <div class="auth-field">
-          <label for="gBusinessPhone">Business Number</label>
-          <input type="tel" id="gBusinessPhone" placeholder="e.g. 9876543210" required />
-        </div>
-        <div class="auth-field">
-          <label for="gBusinessEmail">Business Email ID</label>
-          <input type="email" id="gBusinessEmail" placeholder="e.g. info@myshowroom.com" required />
-        </div>
+        <label for="bizDetailEmail">Business Email ID</label>
+        <input type="email" id="bizDetailEmail" placeholder="e.g. business@showroom.com" required />
       </div>
 
       <button type="submit" class="auth-submit-btn" style="margin-top:6px;">Continue to Dashboard</button>
@@ -1286,14 +1481,14 @@
 </div>
 
 <script>
-  /* ================= AUTH / LOGIN LOGIC ================= */
+  /* ================= AUTH & 2-STEP GOOGLE LOGIN FLOW ================= */
   let generatedOtp = null;
   let otpTimerInterval = null;
   let otpSecondsLeft = 60;
   let otpPurpose = 'signup';
   let pendingUser = null;
   let uploadedPhotoData = '';
-  let selectedGoogleName = 'Vipin Singh';
+  let tempGoogleAccount = null;
 
   function showAuthAlert(msg, type = 'info') {
     const el = document.getElementById('authAlert');
@@ -1333,6 +1528,98 @@
       document.getElementById('signupPhotoPreview').innerHTML = `<img src="${uploadedPhotoData}" alt="Profile">`;
     };
     reader.readAsDataURL(file);
+  }
+
+  /* Step 1: Open Google Account Chooser */
+  function startGoogleLoginFlow() {
+    clearAuthAlert();
+    tempGoogleAccount = null;
+    document.getElementById('gChooserPanel').style.display = 'block';
+    document.getElementById('gConsentPanel').classList.remove('open');
+    document.getElementById('gConsentContent').style.display = 'block';
+    document.getElementById('gProcessingBox').classList.remove('open');
+    document.getElementById('gBusinessDetailsCard').classList.remove('open');
+    document.getElementById('gCustomAccountBox').classList.remove('open');
+    document.getElementById('googleFlowOverlay').classList.add('open');
+  }
+
+  function closeGoogleFlow() {
+    document.getElementById('googleFlowOverlay').classList.remove('open');
+  }
+
+  function toggleCustomGoogleInput() {
+    document.getElementById('gCustomAccountBox').classList.toggle('open');
+    document.getElementById('gCustomEmailInput').focus();
+  }
+
+  function submitCustomGoogleAccount() {
+    const email = document.getElementById('gCustomEmailInput').value.trim().toLowerCase();
+    if (!email || !email.includes('@')) return;
+    const customName = document.getElementById('gCustomNameInput').value.trim() || email.split('@')[0];
+    selectGoogleAccount(customName, email, '#1a73e8');
+  }
+
+  function selectGoogleAccount(name, email, color) {
+    tempGoogleAccount = { name, email, color };
+    document.getElementById('gChooserPanel').style.display = 'none';
+    document.getElementById('gConsentPanel').classList.add('open');
+    document.getElementById('gConsentContent').style.display = 'block';
+    document.getElementById('gProcessingBox').classList.remove('open');
+
+    const av = document.getElementById('gConsentAvatar');
+    av.textContent = (name || 'G').charAt(0).toUpperCase();
+    av.style.background = color || '#1a73e8';
+    document.getElementById('gConsentEmailText').textContent = email;
+  }
+
+  function backToGoogleChooser() {
+    document.getElementById('gConsentPanel').classList.remove('open');
+    document.getElementById('gChooserPanel').style.display = 'block';
+  }
+
+  /* Step 1B: Create Google ID first, then open Post-Login Business Details Screen */
+  function confirmGoogleConsent() {
+    if (!tempGoogleAccount) return;
+    document.getElementById('gConsentContent').style.display = 'none';
+    document.getElementById('gProcessingBox').classList.add('open');
+
+    setTimeout(() => {
+      // Google account ID is now created/linked before asking business details
+      const createdGoogleProfile = {
+        name: tempGoogleAccount.name,
+        email: tempGoogleAccount.email,
+        provider: 'google',
+        business: '',
+        phone: '',
+        bizEmail: tempGoogleAccount.email,
+        photo: ''
+      };
+      localStorage.setItem('sp_active_user', JSON.stringify(createdGoogleProfile));
+
+      document.getElementById('gConsentPanel').classList.remove('open');
+      document.getElementById('gLinkedEmailBadge').textContent = tempGoogleAccount.email;
+      document.getElementById('bizDetailEmail').value = tempGoogleAccount.email;
+      document.getElementById('gBusinessDetailsCard').classList.add('open');
+    }, 650);
+  }
+
+  /* Step 2: Save Business Name, Business Number, Business Email ID -> Open Dashboard */
+  function saveGoogleBusinessDetails(e) {
+    e.preventDefault();
+    const bizName = document.getElementById('bizDetailName').value.trim();
+    const bizPhone = document.getElementById('bizDetailNumber').value.trim();
+    const bizEmail = document.getElementById('bizDetailEmail').value.trim().toLowerCase();
+
+    const existing = JSON.parse(localStorage.getItem('sp_active_user') || '{}');
+    const updatedUser = {
+      ...existing,
+      business: bizName,
+      phone: bizPhone,
+      bizEmail: bizEmail
+    };
+    localStorage.setItem('sp_active_user', JSON.stringify(updatedUser));
+    closeGoogleFlow();
+    openDashboard(updatedUser);
   }
 
   function startOtpTimer() {
@@ -1386,39 +1673,6 @@
       if (e.key === 'Backspace' && !input.value && idx > 0) all[idx - 1].focus();
     });
   });
-
-  function openGoogleAccountModal() {
-    clearAuthAlert();
-    document.getElementById('googleAccountModal').classList.add('open');
-  }
-  function closeGoogleAccountModal() {
-    document.getElementById('googleAccountModal').classList.remove('open');
-  }
-  function selectPresetGoogleAccount(name, email, cardEl) {
-    selectedGoogleName = name;
-    document.getElementById('gSelectedGmail').value = email;
-    document.querySelectorAll('.google-account-choice').forEach(el => el.classList.remove('selected'));
-    if (cardEl) cardEl.classList.add('selected');
-  }
-  function completeGoogleLoginWithDetails(e) {
-    e.preventDefault();
-    const gmail = document.getElementById('gSelectedGmail').value.trim().toLowerCase();
-    const business = document.getElementById('gBusinessName').value.trim();
-    const phone = document.getElementById('gBusinessPhone').value.trim();
-    const bizEmail = document.getElementById('gBusinessEmail').value.trim().toLowerCase();
-
-    const gUser = {
-      name: selectedGoogleName || gmail.split('@')[0],
-      email: gmail,
-      business,
-      phone,
-      bizEmail,
-      photo: ''
-    };
-    localStorage.setItem('sp_active_user', JSON.stringify(gUser));
-    closeGoogleAccountModal();
-    openDashboard(gUser);
-  }
 
   function openDashboard(user) {
     document.getElementById('authScreen').style.display = 'none';
@@ -1715,9 +1969,9 @@
       document.getElementById('loginEmail').value = savedEmail;
       document.getElementById('rememberMe').checked = true;
     }
-    const activeUser = localStorage.getItem('sp_active_user');
-    if (activeUser) {
-      openDashboard(JSON.parse(activeUser));
+    const activeUser = JSON.parse(localStorage.getItem('sp_active_user') || 'null');
+    if (activeUser && activeUser.business) {
+      openDashboard(activeUser);
     }
   })();
 </script>
