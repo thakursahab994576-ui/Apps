@@ -41,6 +41,11 @@
       padding: 12px;
       margin-bottom: 8px;
     }
+    .nav-profile-card.owner-card {
+      background: linear-gradient(180deg, #fffbeb 0%, #fef9c3 100%);
+      border-color: #f59e0b;
+      box-shadow: 0 4px 14px rgba(217, 119, 6, 0.14);
+    }
     .nav-profile-top {
       display: flex;
       align-items: center;
@@ -65,6 +70,10 @@
       font-size: 20px;
       font-weight: 800;
       overflow: hidden;
+    }
+    .nav-avatar-circle.owner-ring {
+      border-color: #d97706;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35);
     }
     .nav-avatar-circle img {
       width: 100%;
@@ -96,6 +105,12 @@
       min-width: 0;
       flex: 1;
     }
+    .nav-profile-biz-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
     .nav-profile-biz {
       font-size: 13.5px;
       font-weight: 800;
@@ -104,11 +119,50 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .owner-tag-pill {
+      display: none;
+      align-items: center;
+      gap: 3px;
+      background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+      color: #1f1300;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.3px;
+      box-shadow: 0 1px 4px rgba(180, 83, 9, 0.28);
+    }
+    .owner-tag-pill.visible {
+      display: inline-flex;
+    }
     .nav-profile-email {
       font-size: 11px;
       color: #475569;
       word-break: break-all;
       margin-top: 2px;
+    }
+    .owner-crown-btn {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      margin-top: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #f59e0b;
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      color: #78350f;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(217, 119, 6, 0.18);
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+    .owner-crown-btn.visible {
+      display: inline-flex;
+    }
+    .owner-crown-btn:hover {
+      transform: translateY(-1px);
+      background: linear-gradient(135deg, #fde68a 0%, #fbbf24 100%);
     }
     .nav-profile-details {
       margin-top: 9px;
@@ -130,7 +184,27 @@
       display: flex;
       gap: 6px;
     }
-    /* Topbar Circular Profile Toggle Button */
+    /* Topbar Circular Profile Toggle Button + Golden King Taj */
+    .top-profile-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .top-owner-taj {
+      display: none;
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+      z-index: 5;
+      filter: drop-shadow(0 2px 3px rgba(180, 83, 9, 0.45));
+    }
+    .top-owner-taj.visible {
+      display: block;
+    }
     .top-profile-btn {
       width: 38px;
       height: 38px;
@@ -149,9 +223,18 @@
       flex-shrink: 0;
       transition: transform 0.14s ease, box-shadow 0.14s ease;
     }
+    .top-profile-btn.owner-ring {
+      border: 2.5px solid #eab308;
+      background: linear-gradient(135deg, #fef9c3 0%, #fde047 100%);
+      color: #78350f;
+      box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.25);
+    }
     .top-profile-btn:hover {
       transform: scale(1.04);
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+    }
+    .top-profile-btn.owner-ring:hover {
+      box-shadow: 0 0 0 4px rgba(234, 179, 8, 0.35);
     }
     .top-profile-btn img {
       width: 100%;
@@ -1095,9 +1178,17 @@
   <div id="dashboardScreen">
     <div class="topbar no-print">
       <div class="brand-group">
-        <button type="button" id="topProfileToggleBtn" class="top-profile-btn" title="Open / Close Navigation & Profile" onclick="toggleNavDrawer()">
-          <span id="topProfileFallback">👤</span>
-        </button>
+        <div class="top-profile-wrap">
+          <svg id="topOwnerTaj" class="top-owner-taj" width="24" height="15" viewBox="0 0 36 22" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M3 18 L6 6 L12.5 12.5 L18 3 L23.5 12.5 L30 6 L33 18 Z" fill="#facc15" stroke="#b45309" stroke-width="1.8" stroke-linejoin="round" />
+            <circle cx="18" cy="2.5" r="2" fill="#fef08a" stroke="#b45309" stroke-width="1.2" />
+            <circle cx="6" cy="5.5" r="1.6" fill="#ef4444" />
+            <circle cx="30" cy="5.5" r="1.6" fill="#2563eb" />
+          </svg>
+          <button type="button" id="topProfileToggleBtn" class="top-profile-btn" title="Open / Close Navigation & Profile" onclick="toggleNavDrawer()">
+            <span id="topProfileFallback">👤</span>
+          </button>
+        </div>
         <div class="brand">SHOWROOM BILL</div>
       </div>
       <div class="search-box">
@@ -1126,15 +1217,19 @@
     <div class="dash-main-shell">
       <!-- Left Navigation Bar (Profile Card + Sections) -->
       <aside id="leftSidenav" class="left-sidenav no-print">
-        <div class="nav-profile-card">
+        <div id="navProfileCard" class="nav-profile-card">
           <div class="nav-profile-top">
             <div class="nav-avatar-wrap">
               <div id="navAvatarCircle" class="nav-avatar-circle">👤</div>
               <button type="button" class="nav-avatar-plus-btn" title="Gallery se photo lagayein" onclick="triggerProfilePhotoUpload()">+</button>
             </div>
             <div class="nav-profile-meta">
-              <div id="navProfileBizName" class="nav-profile-biz">Guest Showroom</div>
+              <div class="nav-profile-biz-row">
+                <div id="navProfileBizName" class="nav-profile-biz">Guest Showroom</div>
+                <span id="navOwnerBadge" class="owner-tag-pill">👑 OWNER</span>
+              </div>
               <div id="navProfileEmail" class="nav-profile-email">Not logged in</div>
+              <button type="button" id="navOwnerCrownBtn" class="owner-crown-btn" onclick="selectNavSection('partner')">👑 Owner</button>
             </div>
           </div>
           <div class="nav-profile-details">
@@ -1790,7 +1885,7 @@
       localStorage.setItem(STORAGE_CATALOG, JSON.stringify(catalog));
     }
 
-    /* ---------------- NAVIGATION DRAWER & PROFILE PHOTO ---------------- */
+    /* ---------------- NAVIGATION DRAWER, OWNER CROWN & PROFILE PHOTO ---------------- */
     function applyNavDrawerState() { const aside = document.getElementById('leftSidenav'); if (aside) aside.classList.toggle('drawer-closed', !navDrawerOpen); }
     function toggleNavDrawer() { navDrawerOpen = !navDrawerOpen; applyNavDrawerState(); }
     function triggerProfilePhotoUpload() { const inp = document.getElementById('navProfilePhotoInput'); if (inp) inp.click(); }
@@ -1805,6 +1900,22 @@
       };
       reader.readAsDataURL(file);
       event.target.value = '';
+    }
+    function applyOwnerProfileUI() {
+      const ownerActive = isOwnerLoggedIn();
+      const topTaj = document.getElementById('topOwnerTaj');
+      const topBtn = document.getElementById('topProfileToggleBtn');
+      const navCard = document.getElementById('navProfileCard');
+      const navAvatar = document.getElementById('navAvatarCircle');
+      const ownerBadge = document.getElementById('navOwnerBadge');
+      const ownerCrownBtn = document.getElementById('navOwnerCrownBtn');
+
+      if (topTaj) topTaj.classList.toggle('visible', ownerActive);
+      if (topBtn) topBtn.classList.toggle('owner-ring', ownerActive);
+      if (navCard) navCard.classList.toggle('owner-card', ownerActive);
+      if (navAvatar) navAvatar.classList.toggle('owner-ring', ownerActive);
+      if (ownerBadge) ownerBadge.classList.toggle('visible', ownerActive);
+      if (ownerCrownBtn) ownerCrownBtn.classList.toggle('visible', ownerActive);
     }
     function renderNavProfileCard() {
       const bizName = permanentBizName || currentUser?.businessName || 'Guest Showroom';
@@ -1829,6 +1940,7 @@
         if (navAvatar) navAvatar.textContent = initial;
         if (topBtn) topBtn.innerHTML = `<span id="topProfileFallback">${escapeHtml(initial)}</span>`;
       }
+      applyOwnerProfileUI();
     }
 
     function persistFilterState() {
@@ -1951,522 +2063,6 @@
       if (navStockBadge) { navStockBadge.textContent = String(lowCount); navStockBadge.classList.toggle('alert-red', lowCount > 0); }
     }
 
-    /* ---------------- GST & STOCK HELPERS ---------------- */
-    function parseGstRate(rawGst, forcedType = '') {
-      const num = parseFloat(String(rawGst ?? '').trim());
-      const rate = !isNaN(num) ? Math.max(0, Math.abs(num)) : 0;
-      const cleanedForced = String(forcedType || '').replace(/-/g, '').trim().toUpperCase();
-      const type = VALID_TAX_TYPES.find(t => t.toUpperCase() === cleanedForced) || 'GST';
-      return { type, rate, absRate: rate, signedRate: rate, isMinusType: false };
-    }
-    function computeInclusiveItemBreakdown(qty, unitPrice, discPct, gstType, gstRaw, unitLabel) {
-      const safeQty = Math.max(0, Number(qty || 0)), safeUnit = Math.max(0, Number(unitPrice || 0)), safeDisc = Number(discPct || 0);
-      const finalAmount = safeQty * safeUnit * (1 - (safeDisc / 100));
-      const perPcFinal = safeQty > 0 ? (finalAmount / safeQty) : finalAmount;
-      const parsed = parseGstRate(gstRaw, gstType);
-      const factor = 1 + (parsed.rate / 100);
-      const taxableAmount = factor > 0 ? (finalAmount / factor) : finalAmount;
-      const taxAmount = finalAmount - taxableAmount;
-      return { qty: safeQty, unit: unitLabel || 'PCS', perPcBase: safeQty > 0 ? (taxableAmount / safeQty) : taxableAmount, taxableAmount, taxAmount, finalAmount, perPcFinal, type: parsed.type, signedRate: parsed.rate, absRate: parsed.rate, rateTag: `${parsed.type}@${parsed.rate}%`, isMinus: false };
-    }
-    function updateStockGstPreview() {
-      const finalPrice = Number(document.getElementById('stockSalePrice')?.value || 0), qty = Math.max(1, Number(document.getElementById('stockQty')?.value || 1));
-      const gstType = document.getElementById('stockGstType')?.value || 'GST', gstRaw = document.getElementById('stockGstInput')?.value || '5';
-      const box = document.getElementById('stockGstPreview');
-      if (!box) return;
-      const bd = computeInclusiveItemBreakdown(qty, finalPrice, 0, gstType, gstRaw, 'PCS');
-      box.innerHTML = `<span><strong>Base/Pc:</strong> ₹${bd.perPcBase.toFixed(2)}</span><span><strong>Base Amt:</strong> ₹${bd.taxableAmount.toFixed(2)}</span><span><strong>${escapeHtml(bd.type)} (${bd.rateTag.split('@')[1]}):</strong> ₹${bd.taxAmount.toFixed(2)}</span><span><strong>Final Amt:</strong> ₹${bd.finalAmount.toFixed(2)}</span>`;
-    }
-    function saveStockEntry() {
-      const name = (document.getElementById('stockItemName').value || '').trim(), skuBarcode = (document.getElementById('stockSkuBarcode').value || '').trim(), catBrand = (document.getElementById('stockCatBrand').value || '').trim();
-      const purchasePrice = Number(document.getElementById('stockPurchasePrice').value || 0), finalSalePrice = Number(document.getElementById('stockSalePrice').value || 0), mrp = Number(document.getElementById('stockMrp').value || 0), qty = Number(document.getElementById('stockQty').value || 0);
-      const gstType = document.getElementById('stockGstType').value || 'GST', gstRaw = (document.getElementById('stockGstInput').value || '5').trim(), supplierName = (document.getElementById('stockSupplierName').value || '').trim(), unit = document.getElementById('stockUnit').value || 'PCS';
-      if (!name) return alert('Please enter Item Name.');
-      if (finalSalePrice <= 0) return alert('Please enter Final Sale Price greater than 0.');
-      if (qty <= 0) return alert('Please enter Stock Qty greater than 0.');
-      const parsedGst = parseGstRate(gstRaw, gstType), batchKey = getStockBatchKey(name, finalSalePrice);
-      const existingIdx = stockItems.findIndex(s => getStockBatchKey(s.name, s.finalSalePrice ?? s.salePrice) === batchKey);
-      if (existingIdx >= 0) {
-        const cur = stockItems[existingIdx], prevAdded = Number(cur.addedQty || 0), prevPurchase = Number(cur.purchasePrice || 0);
-        cur.addedQty = prevAdded + qty;
-        cur.purchaseHistory = Array.isArray(cur.purchaseHistory) ? cur.purchaseHistory : (prevAdded > 0 ? [{ qty: prevAdded, purchasePrice: prevPurchase, date: todayISO() }] : []);
-        cur.purchaseHistory.push({ qty, purchasePrice, date: todayISO() });
-        cur.purchasePrice = purchasePrice; cur.salePrice = finalSalePrice; cur.finalSalePrice = finalSalePrice;
-        if (mrp > 0) cur.mrp = mrp;
-        cur.gstType = parsedGst.type; cur.gst = parsedGst.rate; cur.unit = unit;
-        if (skuBarcode) cur.skuBarcode = skuBarcode; if (catBrand) cur.catBrand = catBrand; if (supplierName) cur.supplierName = supplierName;
-      } else {
-        stockItems.push({ id: 'stk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name, skuBarcode, catBrand, purchasePrice, purchaseHistory: [{ qty, purchasePrice, date: todayISO() }], salePrice: finalSalePrice, finalSalePrice, mrp, gstType: parsedGst.type, gst: parsedGst.rate, supplierName, unit, addedQty: qty, manualAdjQty: 0 });
-      }
-      const catIdx = catalog.findIndex(c => c.name.toLowerCase() === name.toLowerCase());
-      if (catIdx >= 0) Object.assign(catalog[catIdx], { price: finalSalePrice, unit, gstType: parsedGst.type, gst: parsedGst.rate, purchasePrice });
-      else catalog.push({ name, price: finalSalePrice, unit, gstType: parsedGst.type, gst: parsedGst.rate, purchasePrice });
-      saveStorage(); refreshDatalists();
-      ['stockItemName', 'stockSkuBarcode', 'stockCatBrand', 'stockPurchasePrice', 'stockSalePrice', 'stockMrp', 'stockQty', 'stockSupplierName'].forEach(id => { document.getElementById(id).value = ''; });
-      updateStockGstPreview(); updateSidebarCounts(); alert(`Stock added to ${name} (Sale ₹${finalSalePrice})! Opening View Stock...`); selectNavSection('view-stock');
-    }
-    function computeSoldQtyByBatchMap() {
-      const soldBatchMap = new Map(), soldNameFallbackMap = new Map();
-      bills.forEach(b => {
-        if (b.status === 'Cancelled') return;
-        (b.items || []).forEach(it => {
-          const n = String(it.name || '').trim().toLowerCase(); if (!n) return;
-          const netQty = Math.max(0, Number(it.qty || 0) - Number(it.returnedQty || 0)), sp = getItemBatchSalePrice(it);
-          if (sp > 0) { const bKey = `${n}::${sp}`; soldBatchMap.set(bKey, (soldBatchMap.get(bKey) || 0) + netQty); }
-          else soldNameFallbackMap.set(n, (soldNameFallbackMap.get(n) || 0) + netQty);
-        });
-      });
-      return { soldBatchMap, soldNameFallbackMap };
-    }
-    function computeStockLedger() {
-      const { soldBatchMap, soldNameFallbackMap } = computeSoldQtyByBatchMap(), nameGroups = new Map();
-      stockItems.forEach(s => { const n = String(s.name || '').trim().toLowerCase(); if (!n) return; if (!nameGroups.has(n)) nameGroups.set(n, []); nameGroups.get(n).push(s); });
-      return stockItems.map(s => {
-        const n = String(s.name || '').trim().toLowerCase(), sp = Number(s.finalSalePrice ?? s.salePrice ?? 0), added = Number(s.addedQty || 0) + Number(s.manualAdjQty || 0);
-        let sold = Number(soldBatchMap.get(getStockBatchKey(n, sp)) || 0);
-        if ((nameGroups.get(n) || [s]).length === 1 && soldNameFallbackMap.has(n)) sold += Number(soldNameFallbackMap.get(n) || 0);
-        const remaining = Math.max(0, added - sold);
-        const purRates = Array.isArray(s.purchaseHistory) && s.purchaseHistory.length > 0 ? [...new Set(s.purchaseHistory.map(p => Number(p.purchasePrice || 0)).filter(v => v > 0))] : (Number(s.purchasePrice || 0) > 0 ? [Number(s.purchasePrice)] : []);
-        return { ...s, salePrice: sp, finalSalePrice: sp, purRates, added, sold, remaining, isRedMark: remaining <= 10 };
-      });
-    }
-    function adjustStockQty(id, delta) { const s = stockItems.find(x => x.id === id); if (!s) return; s.manualAdjQty = Number(s.manualAdjQty || 0) + delta; saveStorage(); renderViewStockSection(); updateSidebarCounts(); }
-    function deleteStockItem(id) { const stk = stockItems.find(s => s.id === id); if (!stk || !confirm('Delete this stock batch entry? Ye Recycle Bin mein 30 din tak rahega.')) return; stockItems = stockItems.filter(s => s.id !== id); moveToRecycleBin('Product', `${stk.name} (Sale ₹${stk.finalSalePrice ?? stk.salePrice ?? 0}, Qty ${stk.addedQty || 0})`, stk); saveStorage(); renderViewStockSection(); updateSidebarCounts(); }
-    function renderViewStockSection() {
-      const q = (document.getElementById('stockFilterQuery')?.value || '').trim().toLowerCase(), alertMode = document.getElementById('stockAlertFilter')?.value || 'all', allLedger = computeStockLedger();
-      const ledger = allLedger.filter(s => (alertMode !== 'low' || s.remaining <= 10) && (alertMode !== 'out' || s.remaining <= 0) && (!q || `${s.name} ${s.skuBarcode || ''} ${s.catBrand || ''} ${s.supplierName || ''} ${s.finalSalePrice} ${s.purchasePrice}`.toLowerCase().includes(q)));
-      document.getElementById('stkTotalAdded').textContent = allLedger.reduce((acc, x) => acc + x.added, 0);
-      document.getElementById('stkTotalSold').textContent = allLedger.reduce((acc, x) => acc + x.sold, 0);
-      document.getElementById('stkTotalRemaining').textContent = allLedger.reduce((acc, x) => acc + x.remaining, 0);
-      document.getElementById('stkLowCount').textContent = allLedger.filter(x => x.isRedMark).length;
-      const tbody = document.getElementById('viewStockBody'), empty = document.getElementById('viewStockEmpty');
-      if (!ledger.length) { tbody.innerHTML = ''; empty.style.display = 'block'; return; }
-      empty.style.display = 'none';
-      tbody.innerHTML = ledger.map(s => {
-        const gstParsed = parseGstRate(s.gst, s.gstType);
-        const purNote = s.purRates && s.purRates.length > 1 ? `<div style="font-size:10px; color:#64748b;">Batches: ${s.purRates.map(r => '₹' + r).join(', ')}</div>` : '';
-        return `<tr class="${s.isRedMark ? 'low-stock-row' : ''}"><td><strong>${escapeHtml(s.name)}</strong><div style="font-size:11px; color:#64748b;">${escapeHtml(s.supplierName || '')}</div></td><td>${escapeHtml([s.skuBarcode, s.catBrand].filter(Boolean).join(' • ') || '-')}</td><td><strong>${formatINR(s.purchasePrice)}</strong>${purNote}</td><td><strong>${escapeHtml(s.mrp > 0 ? `${formatINR(s.finalSalePrice)} / MRP ₹${s.mrp}` : formatINR(s.finalSalePrice))}</strong></td><td>${escapeHtml(`${gstParsed.type} (${gstParsed.rate}%)`)}</td><td>${s.added}</td><td>${s.sold}</td><td><strong>${s.remaining}</strong></td><td><button type="button" class="btn btn-outline btn-sm" onclick="adjustStockQty('${s.id}', 1)">+1</button> <button type="button" class="btn btn-outline btn-sm" onclick="adjustStockQty('${s.id}', -1)">-1</button></td><td>${s.isRedMark ? '<span class="red-mark-badge">🔴 RED MARK: Low Stock (≤ 10)</span>' : '<span class="ok-stock-badge">In Stock</span>'}</td><td><button type="button" class="btn btn-danger btn-sm" onclick="deleteStockItem('${s.id}')">Delete</button></td></tr>`;
-      }).join('');
-    }
-
-    /* ---------------- 3. VIEW SALE ---------------- */
-    function applyViewSalePreset() {
-      const preset = document.getElementById('vsPreset').value, fromEl = document.getElementById('vsFrom'), toEl = document.getElementById('vsTo'), now = new Date();
-      const fmtDate = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      if (preset === 'today') { fromEl.value = todayISO(); toEl.value = todayISO(); }
-      else if (preset === 'yesterday') { const y = new Date(now.getTime() - 86400000); fromEl.value = fmtDate(y); toEl.value = fmtDate(y); }
-      else if (preset === 'week') { const mon = new Date(now.getTime() - ((now.getDay() + 6) % 7) * 86400000); fromEl.value = fmtDate(mon); toEl.value = todayISO(); }
-      else if (preset === 'month') { fromEl.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`; toEl.value = todayISO(); }
-      else if (preset === 'prev_month') { fromEl.value = fmtDate(new Date(now.getFullYear(), now.getMonth() - 1, 1)); toEl.value = fmtDate(new Date(now.getFullYear(), now.getMonth(), 0)); }
-      else if (preset === 'year') { fromEl.value = `${now.getFullYear()}-01-01`; toEl.value = todayISO(); }
-      else if (preset === 'prev_year') { fromEl.value = `${now.getFullYear() - 1}-01-01`; toEl.value = `${now.getFullYear() - 1}-12-31`; }
-      else if (preset === 'all') { fromEl.value = ''; toEl.value = ''; }
-      persistFilterState(); renderViewSaleSection();
-    }
-    function onViewSaleDateInput() { if (document.getElementById('vsPreset')) document.getElementById('vsPreset').value = 'custom'; persistFilterState(); renderViewSaleSection(); }
-    function resolveItemPurchaseUnitCost(item) {
-      const n = String(item?.name || '').trim().toLowerCase(); if (!n) return 0;
-      const batch = findStockBatchForItem(n, getItemBatchSalePrice(item));
-      return (batch && Number(batch.purchasePrice || 0) > 0) ? Number(batch.purchasePrice) : Number(catalog.find(c => c.name.toLowerCase() === n)?.purchasePrice || 0);
-    }
-    function estimateBillPurchaseCost(b) { return b.status === 'Cancelled' ? 0 : (b.items || []).reduce((sum, it) => sum + resolveItemPurchaseUnitCost(it) * Math.max(0, Number(it.qty || 0) - Number(it.returnedQty || 0)), 0); }
-    function renderViewSaleSection() {
-      const from = document.getElementById('vsFrom').value, to = document.getElementById('vsTo').value, q = (document.getElementById('globalSearch')?.value || '').trim().toLowerCase();
-      const filtered = bills.filter(b => (!from || b.date >= from) && (!to || b.date <= to) && (!q || `${b.billNo} ${b.partyName} ${b.phone} ${b.staffName} ${(b.items || []).map(i => i.name).join(' ')}`.toLowerCase().includes(q)));
-      const activeBills = filtered.filter(b => b.status !== 'Cancelled');
-      const totalSales = activeBills.reduce((s, b) => s + Number(b.total || 0), 0), totalCost = activeBills.reduce((s, b) => s + estimateBillPurchaseCost(b), 0), profitLoss = totalSales - totalCost;
-      let prevSales = 0;
-      if (from && to) {
-        const d1 = new Date(from), d2 = new Date(to), spanDays = Math.max(1, Math.round((d2 - d1) / 86400000) + 1);
-        const prevEnd = new Date(d1.getTime() - 86400000), prevStart = new Date(prevEnd.getTime() - (spanDays - 1) * 86400000);
-        const fmt = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        prevSales = bills.filter(b => b.status !== 'Cancelled' && b.date >= fmt(prevStart) && b.date <= fmt(prevEnd)).reduce((s, b) => s + Number(b.total || 0), 0);
-      }
-      const hasPrevBase = prevSales > 0, growthNum = hasPrevBase ? (((totalSales - prevSales) / prevSales) * 100) : (totalSales > 0 ? 100 : 0), growthText = `${Math.abs(growthNum).toFixed(0)} %`, isNegativeGrowth = hasPrevBase && growthNum < 0;
-      document.getElementById('vsTotalSales').textContent = formatINR(totalSales); document.getElementById('vsTotalCost').textContent = formatINR(totalCost);
-      const pnlEl = document.getElementById('vsProfitLoss'); pnlEl.textContent = (profitLoss >= 0 ? '+ ' : '- ') + formatINR(Math.abs(profitLoss)); pnlEl.className = 'summary-amount ' + (profitLoss >= 0 ? 'text-green' : 'text-red');
-      const grEl = document.getElementById('vsGrowthPct'); grEl.textContent = (isNegativeGrowth ? '↓ ' : '↑ ') + growthText; grEl.className = 'summary-amount ' + (isNegativeGrowth ? 'text-red' : 'text-green');
-      renderSalesPnlChart(activeBills, totalSales, growthText, isNegativeGrowth, from, to);
-      const detailRows = [];
-      filtered.slice().reverse().forEach(b => {
-        const items = (b.items && b.items.length > 0) ? b.items.filter(i => (i.name || '').trim() !== '' || Number(i.amount || 0) !== 0) : [{ name: 'Item', qty: 1, amount: b.total }];
-        items.forEach(it => {
-          const netQty = Math.max(0, Number(it.qty || 1) - Number(it.returnedQty || 0)), purchaseAmt = resolveItemPurchaseUnitCost(it) * netQty, saleAmt = Number(it.amount || 0);
-          detailRows.push({ dateStr: formatDateDDMMYYYY(b.date), billNo: b.billNo, itemLabel: `${it.name || 'Item'}${netQty > 1 ? ` (x${netQty})` : ''}`, customerName: b.partyName || '-', phone: b.phone || '-', staff: b.staffName || '-', purchaseAmt, saleAmt, profitAmt: b.status === 'Cancelled' ? 0 : (saleAmt - purchaseAmt), isCancelled: b.status === 'Cancelled' });
-        });
-      });
-      document.getElementById('vsTxnCount').textContent = `${detailRows.length} item${detailRows.length === 1 ? '' : 's'}`;
-      const tbody = document.getElementById('vsTxnBody'), empty = document.getElementById('vsEmpty');
-      if (!detailRows.length) { tbody.innerHTML = ''; empty.style.display = 'block'; }
-      else { empty.style.display = 'none'; tbody.innerHTML = detailRows.map(r => `<tr class="${r.isCancelled ? 'cancelled-row' : ''}"><td>${escapeHtml(r.dateStr)}<div style="font-size:11px; color:#64748b;">#${escapeHtml(r.billNo)}</div></td><td><strong>${escapeHtml(r.itemLabel)}</strong></td><td>${escapeHtml(r.customerName)}</td><td>${escapeHtml(r.phone)}</td><td>${escapeHtml(r.staff)}</td><td>${formatINR(r.purchaseAmt)}</td><td><strong>${formatINR(r.saleAmt)}</strong></td><td class="${r.profitAmt >= 0 ? 'text-green' : 'text-red'}"><strong>${r.profitAmt >= 0 ? '+' : '-'} ${formatINR(Math.abs(r.profitAmt))}</strong></td></tr>`).join(''); }
-    }
-    function buildSmoothAreaPath(points) {
-      if (!points.length) return '';
-      if (points.length === 1) return `M ${points[0].x} ${points[0].y} L ${points[0].x + 1} ${points[0].y}`;
-      let d = `M ${points[0].x} ${points[0].y}`;
-      for (let i = 0; i < points.length - 1; i++) {
-        const p0 = points[i === 0 ? i : i - 1], p1 = points[i], p2 = points[i + 1], p3 = points[i + 2 < points.length ? i + 2 : i + 1];
-        d += ` C ${(p1.x + (p2.x - p0.x) / 6).toFixed(1)} ${(p1.y + (p2.y - p0.y) / 6).toFixed(1)}, ${(p2.x - (p3.x - p1.x) / 6).toFixed(1)} ${(p2.y - (p3.y - p1.y) / 6).toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
-      }
-      return d;
-    }
-    function renderSalesPnlChart(list, totalSales, growthText, isNegativeGrowth, fromDate, toDate) {
-      const wrap = document.getElementById('salesPnlChartWrap'); if (!wrap) return;
-      const byDate = new Map(); list.forEach(b => { const k = b.date || todayISO(); byDate.set(k, (byDate.get(k) || 0) + Number(b.total || 0)); });
-      const series = [...byDate.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([date, sales]) => ({ date, sales }));
-      if (!series.length) series.push({ date: todayISO(), sales: 0 });
-      if (series.length === 1) series.unshift({ date: 'Start', sales: 0 });
-      const svgW = 540, svgH = 155, padL = 16, padR = 16, topY = 16, baseY = 134, plotH = baseY - topY, maxVal = Math.max(100, ...series.map(p => p.sales));
-      const coords = series.map((p, idx) => ({ x: padL + (idx / Math.max(1, series.length - 1)) * (svgW - padL - padR), y: baseY - (p.sales / maxVal) * plotH }));
-      const linePath = buildSmoothAreaPath(coords), areaPath = `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${baseY} L ${coords[0].x.toFixed(1)} ${baseY} Z`;
-      const formattedMainAmt = '₹ ' + Number(totalSales || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      const periodLabel = (fromDate && toDate) ? `Report: From ${formatDateDDMMYYYY(fromDate)} to ${formatDateDDMMYYYY(toDate)}` : `Report: From ${formatDateDDMMYYYY(series[0].date) || 'Start'} to ${formatDateDDMMYYYY(series[series.length - 1].date) || 'Today'}`;
-      wrap.innerHTML = `<div class="sale-area-hero"><div class="sale-area-left"><div class="sale-area-big-amt">${escapeHtml(formattedMainAmt)}</div><div class="sale-area-sub">Total Sale</div><div class="sale-area-growth ${isNegativeGrowth ? 'text-red' : 'text-green'}"><span>${isNegativeGrowth ? '↓' : '↑'}</span><span>${escapeHtml(growthText)}</span></div><div style="font-size:12px; color:#64748b; font-weight:600; margin-top:2px;">Period Growth</div></div><div class="sale-area-right"><svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%; height:155px; display:block; overflow:visible;"><defs><linearGradient id="greenSaleAreaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#16a34a" stop-opacity="0.22" /><stop offset="100%" stop-color="#16a34a" stop-opacity="0.01" /></linearGradient></defs><line x1="${padL}" y1="${baseY}" x2="${svgW - padR}" y2="${baseY}" stroke="#cbd5e1" stroke-width="1.2" /><path d="${areaPath}" fill="url(#greenSaleAreaGrad)" /><path d="${linePath}" fill="none" stroke="#16a34a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg><div class="sale-area-footer-note">${escapeHtml(periodLabel)}</div></div></div>`;
-    }
-
-    /* ---------------- 5, 6, 8, 9, 10, 11 ---------------- */
-    function addStaffTargetRow() {
-      const name = (document.getElementById('newStaffName').value || '').trim(), meta = (document.getElementById('newStaffMeta').value || '').trim();
-      const target = Number(document.getElementById('newStaffTarget').value || 0), salary = Number(document.getElementById('newStaffSalary').value || 0);
-      const incPct = Number(document.getElementById('newStaffIncPct').value || 0), incFixed = Number(document.getElementById('newStaffIncFixed').value || 0);
-      if (!name) return alert('Please enter Staff Name.');
-      const idx = staffTargets.findIndex(s => s.name.toLowerCase() === name.toLowerCase());
-      if (idx >= 0) Object.assign(staffTargets[idx], { target, meta, salary, incPct, incFixed });
-      else staffTargets.push({ id: 'stf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name, meta, target, salary, incPct, incFixed, incentivePaid: 0 });
-      ['newStaffName', 'newStaffMeta', 'newStaffTarget', 'newStaffSalary'].forEach(id => { document.getElementById(id).value = ''; });
-      saveStorage(); refreshDatalists(); renderStaffIncentiveSheet();
-    }
-    function payStaffIncentive(id) { const st = staffTargets.find(s => s.id === id); if (!st) return; const amt = Number(prompt(`Pay incentive to ${st.name} (₹):`, '500') || 0); if (amt <= 0) return; st.incentivePaid = Number(st.incentivePaid || 0) + amt; saveStorage(); renderStaffIncentiveSheet(); }
-    function deleteStaffRow(id) { if (!confirm('Delete this staff member?')) return; staffTargets = staffTargets.filter(s => s.id !== id); saveStorage(); renderStaffIncentiveSheet(); }
-    function getStaffStatsMap() {
-      const statsMap = new Map();
-      bills.forEach(b => {
-        if (b.status === 'Cancelled') return;
-        const stName = (b.staffName || '').trim(); if (!stName) return;
-        const k = stName.toLowerCase(), cur = statsMap.get(k) || { billsCount: 0, itemsSold: 0, achieved: 0 };
-        cur.billsCount += 1; cur.itemsSold += (b.items || []).reduce((acc, it) => acc + Math.max(0, Number(it.qty || 0) - Number(it.returnedQty || 0)), 0); cur.achieved += Number(b.total || 0); statsMap.set(k, cur);
-      });
-      return statsMap;
-    }
-    function renderStaffIncentiveSheet() {
-      const statsMap = getStaffStatsMap(), tbody = document.getElementById('staffSheetBody'), empty = document.getElementById('staffSheetEmpty');
-      if (!staffTargets.length) { tbody.innerHTML = ''; empty.style.display = 'block'; return; }
-      empty.style.display = 'none';
-      tbody.innerHTML = staffTargets.map(st => {
-        const m = statsMap.get(st.name.toLowerCase()) || { billsCount: 0, itemsSold: 0, achieved: 0 }, backlog = Math.max(0, Number(st.target || 0) - m.achieved);
-        const earned = (m.achieved * Number(st.incPct || 0) / 100) + (m.itemsSold * Number(st.incFixed || 0)), paid = Number(st.incentivePaid || 0);
-        return `<tr><td><strong>${escapeHtml(st.name)}</strong><div style="font-size:11px; color:#64748b;">${escapeHtml(st.meta || '')} ${st.salary ? '• Sal ₹' + st.salary : ''}</div></td><td>${m.billsCount} bills (${m.itemsSold} pcs)</td><td><strong>${formatINR(st.target || 0)}</strong></td><td class="text-green"><strong>${formatINR(m.achieved)}</strong></td><td class="${backlog > 0 ? 'text-red' : 'text-green'}"><strong>${formatINR(backlog)}</strong></td><td><strong>${formatINR(earned)}</strong></td><td>Paid: <span class="text-green">${formatINR(paid)}</span><br/>Due: <strong class="text-red">${formatINR(Math.max(0, earned - paid))}</strong></td><td style="white-space:nowrap;"><button type="button" class="btn btn-success btn-sm" onclick="payStaffIncentive('${st.id}')">Pay Inc.</button> <button type="button" class="btn btn-danger btn-sm" onclick="deleteStaffRow('${st.id}')">Del</button></td></tr>`;
-      }).join('');
-    }
-    function renderCustomerSection() {
-      const q = (document.getElementById('customerPageSearch')?.value || '').trim().toLowerCase(), qDigits = normalizePhone(q);
-      const dir = getCustomerDirectory().filter(c => (!q && !qDigits) || c.name.toLowerCase().includes(q) || c.phone.toLowerCase().includes(q) || (qDigits && c.digits.includes(qDigits)));
-      const matchingBills = bills.filter(b => (!q && !qDigits) || String(b.partyName || '').toLowerCase().includes(q) || String(b.phone || '').toLowerCase().includes(q) || String(b.billNo || '').toLowerCase().includes(q) || (qDigits && normalizePhone(b.phone).includes(qDigits)));
-      document.getElementById('custPageCount').textContent = `${dir.length} customer${dir.length === 1 ? '' : 's'}`;
-      const dirBody = document.getElementById('custDirectoryBody'), dirEmpty = document.getElementById('custDirectoryEmpty');
-      if (!dir.length) { dirBody.innerHTML = ''; dirEmpty.style.display = 'block'; }
-      else {
-        dirEmpty.style.display = 'none';
-        dirBody.innerHTML = dir.map(c => {
-          const cBills = bills.filter(b => b.status !== 'Cancelled' && ((c.digits && normalizePhone(b.phone) === c.digits) || String(b.partyName || '').trim().toLowerCase() === c.name.toLowerCase()));
-          return `<tr><td><strong>${escapeHtml(c.name)}</strong></td><td>${escapeHtml(c.phone || '-')}</td><td>${cBills.length}</td><td><strong>${formatINR(cBills.reduce((s, b) => s + Number(b.total || 0), 0))}</strong></td><td class="${cBills.reduce((s, b) => s + Number(b.balance || 0), 0) > 0 ? 'text-red' : 'text-green'}"><strong>${formatINR(cBills.reduce((s, b) => s + Number(b.balance || 0), 0))}</strong></td><td>${escapeHtml(cBills.map(b => `#${b.billNo}`).join(', ') || '-')}</td></tr>`;
-        }).join('');
-      }
-      const supMap = new Map();
-      stockItems.forEach(s => { const sup = (s.supplierName || '').trim(); if (!sup) return; const cur = supMap.get(sup) || { name: sup, items: [], purchaseVal: 0 }; cur.items.push(`${s.name} @₹${Number(s.finalSalePrice ?? s.salePrice ?? 0)} (${s.addedQty})`); cur.purchaseVal += Number(s.purchasePrice || 0) * Number(s.addedQty || 0); supMap.set(sup, cur); });
-      document.getElementById('supplierLedgerBody').innerHTML = !supMap.size ? '<tr><td colspan="3" style="text-align:center; color:#64748b;">No supplier entries yet (add Supplier Name in 1. Add Stock).</td></tr>' : [...supMap.values()].map(sp => `<tr><td><strong>${escapeHtml(sp.name)}</strong></td><td>${escapeHtml(sp.items.join(', '))}</td><td><strong>${formatINR(sp.purchaseVal)}</strong></td></tr>`).join('');
-      document.getElementById('custPastBillsBody').innerHTML = !matchingBills.length ? '<tr><td colspan="6" style="text-align:center; color:#64748b;">No matching past bills.</td></tr>' : matchingBills.slice().reverse().map(b => `<tr><td>${formatDateDDMMYYYY(b.date)}</td><td><strong>#${escapeHtml(b.billNo)}</strong></td><td>${escapeHtml(b.partyName)}</td><td>${escapeHtml(b.phone || '-')}</td><td><strong>${formatINR(b.total)}</strong></td><td class="${Number(b.balance || 0) > 0 ? 'text-red' : 'text-green'}">${formatINR(b.balance)}</td></tr>`).join('');
-    }
-    function openSupportEmail() { window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Customer Support Request')}`; }
-    function openSupportWhatsApp() { window.open(`https://wa.me/91${SUPPORT_WHATSAPP}?text=${encodeURIComponent('Hello Support, I need assistance.')}`, '_blank'); }
-    function refreshExpenseCategoryDatalist() { const dl = document.getElementById('expenseCategoryDatalist'); if (dl) dl.innerHTML = [...new Set(expenses.map(e => (e.category || '').trim()).filter(Boolean))].map(c => `<option value="${escapeHtml(c)}"></option>`).join(''); }
-    function addExpenseItem() { const category = (document.getElementById('expCategory').value || '').trim(), note = (document.getElementById('expNote').value || '').trim(), amount = Number(document.getElementById('expAmount').value || 0); if (!category) return alert('Please type an Expense Category.'); if (amount <= 0) return alert('Enter valid expense amount.'); expenses.unshift({ id: 'exp_' + Date.now(), date: todayISO(), category, note, amount }); ['expCategory', 'expNote', 'expAmount'].forEach(id => { document.getElementById(id).value = ''; }); saveStorage(); refreshExpenseCategoryDatalist(); renderExpensesSection(); }
-    function deleteExpenseItem(id) { expenses = expenses.filter(e => e.id !== id); saveStorage(); refreshExpenseCategoryDatalist(); renderExpensesSection(); }
-    function renderExpensesSection() { refreshExpenseCategoryDatalist(); document.getElementById('totalExpensesBadge').textContent = `Total: ${formatINR(expenses.reduce((s, e) => s + Number(e.amount || 0), 0))}`; document.getElementById('expensesBody').innerHTML = !expenses.length ? '<tr><td colspan="5" style="text-align:center; color:#64748b;">No expenses logged yet.</td></tr>' : expenses.map(e => `<tr><td>${formatDateDDMMYYYY(e.date)}</td><td><strong>${escapeHtml(e.category)}</strong></td><td>${escapeHtml(e.note || '-')}</td><td class="text-red"><strong>${formatINR(e.amount)}</strong></td><td><button type="button" class="btn btn-danger btn-sm" onclick="deleteExpenseItem('${e.id}')">Delete</button></td></tr>`).join(''); }
-    function renderReportsSection() { const netSales = bills.filter(b => b.status !== 'Cancelled').reduce((s, b) => s + Number(b.total || 0), 0), totalExp = expenses.reduce((s, e) => s + Number(e.amount || 0), 0); document.getElementById('repNetSales').textContent = formatINR(netSales); document.getElementById('repExpenses').textContent = formatINR(totalExp); const pEl = document.getElementById('repNetProfit'); pEl.textContent = formatINR(netSales - totalExp); pEl.className = 'summary-amount ' + ((netSales - totalExp) >= 0 ? 'text-green' : 'text-red'); }
-    function downloadBackupJson() { const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), bills, regularCustomers, stockItems, staffTargets, expenses, salarySlips, catalog, permanentDescription, permanentBizName, permanentBizPhone, permanentBizEmail }, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = `showroom_bill_backup_${todayISO()}.json`; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); }
-    function restoreBackupJson(ev) { const file = ev.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { const data = JSON.parse(String(reader.result || '{}')); if (Array.isArray(data.bills)) bills = data.bills; if (Array.isArray(data.regularCustomers)) regularCustomers = data.regularCustomers; if (Array.isArray(data.stockItems)) stockItems = data.stockItems; if (Array.isArray(data.staffTargets)) staffTargets = data.staffTargets; if (Array.isArray(data.expenses)) expenses = data.expenses; if (Array.isArray(data.salarySlips)) salarySlips = data.salarySlips; if (Array.isArray(data.catalog)) catalog = data.catalog; if (typeof data.permanentDescription === 'string') permanentDescription = data.permanentDescription; if (typeof data.permanentBizName === 'string') permanentBizName = data.permanentBizName; if (typeof data.permanentBizPhone === 'string') permanentBizPhone = data.permanentBizPhone; if (typeof data.permanentBizEmail === 'string') permanentBizEmail = data.permanentBizEmail; saveStorage(); refreshDatalists(); renderActiveNavSection(); alert('Backup restored successfully!'); } catch { alert('Invalid backup file.'); } }; reader.readAsText(file); }
-    function currentMonthYYYYMM() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; }
-    function onSlipStaffInput() { const nameVal = (document.getElementById('slipStaffName')?.value || '').trim().toLowerCase(), st = staffTargets.find(s => s.name.toLowerCase() === nameVal); if (st) { if (Number(st.salary || 0) > 0) document.getElementById('slipMonthlySalary').value = Number(st.salary); const m = getStaffStatsMap().get(nameVal) || { itemsSold: 0, achieved: 0 }, earned = (m.achieved * Number(st.incPct || 0) / 100) + (m.itemsSold * Number(st.incFixed || 0)); if (earned > 0) document.getElementById('slipIncentiveAmt').value = Math.round(earned * 100) / 100; } recalculateSalarySlipPreview(); }
-    function computeSalarySlipData() {
-      const month = document.getElementById('slipMonthPicker')?.value || currentMonthYYYYMM(), staffName = (document.getElementById('slipStaffName')?.value || '').trim(), monthlySalary = Math.max(0, Number(document.getElementById('slipMonthlySalary')?.value || 0)), monthDays = Math.max(1, Number(document.getElementById('slipMonthDays')?.value || 30));
-      const fullLeaves = Math.max(0, Number(document.getElementById('slipFullLeaves')?.value || 0)), halfDays = Math.max(0, Number(document.getElementById('slipHalfDays')?.value || 0)), fineAmt = Math.max(0, Number(document.getElementById('slipFineAmt')?.value || 0)), fineReason = (document.getElementById('slipFineReason')?.value || '').trim(), incentiveAmt = Math.max(0, Number(document.getElementById('slipIncentiveAmt')?.value || 0)), advanceAmt = Math.max(0, Number(document.getElementById('slipAdvanceAmt')?.value || 0)), payMode = document.getElementById('slipPayMode')?.value || 'Cash';
-      const perDaySalary = monthlySalary / monthDays, totalCutDays = fullLeaves + (halfDays * 0.5), calcWorkingDays = Math.max(0, monthDays - totalCutDays), workInputEl = document.getElementById('slipWorkingDays');
-      const workingDays = workInputEl && workInputEl.dataset.manual === '1' ? Math.max(0, Number(workInputEl.value || 0)) : calcWorkingDays, earnedBaseSalary = perDaySalary * workingDays;
-      return { month, staffName, monthlySalary, monthDays, perDaySalary, fullLeaves, halfDays, totalCutDays, workingDays, leaveCutAmt: perDaySalary * Math.max(0, monthDays - workingDays), earnedBaseSalary, incentiveAmt, fineAmt, fineReason, advanceAmt, payMode, netPayable: Math.max(0, earnedBaseSalary + incentiveAmt - fineAmt - advanceAmt) };
-    }
-    function recalculateSalarySlipPreview() { const d = computeSalarySlipData(), workEl = document.getElementById('slipWorkingDays'); if (workEl && workEl.dataset.manual !== '1') workEl.value = d.workingDays; const box = document.getElementById('salarySlipCalcPreview'); if (box) box.innerHTML = `<div><strong>Per Day Rate:</strong> ${formatINR(d.perDaySalary)}</div><div><strong>Cut Days:</strong> ${d.totalCutDays} (${d.fullLeaves} Full + ${d.halfDays} Half)</div><div><strong>Paid Days Salary:</strong> ${formatINR(d.earnedBaseSalary)}</div><div><strong>Leave Deduction:</strong> <span class="text-red">- ${formatINR(d.leaveCutAmt)}</span></div><div><strong>Fine + Advance:</strong> <span class="text-red">- ${formatINR(d.fineAmt + d.advanceAmt)}</span></div><div><strong>Net Payable:</strong> <span class="text-green" style="font-size:14px;">${formatINR(d.netPayable)}</span></div>`; }
-    function saveSalarySlip() { const d = computeSalarySlipData(); if (!d.staffName) return alert('Please enter Staff Name.'); if (d.monthlySalary <= 0) return alert('Please enter Monthly Salary.'); salarySlips.unshift({ id: 'slip_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), createdAt: todayISO(), ...d }); if (document.getElementById('slipWorkingDays')) document.getElementById('slipWorkingDays').dataset.manual = '0'; saveStorage(); updateSidebarCounts(); renderSalarySlipSection(); alert(`Salary slip saved for ${d.staffName} — Net Payable: ${formatINR(d.netPayable)}`); }
-    function deleteSalarySlip(id) { if (!confirm('Delete this salary slip?')) return; salarySlips = salarySlips.filter(s => s.id !== id); saveStorage(); updateSidebarCounts(); renderSalarySlipSection(); }
-    function printSlipRecord(slip) { const bizName = permanentBizName || 'SHOWROOM BILL', bizContact = [permanentBizPhone ? `Phone: ${permanentBizPhone}` : '', permanentBizEmail ? `Email: ${permanentBizEmail}` : ''].filter(Boolean).join(' | '); document.getElementById('printInvoiceView').innerHTML = `<div style="border-bottom:2px solid #0f172a; padding-bottom:10px; margin-bottom:14px; display:flex; justify-content:space-between; gap:12px;"><div><div style="font-size:18px; font-weight:800;">${escapeHtml(bizName)}</div><div style="font-size:12px; color:#475569;">${escapeHtml(bizContact)}</div><h2 style="font-size:15px; margin-top:6px;">STAFF SALARY SLIP — ${escapeHtml(slip.month)}</h2></div><div style="text-align:right; font-size:13px;"><div><strong>Staff Name:</strong> ${escapeHtml(slip.staffName)}</div><div><strong>Payment Mode:</strong> ${escapeHtml(slip.payMode)}</div><div><strong>Date:</strong> ${formatDateDDMMYYYY(slip.createdAt || todayISO())}</div></div></div><table style="width:100%; border-collapse:collapse; margin-bottom:14px; font-size:13px;"><tbody><tr><td style="padding:8px; border:1px solid #cbd5e1;"><strong>Monthly Salary</strong></td><td style="padding:8px; border:1px solid #cbd5e1; text-align:right;">${formatINR(slip.monthlySalary)}</td><td style="padding:8px; border:1px solid #cbd5e1;"><strong>Per Day Salary</strong></td><td style="padding:8px; border:1px solid #cbd5e1; text-align:right;">${formatINR(slip.perDaySalary)}</td></tr><tr><td style="padding:8px; border:1px solid #cbd5e1;"><strong>Month Days</strong></td><td style="padding:8px; border:1px solid #cbd5e1; text-align:right;">${slip.monthDays}</td><td style="padding:8px; border:1px solid #cbd5e1;"><strong>Paid / Working Days</strong></td><td style="padding:8px; border:1px solid #cbd5e1; text-align:right;">${slip.workingDays}</td></tr><tr><td style="padding:8px; border:1px solid #cbd5e1;"><strong>Full Leaves</strong></td><td style="padding:8px; border:1px solid #cbd5e1; text-align:right;">${slip.fullLeaves} Days</td><td style="padding:8px; border:1px solid #cbd5e1;"><strong>Half Days</strong></td><td style="padding:8px; border:1px solid #cbd5e1; text-align:right;">${slip.halfDays}</td></tr><tr><td style="padding:8px; border:1px solid #cbd5e1;"><strong>Earned Base Salary</strong></td><td style="padding:8px; border:1px solid #cbd5e1; text-align:right;">${formatINR(slip.earnedBaseSalary)}</td><td style="padding:8px; border:1px solid #cbd5e1;"><strong>Incentive / Bonus</strong></td><td style="padding:8px; border:1px solid #cbd5e1; text-align:right;">+ ${formatINR(slip.incentiveAmt)}</td></tr><tr><td style="padding:8px; border:1px solid #cbd5e1;"><strong>Fine / Penalty</strong></td><td style="padding:8px; border:1px solid #cbd5e1; text-align:right; color:#dc2626;">- ${formatINR(slip.fineAmt)}</td><td style="padding:8px; border:1px solid #cbd5e1;"><strong>Advance / Katoti</strong></td><td style="padding:8px; border:1px solid #cbd5e1; text-align:right; color:#dc2626;">- ${formatINR(slip.advanceAmt)}</td></tr></tbody></table><div style="text-align:right; font-size:16px; font-weight:800; color:#15803d;">Net Payable Salary: ${formatINR(slip.netPayable)}</div>`; window.print(); }
-    function printCurrentSlipPreview() { const d = computeSalarySlipData(); if (!d.staffName) return alert('Please enter Staff Name first.'); printSlipRecord({ ...d, createdAt: todayISO() }); }
-    function printSavedSlipById(id) { const sl = salarySlips.find(s => s.id === id); if (sl) printSlipRecord(sl); }
-    function renderSalarySlipSection() { const picker = document.getElementById('slipMonthPicker'); if (picker && !picker.value) picker.value = currentMonthYYYYMM(); recalculateSalarySlipPreview(); document.getElementById('totalNetSalaryPaidBadge').textContent = `Total Net Salary: ${formatINR(salarySlips.reduce((s, x) => s + Number(x.netPayable || 0), 0))}`; const tbody = document.getElementById('salarySlipsBody'), empty = document.getElementById('salarySlipsEmpty'); if (!salarySlips.length) { tbody.innerHTML = ''; empty.style.display = 'block'; return; } empty.style.display = 'none'; tbody.innerHTML = salarySlips.map(sl => `<tr><td><strong>${escapeHtml(sl.staffName)}</strong><div style="font-size:11px; color:#64748b;">${escapeHtml(sl.month)} • ${escapeHtml(sl.payMode)}</div></td><td>${formatINR(sl.monthlySalary)}<div style="font-size:11px; color:#64748b;">Per Day: ${formatINR(sl.perDaySalary)}</div></td><td>Full: <strong>${sl.fullLeaves}</strong> • Half: <strong>${sl.halfDays}</strong><div style="font-size:11px; color:#64748b;">Paid Days: ${sl.workingDays}/${sl.monthDays}</div></td><td class="text-green"><strong>+ ${formatINR(sl.incentiveAmt)}</strong></td><td class="text-red">Fine: ${formatINR(sl.fineAmt)}<div style="font-size:11px;">Adv: ${formatINR(sl.advanceAmt)}</div></td><td class="text-green" style="font-size:14px;"><strong>${formatINR(sl.netPayable)}</strong></td><td style="white-space:nowrap;"><button type="button" class="btn btn-outline btn-sm" onclick="printSavedSlipById('${sl.id}')">🖨️</button> <button type="button" class="btn btn-danger btn-sm" onclick="deleteSalarySlip('${sl.id}')">Del</button></td></tr>`).join(''); }
-
-    /* ---------------- CUSTOMERS, BUSINESS HEADER, TIME, CALC ---------------- */
-    function normalizePhone(ph) { return String(ph || '').replace(/\D/g, ''); }
-    function registerRegularCustomer(name, phone) { const cleanName = String(name || '').trim(), cleanPhone = String(phone || '').trim(), digits = normalizePhone(cleanPhone); if (!cleanName && !digits) return; const idx = regularCustomers.findIndex(c => (digits && normalizePhone(c.phone) === digits) || (cleanName && c.name.toLowerCase() === cleanName.toLowerCase())); if (idx >= 0) { if (cleanName) regularCustomers[idx].name = cleanName; if (cleanPhone) regularCustomers[idx].phone = cleanPhone; regularCustomers[idx].lastBillAt = Date.now(); } else regularCustomers.unshift({ id: 'cust_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), name: cleanName || cleanPhone, phone: cleanPhone, createdAt: Date.now(), lastBillAt: Date.now() }); saveStorage(); updateSidebarCounts(); }
-    function getCustomerDirectory() { const map = new Map(); const upsert = (name, phone, balanceDue = 0, isRegistered = false) => { const cleanName = String(name || '').trim(), cleanPhone = String(phone || '').trim(), digits = normalizePhone(cleanPhone), key = digits ? `ph:${digits}` : (cleanName ? `nm:${cleanName.toLowerCase()}` : ''); if (!key) return; const existing = map.get(key); if (existing) { if (cleanName) existing.name = cleanName; if (cleanPhone) existing.phone = cleanPhone; existing.billCount += 1; existing.totalBalance += Number(balanceDue || 0); if (isRegistered) existing.isRegular = true; } else map.set(key, { key, name: cleanName || cleanPhone, phone: cleanPhone, digits, billCount: isRegistered ? 0 : 1, totalBalance: Number(balanceDue || 0), isRegular: isRegistered }); }; regularCustomers.forEach(c => upsert(c.name, c.phone, 0, true)); bills.forEach(b => { if (b.status === 'Cancelled') return; const digits = normalizePhone(b.phone), nameKey = (b.partyName || '').trim().toLowerCase(), matchKey = digits && map.has(`ph:${digits}`) ? `ph:${digits}` : (nameKey && map.has(`nm:${nameKey}`) ? `nm:${nameKey}` : null); if (matchKey) { const item = map.get(matchKey); if (b.partyName?.trim()) item.name = b.partyName.trim(); if (b.phone?.trim()) item.phone = b.phone.trim(); item.billCount += 1; item.totalBalance += Number(b.balance || 0); } else upsert(b.partyName, b.phone, b.balance, false); }); return [...map.values()]; }
-    function findMatchingCustomerByInput(rawVal) { const q = String(rawVal || '').trim().toLowerCase(), qDigits = normalizePhone(rawVal); if (!q && !qDigits) return []; return getCustomerDirectory().filter(c => (q && c.name.toLowerCase().includes(q)) || (qDigits && c.digits.includes(qDigits)) || (q && c.phone.toLowerCase().includes(q))).slice(0, 8); }
-    function updateRegularCustomerIndicator() { const nameVal = (document.getElementById('partyName')?.value || '').trim().toLowerCase(), phoneDigits = normalizePhone(document.getElementById('partyPhone')?.value || ''), badge = document.getElementById('regularCustomerBadge'); if (badge) badge.style.display = getCustomerDirectory().some(c => (phoneDigits && c.digits === phoneDigits) || (nameVal && c.name.toLowerCase() === nameVal)) ? 'inline-block' : 'none'; }
-    function renderPartySearchDropdown() { const dropdown = document.getElementById('partySearchDropdown'), inputEl = document.getElementById('partyName'); if (!dropdown || !inputEl) return; const matches = findMatchingCustomerByInput(inputEl.value); if (!matches.length) { dropdown.classList.remove('open'); dropdown.innerHTML = ''; return; } dropdown.innerHTML = matches.map((m, i) => `<div class="party-search-item" data-idx="${i}" onmousedown="selectCustomerFromDropdown(event, ${i})"><div><div class="party-item-name">${escapeHtml(m.name)}</div><div class="party-item-sub">${m.phone ? `📞 ${escapeHtml(m.phone)}` : 'No phone saved'}${m.billCount > 0 ? ` • ${m.billCount} bill${m.billCount > 1 ? 's' : ''}` : ''}${m.totalBalance > 0 ? ` • <span style="color:#dc2626; font-weight:700;">Due: ${formatINR(m.totalBalance)}</span>` : ''}</div></div><span class="party-item-tag">${m.isRegular || m.billCount > 0 ? 'AUTO-FILL' : 'MATCH'}</span></div>`).join(''); dropdown._matches = matches; dropdown.classList.add('open'); }
-    function selectCustomerFromDropdown(e, idx) { e.preventDefault(); const chosen = document.getElementById('partySearchDropdown')?._matches?.[idx]; if (!chosen) return; document.getElementById('partyName').value = chosen.name || ''; if (chosen.phone) document.getElementById('partyPhone').value = chosen.phone; document.getElementById('partySearchDropdown').classList.remove('open'); updateRegularCustomerIndicator(); syncActiveTabState(); }
-    function handlePartySearchInput() { renderPartySearchDropdown(); updateRegularCustomerIndicator(); syncActiveTabState(); }
-
-    function renderPermanentBusinessHeaderUI() {
-      const syncPair = (val, isEdit, dispId, editId, textId, inpId) => { document.getElementById(inpId).value = val; const showDisp = Boolean(val && !isEdit); document.getElementById(textId).textContent = val; document.getElementById(dispId).style.display = showDisp ? 'inline-flex' : 'none'; document.getElementById(editId).style.display = showDisp ? 'none' : 'inline-flex'; };
-      syncPair(permanentBizName, isEditingBizName, 'bizNameDisplayWrap', 'bizNameEditorWrap', 'bizNameText', 'bizNameInput');
-      syncPair(permanentBizPhone, isEditingBizPhone, 'bizPhoneDisplayWrap', 'bizPhoneEditorWrap', 'bizPhoneText', 'bizPhoneInput');
-      syncPair(permanentBizEmail, isEditingBizEmail, 'bizEmailDisplayWrap', 'bizEmailEditorWrap', 'bizEmailText', 'bizEmailInput');
-      renderNavProfileCard();
-    }
-    function focusBizNameInput() { isEditingBizName = true; renderPermanentBusinessHeaderUI(); document.getElementById('bizNameInput').focus(); }
-    function saveBizName() { permanentBizName = document.getElementById('bizNameInput').value.trim(); isEditingBizName = !permanentBizName; saveStorage(); renderPermanentBusinessHeaderUI(); }
-    function enableEditBizName() { focusBizNameInput(); }
-    function focusBizPhoneInput() { isEditingBizPhone = true; renderPermanentBusinessHeaderUI(); document.getElementById('bizPhoneInput').focus(); }
-    function saveBizPhone() { permanentBizPhone = document.getElementById('bizPhoneInput').value.trim(); isEditingBizPhone = !permanentBizPhone; saveStorage(); renderPermanentBusinessHeaderUI(); }
-    function enableEditBizPhone() { focusBizPhoneInput(); }
-    function focusBizEmailInput() { isEditingBizEmail = true; renderPermanentBusinessHeaderUI(); document.getElementById('bizEmailInput').focus(); }
-    function saveBizEmail() { permanentBizEmail = document.getElementById('bizEmailInput').value.trim(); isEditingBizEmail = !permanentBizEmail; saveStorage(); renderPermanentBusinessHeaderUI(); }
-    function enableEditBizEmail() { focusBizEmailInput(); }
-
-    function renderPaymentSelectOptions(selectedType) { const modes = ['Cash', 'UPI', 'Online', 'Card', 'Bank', 'Credit / Udhaar', 'Cheque']; const normalized = selectedType === 'UPI / Online' ? 'UPI' : (selectedType || 'Cash'); return modes.map(m => `<option value="${m}" ${normalized === m ? 'selected' : ''}>${m}</option>`).join(''); }
-    function renderGstTypeOptions(selectedGstType) { const cur = VALID_TAX_TYPES.includes(String(selectedGstType || 'GST').replace(/-/g, '').trim().toUpperCase()) ? String(selectedGstType || 'GST').replace(/-/g, '').trim().toUpperCase() : 'GST'; return VALID_TAX_TYPES.map(t => `<option value="${t}" ${cur === t ? 'selected' : ''}>${t}</option>`).join(''); }
-    function formatINR(num) { return '₹ ' + Number(num || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
-    function parse24hParts(time24) { const p = String(time24 || '00:00:00').split(':'); return { h: Math.min(23, Math.max(0, parseInt(p[0], 10) || 0)), m: Math.min(59, Math.max(0, parseInt(p[1], 10) || 0)), s: Math.min(59, Math.max(0, parseInt(p[2], 10) || 0)) }; }
-    function convert12hTo24hString(h12, min, sec, period) { let h = Math.min(12, Math.max(1, parseInt(h12, 10) || 12)); const m = Math.min(59, Math.max(0, parseInt(min, 10) || 0)), s = Math.min(59, Math.max(0, parseInt(sec, 10) || 0)); if (String(period || 'AM').toUpperCase() === 'PM') h = h === 12 ? 12 : h + 12; else h = h === 12 ? 0 : h; return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`; }
-    function sync12hPickerFrom24h(time24) { const hourSel = document.getElementById('t12Hour'), minInp = document.getElementById('t12Min'), secInp = document.getElementById('t12Sec'), perSel = document.getElementById('t12Period'); if (!hourSel || !minInp || !secInp || !perSel) return; const { h, m, s } = parse24hParts(time24); hourSel.value = String((h % 12) || 12).padStart(2, '0'); if (document.activeElement !== minInp) minInp.value = String(m).padStart(2, '0'); if (document.activeElement !== secInp) secInp.value = String(s).padStart(2, '0'); perSel.value = h >= 12 ? 'PM' : 'AM'; }
-    function on12hPickerChange() { document.getElementById('billTime').value = convert12hTo24hString(document.getElementById('t12Hour').value, document.getElementById('t12Min').value, document.getElementById('t12Sec').value, document.getElementById('t12Period').value); onBillTimeManualChange(); }
-    function formatTimeByMode(time24, forcedMode) { if (!time24) return ''; const { h, m, s } = parse24hParts(time24), mode = forcedMode || timeFormatMode; if (mode === '24h') return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`; return `${String((h % 12) || 12).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`; }
-    function updateLiveClockChipUI() { const chip = document.getElementById('btnLiveClockToggle'), label = document.getElementById('liveClockStatusLabel'); if (!chip || !label) return; chip.classList.toggle('paused', !isLiveClockActive); label.textContent = isLiveClockActive ? 'LIVE' : 'MANUAL'; }
-    function updateTimeModeButtonsUI() {
-      const b12 = document.getElementById('btnMode12h'), b24 = document.getElementById('btnMode24h'), t24Input = document.getElementById('billTime'), t12Picker = document.getElementById('time12hPicker');
-      if (b12) b12.classList.toggle('active', timeFormatMode === '12h'); if (b24) b24.classList.toggle('active', timeFormatMode === '24h'); updateLiveClockChipUI();
-      const rawTime = t24Input?.value || currentTimeHHMMSS();
-      if (timeFormatMode === '12h') { if (t24Input) t24Input.style.display = 'none'; if (t12Picker) t12Picker.style.display = 'inline-flex'; sync12hPickerFrom24h(rawTime); }
-      else { if (t24Input) t24Input.style.display = 'block'; if (t12Picker) t12Picker.style.display = 'none'; }
-      const hint = document.getElementById('billTimeFormattedHint'); if (hint) hint.textContent = rawTime ? `${timeFormatMode.toUpperCase()}: ${formatTimeByMode(rawTime, timeFormatMode)}` : '';
-    }
-    function setTimeFormatMode(mode) { timeFormatMode = mode === '12h' ? '12h' : '24h'; localStorage.setItem(STORAGE_TIME_MODE, timeFormatMode); updateTimeModeButtonsUI(); renderDashboard(); }
-    function toggleLiveClock() { isLiveClockActive = !isLiveClockActive; if (isLiveClockActive) { const nowTime = currentTimeHHMMSS(); document.getElementById('billTime').value = nowTime; if (saleTabs[activeTabIndex]) { saleTabs[activeTabIndex].billTime = nowTime; saleTabs[activeTabIndex].isLiveClock = true; } } else if (saleTabs[activeTabIndex]) saleTabs[activeTabIndex].isLiveClock = false; updateTimeModeButtonsUI(); syncActiveTabState(); }
-    function onBillTimeManualChange() { isLiveClockActive = false; if (saleTabs[activeTabIndex]) saleTabs[activeTabIndex].isLiveClock = false; updateTimeModeButtonsUI(); syncActiveTabState(); }
-    function currentTimeHHMMSS() { const d = new Date(); return [d.getHours(), d.getMinutes(), d.getSeconds()].map(n => String(n).padStart(2, '0')).join(':'); }
-    setInterval(() => {
-      if (!isLiveClockActive || !isSaleScreenCurrentlyOpen()) return;
-      const timeInput = document.getElementById('billTime'), minInp = document.getElementById('t12Min'), secInp = document.getElementById('t12Sec');
-      if ([timeInput, minInp, secInp].some(el => el && document.activeElement === el)) return;
-      const nowTime = currentTimeHHMMSS();
-      if (timeInput) timeInput.value = nowTime;
-      if (saleTabs[activeTabIndex]) { saleTabs[activeTabIndex].billTime = nowTime; saleTabs[activeTabIndex].isLiveClock = true; }
-      if (timeFormatMode === '12h') sync12hPickerFrom24h(nowTime);
-      const hint = document.getElementById('billTimeFormattedHint'); if (hint) hint.textContent = `${timeFormatMode.toUpperCase()}: ${formatTimeByMode(nowTime, timeFormatMode)}`;
-    }, 1000);
-    function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
-    function refreshDatalists() {
-      document.getElementById('productDatalist').innerHTML = [...new Set([...stockItems.map(s => `<option value="${escapeHtml(s.name)}">₹${Number(s.finalSalePrice ?? s.salePrice ?? 0)} (${s.unit})</option>`), ...catalog.map(c => `<option value="${escapeHtml(c.name)}">₹${c.price} (${c.unit})</option>`)])].join('');
-      const staffSet = new Set([...staffTargets.map(s => (s.name || '').trim()).filter(Boolean), ...bills.map(b => (b.staffName || '').trim()).filter(Boolean)]);
-      document.getElementById('staffDatalist').innerHTML = [...staffSet].map(s => `<option value="${escapeHtml(s)}"></option>`).join('');
-      refreshExpenseCategoryDatalist();
-    }
-
-    /* ---------------- CALCULATOR ---------------- */
-    let calcExpr = '', calcMemory = 0;
-    function updateCalcMemBadge() { const b = document.getElementById('calcMemBadge'); if (b) b.textContent = `MEM: ${calcMemory}`; }
-    function renderCalcHistory() { const el = document.getElementById('calcHistoryList'); if (!el) return; el.innerHTML = !calcHistory.length ? '<div class="calc-hist-empty">No calculations yet</div>' : calcHistory.map((item, idx) => `<div class="calc-hist-item" onclick="useCalcHistoryItem(${idx})"><div class="calc-hist-expr">${escapeHtml(item.expr)}</div><div class="calc-hist-res">= ${escapeHtml(String(item.result))}</div></div>`).join(''); }
-    function useCalcHistoryItem(idx) { const item = calcHistory[idx]; if (!item) return; calcExpr = String(item.result); document.getElementById('calcExprDisplay').textContent = item.expr; document.getElementById('calcDisplay').value = calcExpr; }
-    function clearCalcHistory() { calcHistory = []; saveStorage(); renderCalcHistory(); }
-    function openCalcModal() { calcExpr = ''; document.getElementById('calcExprDisplay').textContent = ''; document.getElementById('calcDisplay').value = '0'; updateCalcMemBadge(); renderCalcHistory(); document.getElementById('calcModal').style.display = 'flex'; }
-    function calcAppend(ch) { const ops = ['+', '-', '*', '/']; if (calcExpr === '0' && ch !== '.' && !ops.includes(ch)) calcExpr = ''; if (ops.includes(calcExpr.slice(-1)) && ops.includes(ch)) calcExpr = calcExpr.slice(0, -1) + ch; else if (!calcExpr && ops.includes(ch) && ch !== '-') return; else calcExpr += ch; document.getElementById('calcDisplay').value = calcExpr || '0'; }
-    function calcClear() { calcExpr = ''; document.getElementById('calcExprDisplay').textContent = ''; document.getElementById('calcDisplay').value = '0'; }
-    function calcBackspace() { calcExpr = calcExpr.slice(0, -1); document.getElementById('calcDisplay').value = calcExpr || '0'; }
-    function calcToggleSign() { const cur = Number(calcExpr || document.getElementById('calcDisplay').value || 0); if (!isNaN(cur) && cur !== 0) { calcExpr = String(cur * -1); document.getElementById('calcDisplay').value = calcExpr; } }
-    function calcPercent() { if (!calcExpr) return; try { const res = Function('"use strict";return (' + calcExpr.replace(/[^0-9+\-*/().]/g, '') + ')')() / 100; calcExpr = String(Math.round(res * 1000000) / 1000000); document.getElementById('calcDisplay').value = calcExpr; } catch { document.getElementById('calcDisplay').value = 'Error'; } }
-    function calcEvaluate() { if (!calcExpr) return; try { const cleanExpr = calcExpr.replace(/[+\-*/.]+$/, ''); if (!cleanExpr) return; const res = Function('"use strict";return (' + cleanExpr.replace(/[^0-9+\-*/().]/g, '') + ')')(); if (!Number.isFinite(res)) { document.getElementById('calcDisplay').value = 'Error'; calcExpr = ''; return; } const rounded = Math.round(res * 1000000) / 1000000; document.getElementById('calcExprDisplay').textContent = cleanExpr; calcExpr = String(rounded); document.getElementById('calcDisplay').value = calcExpr; calcHistory.unshift({ expr: cleanExpr, result: rounded, at: currentTimeHHMMSS() }); if (calcHistory.length > 40) calcHistory.length = 40; saveStorage(); renderCalcHistory(); } catch { calcExpr = ''; document.getElementById('calcDisplay').value = 'Error'; } }
-    function calcMemClear() { calcMemory = 0; updateCalcMemBadge(); }
-    function calcMemRecall() { calcExpr = String(calcMemory); document.getElementById('calcDisplay').value = calcExpr; }
-    function calcMemAdd() { const v = Number(calcExpr || document.getElementById('calcDisplay').value || 0); if (!isNaN(v)) { calcMemory = Math.round((calcMemory + v) * 1000000) / 1000000; updateCalcMemBadge(); } }
-    function calcMemSub() { const v = Number(calcExpr || document.getElementById('calcDisplay').value || 0); if (!isNaN(v)) { calcMemory = Math.round((calcMemory - v) * 1000000) / 1000000; updateCalcMemBadge(); } }
-    document.addEventListener('keydown', (e) => { const modal = document.getElementById('calcModal'); if (!modal || modal.style.display !== 'flex') return; if (/^[0-9+\-*/.]$/.test(e.key)) { e.preventDefault(); calcAppend(e.key); } else if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); calcEvaluate(); } else if (e.key === 'Backspace') { e.preventDefault(); calcBackspace(); } else if (e.key === 'Escape') closeModal('calcModal'); else if (e.key === '%') { e.preventDefault(); calcPercent(); } });
-
-    /* ---------------- EXCEL-STYLE COLUMN FILTERS ON TRANSACTIONS ---------------- */
-    function getBillStatusLabel(b) { const total = Number(b.total || 0), bal = Number(b.balance || 0), rec = Number(b.received || 0); if (b.status === 'Cancelled') return 'Cancelled'; if (bal >= total && total > 0) return 'Unpaid'; if (bal > 0 && rec > 0) return 'Partial'; if (bal > 0) return 'Unpaid'; return 'Paid'; }
-    function getBillPaymentModes(b) { const modes = new Set(); if (Array.isArray(b.payments) && b.payments.length) b.payments.forEach(p => { if (p.type) modes.add(String(p.type).trim().toLowerCase()); }); if (b.paymentType) String(b.paymentType).split('+').forEach(part => { const modeName = part.split(':')[0].trim().toLowerCase(); if (modeName) modes.add(modeName); }); return [...modes]; }
-    function closeExcelFilter() { const pop = document.getElementById('excelFilterPopover'); if (pop) pop.classList.remove('open'); activeFilterColKey = null; }
-    function clearAllColumnFilters() { colFilters = { date: '', invoice: '', party: '', phone: '', payments: [], amount: '', balanceOnlyDue: false, statuses: [] }; closeExcelFilter(); renderDashboard(); }
-    function openExcelFilter(event, colKey) {
-      event.stopPropagation(); document.getElementById('sharedDotsMenu').classList.remove('open');
-      const pop = document.getElementById('excelFilterPopover');
-      if (activeFilterColKey === colKey && pop.classList.contains('open')) { closeExcelFilter(); return; }
-      activeFilterColKey = colKey;
-      let html = '';
-      if (colKey === 'date') html = `<div class="excel-filter-title"><span>Filter by Date</span><button type="button" class="close-btn" onclick="closeExcelFilter()">&times;</button></div><input type="date" id="efDateInput" class="excel-filter-input" value="${escapeHtml(colFilters.date)}" onchange="colFilters.date=this.value;renderDashboard();" /><div class="excel-filter-actions"><button type="button" class="btn btn-outline btn-sm" onclick="colFilters.date='';renderDashboard();closeExcelFilter();">Clear</button><button type="button" class="btn btn-primary btn-sm" onclick="closeExcelFilter()">Done</button></div>`;
-      else if (colKey === 'invoice') html = `<div class="excel-filter-title"><span>Filter Invoice No</span><button type="button" class="close-btn" onclick="closeExcelFilter()">&times;</button></div><input type="text" id="efTextInput" class="excel-filter-input" placeholder="Search invoice no..." value="${escapeHtml(colFilters.invoice)}" oninput="colFilters.invoice=this.value;renderDashboard();" /><div class="excel-filter-actions"><button type="button" class="btn btn-outline btn-sm" onclick="colFilters.invoice='';renderDashboard();closeExcelFilter();">Clear</button><button type="button" class="btn btn-primary btn-sm" onclick="closeExcelFilter()">Done</button></div>`;
-      else if (colKey === 'party') html = `<div class="excel-filter-title"><span>Filter Party Name</span><button type="button" class="close-btn" onclick="closeExcelFilter()">&times;</button></div><input type="text" id="efTextInput" class="excel-filter-input" placeholder="Search party name..." value="${escapeHtml(colFilters.party)}" oninput="colFilters.party=this.value;renderDashboard();" /><div class="excel-filter-actions"><button type="button" class="btn btn-outline btn-sm" onclick="colFilters.party='';renderDashboard();closeExcelFilter();">Clear</button><button type="button" class="btn btn-primary btn-sm" onclick="closeExcelFilter()">Done</button></div>`;
-      else if (colKey === 'phone') html = `<div class="excel-filter-title"><span>Filter Phone No.</span><button type="button" class="close-btn" onclick="closeExcelFilter()">&times;</button></div><input type="text" id="efTextInput" class="excel-filter-input" placeholder="Search phone no..." value="${escapeHtml(colFilters.phone)}" oninput="colFilters.phone=this.value;renderDashboard();" /><div class="excel-filter-actions"><button type="button" class="btn btn-outline btn-sm" onclick="colFilters.phone='';renderDashboard();closeExcelFilter();">Clear</button><button type="button" class="btn btn-primary btn-sm" onclick="closeExcelFilter()">Done</button></div>`;
-      else if (colKey === 'payment') html = `<div class="excel-filter-title"><span>Payment Type (Multi-Select)</span><button type="button" class="close-btn" onclick="closeExcelFilter()">&times;</button></div><div class="excel-filter-checks">${['Cash', 'Online', 'UPI', 'Cheque', 'Card', 'Bank', 'Credit / Udhaar'].map(opt => `<label class="excel-filter-check-row"><input type="checkbox" ${colFilters.payments.includes(opt.toLowerCase()) ? 'checked' : ''} onchange="toggleMultiFilter('payments','${opt.toLowerCase()}',this.checked)" /><span>${opt}</span></label>`).join('')}</div><div class="excel-filter-actions"><button type="button" class="btn btn-outline btn-sm" onclick="colFilters.payments=[];renderDashboard();closeExcelFilter();">Clear</button><button type="button" class="btn btn-primary btn-sm" onclick="closeExcelFilter()">Done</button></div>`;
-      else if (colKey === 'amount') html = `<div class="excel-filter-title"><span>Filter Amount</span><button type="button" class="close-btn" onclick="closeExcelFilter()">&times;</button></div><input type="number" id="efAmountInput" class="excel-filter-input" placeholder="e.g., 6000" value="${escapeHtml(colFilters.amount)}" oninput="colFilters.amount=this.value;renderDashboard();" /><div class="excel-filter-actions"><button type="button" class="btn btn-outline btn-sm" onclick="colFilters.amount='';renderDashboard();closeExcelFilter();">Clear</button><button type="button" class="btn btn-primary btn-sm" onclick="closeExcelFilter()">Done</button></div>`;
-      else if (colKey === 'balance') html = `<div class="excel-filter-title"><span>Filter Balance (Due)</span><button type="button" class="close-btn" onclick="closeExcelFilter()">&times;</button></div><div class="excel-filter-checks"><label class="excel-filter-check-row"><input type="checkbox" ${colFilters.balanceOnlyDue ? 'checked' : ''} onchange="colFilters.balanceOnlyDue=this.checked;renderDashboard();" /><span>Only Due / Pending Bills (Balance &gt; 0)</span></label></div><div class="excel-filter-actions"><button type="button" class="btn btn-outline btn-sm" onclick="colFilters.balanceOnlyDue=false;renderDashboard();closeExcelFilter();">Show All</button><button type="button" class="btn btn-primary btn-sm" onclick="closeExcelFilter()">Done</button></div>`;
-      else if (colKey === 'status') html = `<div class="excel-filter-title"><span>Filter Status</span><button type="button" class="close-btn" onclick="closeExcelFilter()">&times;</button></div><div class="excel-filter-checks">${['Paid', 'Unpaid', 'Partial', 'Cancelled'].map(opt => `<label class="excel-filter-check-row"><input type="checkbox" ${colFilters.statuses.includes(opt) ? 'checked' : ''} onchange="toggleMultiFilter('statuses','${opt}',this.checked)" /><span>${opt}</span></label>`).join('')}</div><div class="excel-filter-actions"><button type="button" class="btn btn-outline btn-sm" onclick="colFilters.statuses=[];renderDashboard();closeExcelFilter();">Clear</button><button type="button" class="btn btn-primary btn-sm" onclick="closeExcelFilter()">Done</button></div>`;
-      pop.innerHTML = html;
-      const rect = event.currentTarget.getBoundingClientRect();
-      pop.style.top = Math.min(window.innerHeight - 280, rect.bottom + 4) + 'px';
-      pop.style.left = Math.max(8, Math.min(window.innerWidth - 260, rect.left)) + 'px';
-      pop.classList.add('open');
-      const inp = pop.querySelector('input[type="text"], input[type="number"], input[type="date"]');
-      if (inp) inp.focus();
-    }
-    function toggleMultiFilter(field, val, isChecked) { const arr = colFilters[field]; if (isChecked && !arr.includes(val)) arr.push(val); if (!isChecked) colFilters[field] = arr.filter(x => x !== val); renderDashboard(); }
-    function updateColumnFilterButtonsAndStrip() {
-      const map = { date: Boolean(colFilters.date), invoice: Boolean(colFilters.invoice.trim()), party: Boolean(colFilters.party.trim()), phone: Boolean(colFilters.phone.trim()), payment: colFilters.payments.length > 0, amount: Boolean(colFilters.amount.trim()), balance: Boolean(colFilters.balanceOnlyDue), status: colFilters.statuses.length > 0 };
-      Object.entries(map).forEach(([k, active]) => { const btn = document.getElementById(`fltBtn-${k}`); if (btn) btn.classList.toggle('active-filter', active); });
-      const chips = [];
-      if (colFilters.date) chips.push(`Date: ${formatDateDDMMYYYY(colFilters.date)}`);
-      if (colFilters.invoice.trim()) chips.push(`Invoice: ${colFilters.invoice.trim()}`);
-      if (colFilters.party.trim()) chips.push(`Party: ${colFilters.party.trim()}`);
-      if (colFilters.phone.trim()) chips.push(`Phone No.: ${colFilters.phone.trim()}`);
-      if (colFilters.payments.length) chips.push(`Payment: ${colFilters.payments.map(p => p.toUpperCase()).join(', ')}`);
-      if (colFilters.amount.trim()) chips.push(`Amount: ₹${colFilters.amount.trim()}`);
-      if (colFilters.balanceOnlyDue) chips.push('Balance: Due Only');
-      if (colFilters.statuses.length) chips.push(`Status: ${colFilters.statuses.join(', ')}`);
-      const strip = document.getElementById('activeFiltersStrip'); if (!strip) return;
-      if (!chips.length) { strip.style.display = 'none'; strip.innerHTML = ''; }
-      else { strip.style.display = 'flex'; strip.innerHTML = `<strong>Active Filters:</strong> ${chips.map(c => `<span class="active-filter-chip">${escapeHtml(c)}</span>`).join('')} <button type="button" class="link-blue" onclick="clearAllColumnFilters()">Clear All</button>`; }
-    }
-
-    /* ---------------- SALE DASHBOARD ---------------- */
-    function applyPresetDate() { const preset = document.getElementById('dateFilterPreset').value, fromEl = document.getElementById('filterFrom'), toEl = document.getElementById('filterTo'), now = new Date(); if (preset === 'today') { fromEl.value = todayISO(); toEl.value = todayISO(); } else if (preset === 'month') { fromEl.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`; toEl.value = todayISO(); } else if (preset === 'all') { fromEl.value = ''; toEl.value = ''; } persistFilterState(); renderDashboard(); }
-    function onSaleFilterDateInput() { if (document.getElementById('dateFilterPreset')) document.getElementById('dateFilterPreset').value = 'custom'; persistFilterState(); renderDashboard(); }
-    function getFilteredBills() {
-      const q = document.getElementById('globalSearch').value.trim().toLowerCase(), from = document.getElementById('filterFrom').value, to = document.getElementById('filterTo').value;
-      const invQ = colFilters.invoice.trim().toLowerCase(), partyQ = colFilters.party.trim().toLowerCase(), phoneQ = normalizePhone(colFilters.phone), phoneRawQ = colFilters.phone.trim().toLowerCase(), amtQ = colFilters.amount.trim();
-      return bills.filter(b => {
-        if (from && b.date < from) return false; if (to && b.date > to) return false;
-        if (q && !`${b.billNo} ${b.partyName} ${b.phone} ${b.paymentType} ${(b.payments || []).map(p => `${p.type} ${p.amount}`).join(' ')}`.toLowerCase().includes(q)) return false;
-        if (colFilters.date && b.date !== colFilters.date) return false;
-        if (invQ && !String(b.billNo || '').toLowerCase().includes(invQ)) return false;
-        if (partyQ && !String(b.partyName || '').toLowerCase().includes(partyQ)) return false;
-        if (phoneQ || phoneRawQ) { const bDigits = normalizePhone(b.phone); if (!(phoneQ && bDigits.includes(phoneQ)) && !(phoneRawQ && String(b.phone || '').toLowerCase().includes(phoneRawQ))) return false; }
-        if (colFilters.payments.length && !colFilters.payments.some(sel => getBillPaymentModes(b).includes(sel))) return false;
-        if (amtQ) { const targetAmt = Number(amtQ), billAmt = Number(b.total || 0); if (isNaN(targetAmt) ? !String(billAmt).includes(amtQ) : Math.abs(billAmt - targetAmt) > 0.01) return false; }
-        if (colFilters.balanceOnlyDue && Number(b.balance || 0) <= 0) return false;
-        if (colFilters.statuses.length && !colFilters.statuses.includes(getBillStatusLabel(b))) return false;
-        return true;
-      });
-    }
-    function renderDashboard() {
-      updateSidebarCounts(); updateColumnFilterButtonsAndStrip();
-      const list = getFilteredBills(); let totalSales = 0, totalReceived = 0, totalBalance = 0;
-      list.forEach(b => { if (b.status === 'Cancelled') return; totalSales += Number(b.total || 0); totalReceived += Number(b.received || 0); totalBalance += Number(b.balance || 0); });
-      document.getElementById('dashTotalSales').textContent = formatINR(totalSales); document.getElementById('dashReceived').textContent = formatINR(totalReceived); document.getElementById('dashBalance').textContent = formatINR(totalBalance);
-      document.getElementById('txnCount').textContent = `${list.length} invoice${list.length === 1 ? '' : 's'}`;
-      const tbody = document.getElementById('txnBody'), empty = document.getElementById('emptyState');
-      if (!list.length) { tbody.innerHTML = ''; empty.style.display = 'block'; return; }
-      empty.style.display = 'none';
-      tbody.innerHTML = list.slice().reverse().map(b => {
-        const total = Number(b.total || 0), bal = Number(b.balance || 0), st = getBillStatusLabel(b);
-        const badgeClass = st === 'Cancelled' ? 'badge-cancelled' : (st === 'Paid' ? 'badge-paid' : (st === 'Partial' ? 'badge-partial' : 'badge-unpaid'));
-        const payDisplay = (b.payments && b.payments.length > 1) ? b.payments.map(p => `${escapeHtml(p.type)} (₹${p.amount})`).join(' + ') : escapeHtml(b.paymentType || 'Cash');
-        const timeLabel = b.time ? `<div style="font-size:11px; color:#64748b;">${escapeHtml(formatTimeByMode(b.time))}</div>` : '';
-        return `<tr class="${b.status === 'Cancelled' ? 'cancelled-row' : ''}"><td>${formatDateDDMMYYYY(b.date)}${timeLabel}</td><td><strong>#${escapeHtml(b.billNo)}</strong></td><td>${escapeHtml(b.partyName)}</td><td>${escapeHtml(b.phone || '-')}</td><td>${payDisplay}</td><td><strong>${formatINR(total)}</strong></td><td class="${bal > 0 ? 'text-red' : 'text-green'}"><strong>${formatINR(bal)}</strong></td><td><span class="badge ${badgeClass}">${st}</span></td><td class="no-print"><button type="button" class="dots-btn" onclick="toggleDotsMenu(event, '${b.id}')">⋮</button></td></tr>`;
-      }).join('');
-    }
-
-    /* ---------------- THREE DOTS MENU & BILL ACTIONS ---------------- */
-    function toggleDotsMenu(event, billId) { event.stopPropagation(); closeExcelFilter(); const menu = document.getElementById('sharedDotsMenu'); if (activeMenuBillId === billId && menu.classList.contains('open')) { menu.classList.remove('open'); activeMenuBillId = null; return; } activeMenuBillId = billId; const rect = event.currentTarget.getBoundingClientRect(); menu.style.top = Math.min(window.innerHeight - 210, rect.bottom + 4) + 'px'; menu.style.left = Math.max(8, rect.left - 125) + 'px'; menu.classList.add('open'); }
-    document.addEventListener('click', (e) => { document.getElementById('sharedDotsMenu').classList.remove('open'); activeMenuBillId = null; const pop = document.getElementById('excelFilterPopover'); if (pop && !pop.contains(e.target) && !e.target.closest('.col-filter-btn')) closeExcelFilter(); const grp = document.getElementById('partySearchGroup'), dd = document.getElementById('partySearchDropdown'); if (dd && (!grp || !grp.contains(e.target))) dd.classList.remove('open'); });
-    document.getElementById('menuEditBtn').addEventListener('click', () => { if (activeMenuBillId) startEditingBill(activeMenuBillId); });
-    document.getElementById('menuPrintBtn').addEventListener('click', () => { if (activeMenuBillId) printSingleBill(activeMenuBillId); });
-    document.getElementById('menuShareBtn').addEventListener('click', () => { if (activeMenuBillId) shareSingleBill(activeMenuBillId); });
-    document.getElementById('menuReturnBtn').addEventListener('click', () => { if (activeMenuBillId) returnBillItems(activeMenuBillId); });
-    document.getElementById('menuCancelBtn').addEventListener('click', () => { if (activeMenuBillId) cancelSaleBill(activeMenuBillId); });
-    document.getElementById('menuDeleteBtn').addEventListener('click', () => { if (activeMenuBillId) deleteBill(activeMenuBillId); });
-    function returnBillItems(id) { const b = bills.find(x => x.id === id); if (!b || b.status === 'Cancelled') return; const retQty = Math.max(1, Number(prompt(`Return quantity for Bill #${b.billNo} (e.g., 1):`, '1') ?? 0)); if (!retQty) return; if (b.items && b.items.length > 0) { const first = b.items[0], maxRet = Number(first.qty || 1); first.returnedQty = Math.min(maxRet, Number(first.returnedQty || 0) + retQty); b.total = Math.max(0, Number(b.total || 0) - Math.round((Number(first.amount || 0) / Math.max(1, maxRet)) * retQty)); b.balance = Math.max(0, Number(b.total || 0) - Number(b.received || 0)); } saveStorage(); renderDashboard(); alert('Return recorded & stock restored.'); }
-    function cancelSaleBill(id) { const b = bills.find(x => x.id === id); if (!b || !confirm(`Cancel Bill #${b.billNo}? Stock will be restored.`)) return; b.status = b.status === 'Cancelled' ? 'Active' : 'Cancelled'; saveStorage(); renderDashboard(); }
-    function deleteBill(id) { const b = bills.find(x => x.id === id); if (!b || !confirm(`Delete Bill #${b.billNo}? Ye Recycle Bin mein 30 din tak rahega.`)) return; bills = bills.filter(x => x.id !== id); moveToRecycleBin('Bill', `Bill #${b.billNo} — ${b.partyName} (₹${b.total})`, b); saveStorage(); renderDashboard(); }
-    function buildBillSummaryText(b) { const bizContact = [b.businessPhone || permanentBizPhone ? `Phone: ${b.businessPhone || permanentBizPhone}` : '', b.businessEmail || permanentBizEmail ? `Email: ${b.businessEmail || permanentBizEmail}` : ''].filter(Boolean).join(' | '); const itemsText = (b.items || []).map(i => { const bd = computeInclusiveItemBreakdown(i.qty, i.price, i.disc, i.gstType, i.tax, i.unit); return `• ${i.name} (${i.qty} ${i.unit}) | Base: ₹${bd.taxableAmount.toFixed(2)} | ${bd.rateTag}: ₹${bd.taxAmount.toFixed(2)} | Final: ₹${bd.finalAmount.toFixed(2)}`; }).join('\n'); const payText = (b.payments && b.payments.length > 0) ? b.payments.map(p => `${p.type}: ₹${p.amount}`).join(', ') : b.paymentType; return [b.businessName || permanentBizName, bizContact, `BILL #${b.billNo} | Date: ${formatDateDDMMYYYY(b.date)}${b.time ? ' | Time: ' + formatTimeByMode(b.time) : ''}`, `Party: ${b.partyName}${b.phone ? ' (' + b.phone + ')' : ''}`, itemsText, `Payment: ${payText}`, `Grand Total: ₹${b.total} | Received: ₹${b.received} | Balance: ₹${b.balance}`, permanentDescription ? `\nNote: ${permanentDescription}` : ''].filter(Boolean).join('\n'); }
-    function shareSingleBill(id) { const b = bills.find(x => x.id === id); if (!b) return; registerRegularCustomer(b.partyName, b.phone); const text = buildBillSummaryText(b); if (navigator.share) navigator.share({ title: `Bill #${b.billNo}`, text }).catch(() => {}); else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank'); }
-    function printSingleBill(id) { const b = bills.find(x => x.id === id); if (!b) return; registerRegularCustomer(b.partyName, b.phone); const nowTime24 = currentTimeHHMMSS(); b.printedAtTime = nowTime24; saveStorage(); const bizName = b.businessName || permanentBizName, bizPhone = b.businessPhone || permanentBizPhone, bizEmail = b.businessEmail || permanentBizEmail; const rowsHtml = (b.items || []).map((i, idx) => { const bd = computeInclusiveItemBreakdown(i.qty, i.price, i.disc, i.gstType, i.tax, i.unit); return `<tr><td style="padding:8px; border:1px solid #cbd5e1; vertical-align:top;">${idx + 1}</td><td style="padding:8px; border:1px solid #cbd5e1;"><div style="font-weight:700; font-size:13px;">${escapeHtml(i.name)}</div><div style="font-size:12px; color:#334155; margin-top:2px;">${bd.qty} ${escapeHtml(bd.unit)}</div><div style="font-size:12px; color:#334155; margin-top:3px;">${escapeHtml(bd.rateTag)}</div><div style="font-size:12px; color:#0f172a; font-weight:600; margin-top:2px;">Final amount</div></td><td style="padding:8px; border:1px solid #cbd5e1; text-align:right; vertical-align:top;"><div>₹${bd.perPcBase.toFixed(2)}</div></td><td style="padding:8px; border:1px solid #cbd5e1; text-align:right; vertical-align:top;"><div>₹${bd.taxableAmount.toFixed(2)}</div><div style="font-size:12px; color:#334155; margin-top:16px;">₹${bd.taxAmount.toFixed(2)}</div><div style="font-size:13px; font-weight:800; color:#0f172a; margin-top:2px;">₹${bd.finalAmount.toFixed(2)}</div></td></tr>`; }).join(''); document.getElementById('printInvoiceView').innerHTML = `<div style="display:flex; justify-content:space-between; border-bottom:2px solid #1e293b; padding-bottom:10px; margin-bottom:14px; gap:12px;"><div>${bizName ? `<div style="font-size:18px; font-weight:800; color:#0f172a; margin-bottom:2px;">${escapeHtml(bizName)}</div>` : ''}<h2 style="font-size:16px;">TAX INVOICE #${escapeHtml(b.billNo)}</h2><div style="font-size:12px; color:#475569;">Date: ${formatDateDDMMYYYY(b.date)} | Time: <strong>${escapeHtml(formatTimeByMode(nowTime24 || b.time))}</strong></div>${bizPhone ? `<div style="font-size:12px; color:#334155;">Phone: <strong>${escapeHtml(bizPhone)}</strong></div>` : ''}${bizEmail ? `<div style="font-size:12px; color:#334155;">Email: <strong>${escapeHtml(bizEmail)}</strong></div>` : ''}</div><div style="text-align:right; font-size:13px;"><div><strong>Party:</strong> ${escapeHtml(b.partyName)}</div><div><strong>Phone No.:</strong> ${escapeHtml(b.phone || '-')}</div>${b.country ? `<div><strong>Supply:</strong> ${escapeHtml(b.country)}</div>` : ''}</div></div><table style="width:100%; border-collapse:collapse; margin-bottom:14px; font-size:13px;"><thead><tr style="background:#f1f5f9;"><th style="padding:8px; border:1px solid #cbd5e1; width:38px;">#</th><th style="padding:8px; border:1px solid #cbd5e1;">Item Name & Qty</th><th style="padding:8px; border:1px solid #cbd5e1; text-align:right;">Price / Pc</th><th style="padding:8px; border:1px solid #cbd5e1; text-align:right;">Amount</th></tr></thead><tbody>${rowsHtml}</tbody></table><div style="text-align:right; font-size:14px; line-height:1.7;"><div><strong>Grand Total:</strong> ₹${Number(b.total).toFixed(2)}</div><div><strong>Received:</strong> ₹${Number(b.received).toFixed(2)}</div><div><strong>Balance:</strong> ₹${Number(b.balance).toFixed(2)}</div></div>${permanentDescription ? `<div style="margin-top:14px; padding-top:10px; border-top:1px dashed #94a3b8; font-size:12px; white-space:pre-line;">${escapeHtml(permanentDescription)}</div>` : ''}`; window.print(); }
-    function printDashboardReport() { const list = getFilteredBills(); document.getElementById('printInvoiceView').innerHTML = `<h2 style="margin-bottom:12px;">SALES REPORT (${formatTimeByMode(currentTimeHHMMSS())})</h2><table style="width:100%; border-collapse:collapse; font-size:12px;"><thead><tr style="background:#f1f5f9;"><th style="padding:7px; border:1px solid #cbd5e1;">Date</th><th style="padding:7px; border:1px solid #cbd5e1;">Bill No</th><th style="padding:7px; border:1px solid #cbd5e1;">Party</th><th style="padding:7px; border:1px solid #cbd5e1;">Phone No.</th><th style="padding:7px; border:1px solid #cbd5e1; text-align:right;">Total</th><th style="padding:7px; border:1px solid #cbd5e1; text-align:right;">Received</th><th style="padding:7px; border:1px solid #cbd5e1; text-align:right;">Balance</th></tr></thead><tbody>${list.map(b => `<tr><td style="padding:7px; border:1px solid #cbd5e1;">${formatDateDDMMYYYY(b.date)}</td><td style="padding:7px; border:1px solid #cbd5e1;">#${escapeHtml(b.billNo)}</td><td style="padding:7px; border:1px solid #cbd5e1;">${escapeHtml(b.partyName)}</td><td style="padding:7px; border:1px solid #cbd5e1;">${escapeHtml(b.phone || '-')}</td><td style="padding:7px; border:1px solid #cbd5e1; text-align:right;">₹${b.total}</td><td style="padding:7px; border:1px solid #cbd5e1; text-align:right;">₹${b.received}</td><td style="padding:7px; border:1px solid #cbd5e1; text-align:right;">₹${b.balance}</td></tr>`).join('')}</tbody></table>`; window.print(); }
-    function exportExcel() { const list = getFilteredBills(); if (!list.length) return alert('No transactions to export.'); const excelHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body><table border="1"><thead><tr><th>Date</th><th>Invoice No</th><th>Party Name</th><th>Phone No.</th><th>Payment Type</th><th>Amount</th><th>Received</th><th>Balance</th></tr></thead><tbody>${list.map(b => `<tr><td>${escapeHtml(formatDateDDMMYYYY(b.date))}</td><td>#${escapeHtml(b.billNo)}</td><td>${escapeHtml(b.partyName)}</td><td>${escapeHtml(b.phone || '')}</td><td>${escapeHtml(b.paymentType || 'Cash')}</td><td>${Number(b.total || 0)}</td><td>${Number(b.received || 0)}</td><td>${Number(b.balance || 0)}</td></tr>`).join('')}</tbody></table></body></html>`; const blob = new Blob([excelHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' }), url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = `Showroom_Sales_${todayISO()}.xls`; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); }
-
-    /* ---------------- MULTI-TAB ADD SALE SCREEN ---------------- */
-    function generateNextBillNo() { return String(bills.length + 1); }
-    function createEmptyTabState(billNoOverride) { const nowTime = currentTimeHHMMSS(); return { id: 'tab_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), editingBillId: null, partyName: '', partyPhone: '', staffName: '', billNo: billNoOverride || generateNextBillNo(), billDate: todayISO(), billTime: nowTime, isLiveClock: true, country: '', items: [{ name: '', qty: 1, unit: 'PCS', price: 0, disc: 0, gstType: 'GST', tax: '5' }], payments: [{ type: 'Cash', amount: 0 }], extraDescriptions: [], roundOff: true, manualAdj: 0, received: 0, receivedTicked: false, receivedManual: false }; }
-    function renderSaleTabsBar() { const bar = document.getElementById('saleTabsBar'); bar.innerHTML = saleTabs.map((t, idx) => `<div class="sale-tab ${idx === activeTabIndex ? 'active' : ''}" onclick="switchSaleTab(${idx})"><span>${escapeHtml(t.partyName ? `${t.partyName} (#${t.billNo})` : `New Sale #${t.billNo}`)}</span>${saleTabs.length > 1 ? `<button type="button" class="tab-close" onclick="closeSaleTab(event, ${idx})">✕</button>` : ''}</div>`).join(''); }
-    function openSaleScreen() { if (isSaleScreenCurrentlyOpen()) syncActiveTabState(false, false); if (!saleTabs.length) { saleTabs = [createEmptyTabState(generateNextBillNo())]; activeTabIndex = 0; } editingBillId = saleTabs[activeTabIndex]?.editingBillId || null; document.getElementById('saleScreenTitle').textContent = editingBillId ? 'Edit Sale Invoice' : 'Sale Billing'; document.getElementById('dashboardScreen').style.display = 'none'; document.getElementById('saleScreen').style.display = 'block'; refreshDatalists(); renderPermanentBusinessHeaderUI(); renderSaleTabsBar(); loadTabIntoForm(saleTabs[activeTabIndex]); persistUiState(); }
-    function closeSaleScreen() { syncActiveTabState(false, false); document.getElementById('saleScreen').style.display = 'none'; document.getElementById('dashboardScreen').style.display = 'flex'; persistUiState(); renderDashboard(); }
-    function switchSaleTab(idx) { if (idx === activeTabIndex || !saleTabs[idx]) return; syncActiveTabState(false, false); activeTabIndex = idx; editingBillId = saleTabs[activeTabIndex].editingBillId || null; document.getElementById('saleScreenTitle').textContent = editingBillId ? 'Edit Sale Invoice' : 'Sale Billing'; renderSaleTabsBar(); loadTabIntoForm(saleTabs[activeTabIndex]); persistUiState(); }
-    function closeSaleTab(e, idx) { e.stopPropagation(); if (saleTabs.length <= 1) return; saleTabs.splice(idx, 1); if (activeTabIndex >= saleTabs.length) activeTabIndex = saleTabs.length - 1; editingBillId = saleTabs[activeTabIndex].editingBillId || null; renderSaleTabsBar(); loadTabIntoForm(saleTabs[activeTabIndex]); persistUiState(); }
-    function startEditingBill(id) { const b = bills.find(x => x.id === id); if (!b) return; const existingTabIdx = saleTabs.findIndex(t => t.editingBillId === b.id); if (existingTabIdx >= 0) { activeTabIndex = existingTabIdx; editingBillId = b.id; openSaleScreen(); return; } const tabState = { id: 'tab_' + Date.now(), editingBillId: b.id, partyName: b.partyName || '', partyPhone: b.phone || '', staffName: b.staffName || '', billNo: b.billNo || generateNextBillNo(), billDate: b.date || todayISO(), billTime: b.time || currentTimeHHMMSS(), isLiveClock: false, country: b.country || '', items: (b.items && b.items.length) ? b.items.map(i => ({ name: i.name, qty: i.qty, unit: i.unit || 'PCS', price: i.price, disc: i.disc || 0, gstType: i.gstType || 'GST', tax: i.tax ?? '5' })) : [{ name: '', qty: 1, unit: 'PCS', price: 0, disc: 0, gstType: 'GST', tax: '5' }], payments: (b.payments && b.payments.length) ? b.payments.map(p => ({ type: p.type, amount: p.amount })) : [{ type: 'Cash', amount: b.received || 0 }], extraDescriptions: Array.isArray(b.extraDescriptions) ? [...b.extraDescriptions] : [], roundOff: b.roundOff !== false, manualAdj: Number(b.manualAdj || 0), received: Number(b.received || 0), receivedTicked: Number(b.balance || 0) === 0 && Number(b.total || 0) > 0, receivedManual: true }; saleTabs.push(tabState); activeTabIndex = saleTabs.length - 1; editingBillId = b.id; openSaleScreen(); }
-    function loadTabIntoForm(t) { document.getElementById('partyName').value = t.partyName || ''; document.getElementById('partyPhone').value = t.partyPhone || ''; document.getElementById('staffName').value = t.staffName || ''; document.getElementById('billNumber').value = t.billNo || generateNextBillNo(); document.getElementById('billDate').value = t.billDate || todayISO(); document.getElementById('billTime').value = t.billTime || currentTimeHHMMSS(); isLiveClockActive = t.isLiveClock !== false; updateTimeModeButtonsUI(); document.getElementById('stateOfSupply').value = t.country || ''; document.getElementById('roundOffCheck').checked = t.roundOff !== false; document.getElementById('manualAdjInput').value = Number(t.manualAdj || 0); const tbody = document.getElementById('itemRowsBody'); tbody.innerHTML = ''; (t.items || []).forEach(it => addItemRow(it)); renderPaymentSplits(t.payments || [{ type: 'Cash', amount: 0 }]); renderExtraDescriptions(t.extraDescriptions || []); renderPermanentDescUI(); updateRegularCustomerIndicator(); const recInput = document.getElementById('receivedInput'); recInput.dataset.manual = t.receivedManual ? '1' : '0'; recInput.value = Number(t.received || 0); setReceivedTickState(Boolean(t.receivedTicked), false); recalculateBill(false); }
-    function collectFormIntoTabState(baseTab) { const items = [...document.querySelectorAll('#itemRowsBody tr')].map(tr => ({ name: tr.querySelector('.item-name').value.trim(), qty: Number(tr.querySelector('.item-qty').value) || 0, unit: tr.querySelector('.item-unit').value, price: Number(tr.querySelector('.item-price').value) || 0, disc: Number(tr.querySelector('.item-disc').value) || 0, gstType: tr.querySelector('.gst-type-select').value || 'GST', tax: tr.querySelector('.item-tax').value.trim() })); const payments = [...document.querySelectorAll('#paymentSplitsContainer .payment-row-item')].map(row => ({ type: row.querySelector('.pay-type').value, amount: Number(row.querySelector('.pay-amt').value) || 0 })); const extraDescriptions = [...document.querySelectorAll('#extraDescList .extra-desc-input')].map(inp => inp.value); const recInput = document.getElementById('receivedInput'); return { ...(baseTab || {}), editingBillId, partyName: document.getElementById('partyName').value.trim(), partyPhone: document.getElementById('partyPhone').value.trim(), staffName: document.getElementById('staffName').value.trim(), billNo: document.getElementById('billNumber').value.trim() || generateNextBillNo(), billDate: document.getElementById('billDate').value || todayISO(), billTime: document.getElementById('billTime').value || currentTimeHHMMSS(), isLiveClock: isLiveClockActive, country: document.getElementById('stateOfSupply').value, items, payments, extraDescriptions, roundOff: document.getElementById('roundOffCheck').checked, manualAdj: Number(document.getElementById('manualAdjInput').value) || 0, received: Number(recInput.value) || 0, receivedTicked: document.getElementById('receivedTickBtn').classList.contains('checked'), receivedManual: recInput.dataset.manual === '1' }; }
-    function syncActiveTabState(rerenderBar = true, shouldPersist = true) { if (!saleTabs.length) return; saleTabs[activeTabIndex] = collectFormIntoTabState(saleTabs[activeTabIndex]); if (rerenderBar) renderSaleTabsBar(); if (shouldPersist) persistUiState(); }
-    function renderPermanentDescUI() { const disp = document.getElementById('permDescDisplayWrap'), ed = document.getElementById('permDescEditorWrap'); document.getElementById('permDescInput').value = permanentDescription; if (permanentDescription && !isEditingPermDesc) { document.getElementById('permDescText').textContent = permanentDescription; disp.style.display = 'block'; ed.style.display = 'none'; } else { disp.style.display = 'none'; ed.style.display = 'block'; } }
-    function savePermanentDesc() { permanentDescription = document.getElementById('permDescInput').value.trim(); isEditingPermDesc = !permanentDescription; saveStorage(); renderPermanentDescUI(); }
-    function enableEditPermanentDesc() { isEditingPermDesc = true; renderPermanentDescUI(); document.getElementById('permDescInput').focus(); }
-    function renderExtraDescriptions(list) { const wrap = document.getElementById('extraDescList'); wrap.innerHTML = ''; (list || []).forEach(txt => { const row = document.createElement('div'); row.style.display = 'flex'; row.style.gap = '6px'; row.innerHTML = `<input type="text" class="extra-desc-input" value="${escapeHtml(txt)}" placeholder="Additional description..." oninput="syncActiveTabState()" style="flex:1; padding:7px 9px; border:1px solid #cbd5e1; border-radius:5px; font-size:12px;" /><button type="button" class="dustbin-btn" title="Remove description" onclick="this.parentElement.remove(); syncActiveTabState();">🗑️</button>`; wrap.appendChild(row); }); }
-    function addExtraDescriptionRow() { const cur = [...document.querySelectorAll('#extraDescList .extra-desc-input')].map(i => i.value); cur.push(''); renderExtraDescriptions(cur); syncActiveTabState(); }
-    function renderPaymentSplits(splits) { const wrap = document.getElementById('paymentSplitsContainer'); wrap.innerHTML = ''; (splits || [{ type: 'Cash', amount: 0 }]).forEach((sp, idx) => { const row = document.createElement('div'); row.className = 'payment-row-item'; row.innerHTML = `<select class="pay-type" onchange="syncActiveTabState()">${renderPaymentSelectOptions(sp.type)}</select><input type="number" class="pay-amt" value="${Number(sp.amount || 0)}" min="0" step="any" placeholder="Amount" oninput="onPaymentSplitInput()" style="width:120px;" />${idx > 0 ? '<button type="button" class="dustbin-btn" title="Remove payment mode" onclick="removePaymentSplitRow(this)">🗑️</button>' : ''}`; wrap.appendChild(row); }); }
-    function addPaymentSplitRow() { const rows = [...document.querySelectorAll('#paymentSplitsContainer .payment-row-item')].map(r => ({ type: r.querySelector('.pay-type').value, amount: Number(r.querySelector('.pay-amt').value) || 0 })); rows.push({ type: 'UPI', amount: 0 }); renderPaymentSplits(rows); syncActiveTabState(); }
-    function removePaymentSplitRow(btn) { btn.parentElement.remove(); onPaymentSplitInput(); }
-    function onPaymentSplitInput() { const rows = [...document.querySelectorAll('#paymentSplitsContainer .payment-row-item')]; if (rows.length > 1) { const sumSplits = rows.reduce((s, r) => s + (Number(r.querySelector('.pay-amt').value) || 0), 0); const recInput = document.getElementById('receivedInput'); recInput.value = sumSplits; recInput.dataset.manual = '1'; } recalculateBill(); }
-    function addItemRow(data = {}) { const tbody = document.getElementById('itemRowsBody'), idx = tbody.children.length + 1, tr = document.createElement('tr'); const gstRawVal = data.tax !== undefined ? String(data.tax) : '5'; tr.innerHTML = `<td class="row-num" style="text-align:center; font-weight:700; color:#64748b;">${idx}</td><td><input type="text" class="item-name" list="productDatalist" value="${escapeHtml(data.name || '')}" placeholder="Type item name (e.g. Tshirt)" oninput="onItemNameInput(this)" /></td><td><input type="number" class="item-qty" value="${data.qty ?? 1}" min="0" step="any" oninput="recalculateBill()" /></td><td><select class="item-unit" onchange="syncActiveTabState()"><option value="PCS" ${data.unit === 'PCS' ? 'selected' : ''}>PCS</option><option value="PAIR" ${data.unit === 'PAIR' ? 'selected' : ''}>PAIR</option><option value="BOX" ${data.unit === 'BOX' ? 'selected' : ''}>BOX</option><option value="NONE" ${data.unit === 'NONE' ? 'selected' : ''}>NONE</option></select></td><td><input type="number" class="item-price" value="${data.price ?? 0}" min="0" step="any" oninput="recalculateBill()" /></td><td><input type="number" class="item-disc" value="${data.disc ?? 0}" step="any" oninput="recalculateBill()" /></td><td><div class="gst-cell-wrap"><select class="gst-type-select" onchange="recalculateBill()">${renderGstTypeOptions(data.gstType || 'GST')}</select><input type="text" class="item-tax" value="${escapeHtml(gstRawVal)}" placeholder="5" oninput="recalculateBill()" /></div></td><td class="row-amount" style="text-align:right; font-weight:700;">0.00</td><td style="text-align:center;"><button type="button" class="dustbin-btn" title="Delete row" onclick="removeItemRow(this)">🗑️</button></td>`; tbody.appendChild(tr); recalculateBill(); }
-    function onItemNameInput(input) { const val = input.value.trim().toLowerCase(), tr = input.closest('tr'); const match = stockItems.find(s => s.name.toLowerCase() === val) || catalog.find(c => c.name.toLowerCase() === val); if (match) { tr.querySelector('.item-price').value = Number(match.finalSalePrice ?? match.salePrice ?? match.price ?? 0); if (match.unit) tr.querySelector('.item-unit').value = match.unit; if (match.gstType) tr.querySelector('.gst-type-select').value = match.gstType; if (match.gst !== undefined) tr.querySelector('.item-tax').value = String(match.gst); } recalculateBill(); }
-    function removeItemRow(btn) { const tbody = document.getElementById('itemRowsBody'); if (tbody.children.length <= 1) return alert('At least one item row is required.'); btn.closest('tr').remove(); [...tbody.children].forEach((tr, i) => { tr.querySelector('.row-num').textContent = i + 1; }); recalculateBill(); }
-    function setReceivedTickState(checked, updateInput = true) { const btn = document.getElementById('receivedTickBtn'), recInput = document.getElementById('receivedInput'), grandTotal = Number(document.getElementById('grandTotalInput').value) || 0; btn.classList.toggle('checked', checked); btn.textContent = checked ? '✓' : ''; if (updateInput) { if (checked) { recInput.value = grandTotal; recInput.dataset.manual = '1'; } else { recInput.value = 0; recInput.dataset.manual = '0'; } } updateBalanceUI(); }
-    function toggleReceivedTick() { setReceivedTickState(!document.getElementById('receivedTickBtn').classList.contains('checked'), true); syncActiveTabState(); }
-    function onReceivedManualInput() { const recInput = document.getElementById('receivedInput'); recInput.dataset.manual = '1'; const grandTotal = Number(document.getElementById('grandTotalInput').value) || 0, recVal = Number(recInput.value) || 0; setReceivedTickState(grandTotal > 0 && recVal >= grandTotal, false); syncActiveTabState(); }
-    function updateBalanceUI() { const grandTotal = Number(document.getElementById('grandTotalInput').value) || 0, recVal = Number(document.getElementById('receivedInput').value) || 0, bal = Math.max(0, grandTotal - recVal); document.getElementById('balanceDueText').textContent = formatINR(bal); document.getElementById('partyBalHint').textContent = `BAL: ${formatINR(bal)}`; }
-    function recalculateBill(shouldSync = true) {
-      let totalQty = 0, totalTaxable = 0, totalFinalBeforeAdj = 0; const gstBuckets = new Map();
-      document.querySelectorAll('#itemRowsBody tr').forEach((tr, i) => {
-        tr.querySelector('.row-num').textContent = i + 1;
-        const qty = Number(tr.querySelector('.item-qty').value) || 0, price = Number(tr.querySelector('.item-price').value) || 0, disc = Number(tr.querySelector('.item-disc').value) || 0, gstType = tr.querySelector('.gst-type-select').value || 'GST', taxRaw = tr.querySelector('.item-tax').value.trim(), unit = tr.querySelector('.item-unit').value || 'PCS';
-        const bd = computeInclusiveItemBreakdown(qty, price, disc, gstType, taxRaw, unit);
-        tr.querySelector('.row-amount').textContent = bd.finalAmount.toFixed(2);
-        totalQty += qty; totalTaxable += bd.taxableAmount; totalFinalBeforeAdj += bd.finalAmount;
-        if (bd.taxAmount > 0) { const bucketKey = `${bd.type}|${bd.signedRate}`; const cur = gstBuckets.get(bucketKey) || { type: bd.type, signedRate: bd.signedRate, amount: 0 }; cur.amount += bd.taxAmount; gstBuckets.set(bucketKey, cur); }
-      });
-      const roundOffChecked = document.getElementById('roundOffCheck').checked, manualAdj = Number(document.getElementById('manualAdjInput').value) || 0, rawGrand = totalFinalBeforeAdj + manualAdj, roundedGrand = Math.round(rawGrand), autoRoundDiff = roundOffChecked ? (roundedGrand - rawGrand) : 0, grandTotal = roundOffChecked ? roundedGrand : rawGrand;
-      document.getElementById('sumQty').textContent = totalQty; document.getElementById('sumSub').textContent = totalTaxable.toFixed(2); document.getElementById('baseTotalAmountInput').value = `₹ ${totalTaxable.toFixed(2)}`;
-      document.getElementById('gstBreakdownContainer').innerHTML = [...gstBuckets.values()].map(b => `<div class="total-line gst-summary-line"><strong>${escapeHtml(b.type)} (${b.signedRate}%)</strong><strong>₹ ${b.amount.toFixed(2)}</strong></div>`).join('');
-      document.getElementById('roundOffAutoText').textContent = (autoRoundDiff >= 0 ? '+' : '') + autoRoundDiff.toFixed(2);
-      document.getElementById('grandTotalInput').value = grandTotal;
-      const recInput = document.getElementById('receivedInput'), payRows = [...document.querySelectorAll('#paymentSplitsContainer .payment-row-item')];
-      if (payRows.length === 1 && recInput.dataset.manual !== '1') { recInput.value = grandTotal; payRows[0].querySelector('.pay-amt').value = grandTotal; }
-      else if (payRows.length === 1) payRows[0].querySelector('.pay-amt').value = Number(recInput.value) || 0;
-      const recVal = Number(recInput.value) || 0; setReceivedTickState(grandTotal > 0 && recVal >= grandTotal, false); updateBalanceUI();
-      if (shouldSync) syncActiveTabState(true, true);
-    }
-
-    function saveBill(andPrint) {
-      const partyName = document.getElementById('partyName').value.trim(), phone = document.getElementById('partyPhone').value.trim(), staffName = document.getElementById('staffName').value.trim(), billNo = document.getElementById('billNumber').value.trim() || generateNextBillNo(), date = document.getElementById('billDate').value || todayISO(), time = document.getElementById('billTime').value || currentTimeHHMMSS(), country = document.getElementById('stateOfSupply').value;
-      if (!partyName) return alert('Please enter Party (Customer Name).');
-      const items = [...document.querySelectorAll('#itemRowsBody tr')].map(tr => { const name = tr.querySelector('.item-name').value.trim(), qty = Number(tr.querySelector('.item-qty').value) || 0, unit = tr.querySelector('.item-unit').value, price = Number(tr.querySelector('.item-price').value) || 0, disc = Number(tr.querySelector('.item-disc').value) || 0, gstType = tr.querySelector('.gst-type-select').value || 'GST', tax = tr.querySelector('.item-tax').value.trim(); return { name, qty, unit, price, disc, gstType, tax, amount: computeInclusiveItemBreakdown(qty, price, disc, gstType, tax, unit).finalAmount, returnedQty: 0 }; }).filter(i => i.name || i.amount > 0);
-      if (!items.length) return alert('Please add at least one item.');
-      const payments = [...document.querySelectorAll('#paymentSplitsContainer .payment-row-item')].map(r => ({ type: r.querySelector('.pay-type').value, amount: Number(r.querySelector('.pay-amt').value) || 0 }));
-      const total = Number(document.getElementById('grandTotalInput').value) || 0, received = Number(document.getElementById('receivedInput').value) || 0, balance = Math.max(0, total - received), roundOff = document.getElementById('roundOffCheck').checked, manualAdj = Number(document.getElementById('manualAdjInput').value) || 0;
-      const extraDescriptions = [...document.querySelectorAll('#extraDescList .extra-desc-input')].map(i => i.value.trim()).filter(Boolean);
-      const record = { id: editingBillId || ('bill_' + Date.now()), billNo, date, time, country, partyName, phone, staffName, businessName: permanentBizName, businessPhone: permanentBizPhone, businessEmail: permanentBizEmail, paymentType: payments.length > 1 ? payments.map(p => `${p.type}: ₹${p.amount}`).join(' + ') : (payments[0]?.type || 'Cash'), payments, items, extraDescriptions, roundOff, manualAdj, total, received, balance, status: 'Active' };
-      if (editingBillId) { const idx = bills.findIndex(b => b.id === editingBillId); if (idx >= 0) bills[idx] = record; else bills.push(record); } else bills.push(record);
-      registerRegularCustomer(partyName, phone);
-      if (staffName && !staffTargets.some(s => s.name.toLowerCase() === staffName.toLowerCase())) staffTargets.push({ id: 'stf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name: staffName, meta: '', target: 0, salary: 0, incPct: 0, incFixed: 0, incentivePaid: 0 });
-      saveStorage(); refreshDatalists();
-      saleTabs.splice(activeTabIndex, 1);
-      if (!saleTabs.length) saleTabs = [createEmptyTabState(generateNextBillNo())];
-      activeTabIndex = Math.min(activeTabIndex, saleTabs.length - 1); editingBillId = saleTabs[activeTabIndex].editingBillId || null;
-      document.getElementById('saleScreen').style.display = 'none'; document.getElementById('dashboardScreen').style.display = 'flex';
-      persistUiState(); renderDashboard();
-      if (andPrint) printSingleBill(record.id);
-    }
-
-    /* ---------------- CATALOG & LOGIN MODALS ---------------- */
-    function openCatalogModal() { renderCatalogList(); document.getElementById('catalogModal').style.display = 'flex'; }
-    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
-    function renderCatalogList() { const wrap = document.getElementById('catalogList'); wrap.innerHTML = !catalog.length ? '<div style="font-size:12px; color:#64748b;">No items saved yet.</div>' : catalog.map((c, idx) => `<div style="display:flex; justify-content:space-between; align-items:center; padding:6px 8px; background:#f8fafc; border-radius:5px; font-size:12px;"><span><strong>${escapeHtml(c.name)}</strong> — ₹${c.price} (${c.unit})</span><button type="button" class="btn btn-danger btn-sm" onclick="deleteCatalogItem(${idx})">Del</button></div>`).join(''); }
-    function saveCatalogItem() { const name = document.getElementById('catName').value.trim(), price = Number(document.getElementById('catPrice').value) || 0, unit = document.getElementById('catUnit').value; if (!name) return alert('Enter item name.'); const idx = catalog.findIndex(c => c.name.toLowerCase() === name.toLowerCase()); if (idx >= 0) catalog[idx] = { ...catalog[idx], name, price, unit }; else catalog.push({ name, price, unit, gstType: 'GST', gst: 5, purchasePrice: 0 }); saveStorage(); refreshDatalists(); renderCatalogList(); document.getElementById('catName').value = ''; document.getElementById('catPrice').value = ''; }
-    function deleteCatalogItem(idx) { catalog.splice(idx, 1); saveStorage(); refreshDatalists(); renderCatalogList(); }
-
     function normalizeEmailKey(email) { return String(email || '').trim().toLowerCase(); }
     function isOwnerEmail(email) { return normalizeEmailKey(email) === OWNER_EMAIL; }
     function isOwnerLoggedIn() { return Boolean(currentUser && isOwnerEmail(currentUser.email)); }
@@ -2480,6 +2076,7 @@
       const navBtn = document.getElementById('navBtn-partner');
       if (navBtn) navBtn.style.display = ownerActive ? 'flex' : 'none';
       if (!ownerActive && activeNavKey === 'partner') activeNavKey = 'sale';
+      applyOwnerProfileUI();
     }
     function openLoginModal() {
       document.getElementById('loginEmailInput').value = currentUser.email || '';
@@ -2506,26 +2103,6 @@
       saveStorage(); syncPartnerAccessUI(); renderNavProfileCard(); renderPermanentBusinessHeaderUI(); renderSubscriptionSection(); renderPartnerSection(); closeModal('loginModal');
     }
     function logoutUser() { currentUser = { email: '', businessName: 'Guest Showroom', joinedDate: '' }; saveStorage(); syncPartnerAccessUI(); renderNavProfileCard(); renderSubscriptionSection(); closeModal('loginModal'); selectNavSection('sale'); }
-
-    /* ---------------- RECYCLE BIN (30 DAYS AUTO-DELETE) ---------------- */
-    function purgeExpiredRecycleBin() { const now = Date.now(), before = recycleBin.length; recycleBin = recycleBin.filter(entry => (now - Number(entry.deletedAt || 0)) < RECYCLE_RETENTION_MS); if (recycleBin.length !== before) saveStorage(); }
-    function moveToRecycleBin(type, summary, payload) { purgeExpiredRecycleBin(); recycleBin.unshift({ id: 'rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), type, summary, payload, deletedAt: Date.now() }); saveStorage(); updateRecycleBadge(); }
-    function updateRecycleBadge() { purgeExpiredRecycleBin(); const el = document.getElementById('navRecycleBadge'); if (el) el.textContent = String(recycleBin.length); }
-    function renderRecycleBinSection() { purgeExpiredRecycleBin(); updateRecycleBadge(); const tbody = document.getElementById('recycleBinBody'), empty = document.getElementById('recycleBinEmpty'); if (!tbody || !empty) return; if (!recycleBin.length) { tbody.innerHTML = ''; empty.style.display = 'block'; return; } empty.style.display = 'none'; const now = Date.now(); tbody.innerHTML = recycleBin.map(item => { const daysLeft = Math.max(0, Math.ceil((RECYCLE_RETENTION_MS - (now - Number(item.deletedAt || now))) / 86400000)); return `<tr><td><span class="badge ${item.type === 'Bill' ? 'badge-partial' : 'badge-paid'}">${escapeHtml(item.type)}</span></td><td><strong>${escapeHtml(item.summary)}</strong></td><td>${formatDateDDMMYYYY(new Date(item.deletedAt).toISOString().slice(0, 10))}</td><td><strong>${daysLeft} days</strong></td><td style="white-space:nowrap;"><button type="button" class="btn btn-success btn-sm" onclick="restoreFromRecycleBin('${item.id}')">Restore</button> <button type="button" class="btn btn-danger btn-sm" onclick="permanentDeleteRecycleItem('${item.id}')">Delete Forever</button></td></tr>`; }).join(''); }
-    function restoreFromRecycleBin(id) { const idx = recycleBin.findIndex(x => x.id === id); if (idx < 0) return; const item = recycleBin[idx]; if (item.type === 'Bill' && item.payload) bills.push(item.payload); else if (item.type === 'Product' && item.payload) stockItems.push(item.payload); recycleBin.splice(idx, 1); saveStorage(); refreshDatalists(); updateSidebarCounts(); renderRecycleBinSection(); alert(`${item.type} restored successfully!`); }
-    function permanentDeleteRecycleItem(id) { if (!confirm('Permanently delete this item?')) return; recycleBin = recycleBin.filter(x => x.id !== id); saveStorage(); updateSidebarCounts(); renderRecycleBinSection(); }
-    function emptyRecycleBin() { if (!recycleBin.length || !confirm('Empty Recycle Bin permanently?')) return; recycleBin = []; saveStorage(); updateSidebarCounts(); renderRecycleBinSection(); }
-
-    /* ---------------- SUBSCRIPTION & PARTNER PANEL ---------------- */
-    function getPartnerGrantForEmail(email) { const k = normalizeEmailKey(email); if (!k) return null; const u = partnerUsers.find(x => normalizeEmailKey(x.email) === k); if (!u || !u.freeEnabled) return null; if (u.isLifetime) return { active: true, label: 'Lifetime Free (Partner Access)' }; const today = todayISO(); if (u.startDate && u.endDate) return (today >= u.startDate && today <= u.endDate) ? { active: true, label: `Free till ${formatDateDDMMYYYY(u.endDate)}` } : { active: false, label: `Expired (${formatDateDDMMYYYY(u.endDate)})` }; return { active: true, label: 'Free Access (Partner)' }; }
-    function getEffectiveSubscription(email) { const k = normalizeEmailKey(email); if (!k) return { active: false, planName: 'None', detail: 'Login to view subscription' }; if (isOwnerEmail(k)) return { active: true, planName: 'Active Plan', detail: 'Unlimited access' }; const pGrant = getPartnerGrantForEmail(k); if (pGrant && pGrant.active) return { active: true, planName: 'Partner Access', detail: pGrant.label }; const paid = userSubscriptions[k]; if (paid && paid.active) return { active: true, planName: paid.planName || 'Active Plan', detail: `Activated on ${formatDateDDMMYYYY(paid.activatedOn || todayISO())}` }; return { active: false, planName: 'Inactive', detail: pGrant ? pGrant.label : 'No active plan' }; }
-    function renderSubscriptionSection() { const email = currentUser?.email || '', sub = getEffectiveSubscription(email), statusEl = document.getElementById('subStatusHeading'), capEl = document.getElementById('subAccountCaption'), actCard = document.getElementById('subActivationCard'), valEl = document.getElementById('subValidityText'); if (!statusEl) return; statusEl.innerHTML = sub.active ? '<span class="sub-status-active">Subscription Active</span>' : '<span class="sub-status-inactive">Subscription Inactive</span>'; capEl.textContent = email ? `Account: ${email} • ${sub.planName}` : 'Not logged in — login or select a plan below.'; if (sub.active) { actCard.style.display = 'block'; valEl.textContent = sub.detail; } else actCard.style.display = 'none'; document.getElementById('planCardMonthly')?.classList.toggle('active-plan', sub.active && sub.planName.includes('Monthly')); document.getElementById('planCardYearly')?.classList.toggle('active-plan', sub.active && sub.planName.includes('Yearly')); }
-    function activatePaidPlan(planName) { const email = currentUser?.email || ''; if (!email) { openLoginModal(); return alert('Pehle apna email login karein, phir plan activate hoga.'); } userSubscriptions[normalizeEmailKey(email)] = { active: true, planName, activatedOn: todayISO() }; saveStorage(); renderSubscriptionSection(); alert(`${planName} activated for ${email}!`); }
-    function renderPartnerSection() { if (!isOwnerLoggedIn()) return; const q = (document.getElementById('partnerSearchInput')?.value || '').trim().toLowerCase(), list = partnerUsers.filter(u => !q || String(u.businessName || '').toLowerCase().includes(q) || String(u.email || '').toLowerCase().includes(q) || String(u.id || '').toLowerCase().includes(q)), tbody = document.getElementById('partnerUsersBody'), empty = document.getElementById('partnerUsersEmpty'); if (!tbody || !empty) return; if (!list.length) { tbody.innerHTML = ''; empty.style.display = 'block'; return; } empty.style.display = 'none'; tbody.innerHTML = list.map((u, idx) => { const statusHtml = u.freeEnabled ? (u.isLifetime ? '<span class="badge badge-paid">FREE • LIFETIME</span>' : `<span class="badge badge-paid">FREE • ${escapeHtml(formatDateDDMMYYYY(u.startDate || '?'))} to ${escapeHtml(formatDateDDMMYYYY(u.endDate || '?'))}</span>`) : '<span class="badge badge-unpaid">OFF / PAID ONLY</span>'; return `<tr><td><strong>${escapeHtml(u.businessName || 'User')}</strong><div style="font-size:11px; color:#64748b;">${escapeHtml(u.id || '')}</div></td><td>${escapeHtml(u.email)}</td><td><div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;"><label class="switch"><input type="checkbox" ${u.freeEnabled ? 'checked' : ''} onchange="togglePartnerFree(${idx}, this.checked)" /><span class="slider"></span></label>${statusHtml}</div></td><td><div class="partner-controls"><label style="font-size:11.5px; font-weight:700; display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><input type="checkbox" ${u.isLifetime ? 'checked' : ''} onchange="togglePartnerLifetime(${idx}, this.checked)" /> Lifetime</label><input type="date" value="${escapeHtml(u.startDate || '')}" ${u.isLifetime ? 'disabled' : ''} onchange="updatePartnerDates(${idx}, 'startDate', this.value)" /><span style="font-size:11px;">to</span><input type="date" value="${escapeHtml(u.endDate || '')}" ${u.isLifetime ? 'disabled' : ''} onchange="updatePartnerDates(${idx}, 'endDate', this.value)" /></div></td></tr>`; }).join(''); }
-    function togglePartnerFree(idx, checked) { const u = partnerUsers[idx]; if (!u) return; u.freeEnabled = checked; if (checked && !u.isLifetime && !u.startDate && !u.endDate) { u.startDate = todayISO(); const d = new Date(Date.now() + 30 * 86400000); u.endDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; } saveStorage(); renderPartnerSection(); renderSubscriptionSection(); }
-    function togglePartnerLifetime(idx, checked) { const u = partnerUsers[idx]; if (!u) return; u.isLifetime = checked; if (checked) u.freeEnabled = true; saveStorage(); renderPartnerSection(); renderSubscriptionSection(); }
-    function updatePartnerDates(idx, field, val) { const u = partnerUsers[idx]; if (!u) return; u[field] = val; saveStorage(); renderPartnerSection(); renderSubscriptionSection(); }
-    function addPartnerUserPrompt() { const biz = (prompt('Business Name:') || '').trim(), email = (prompt('User Email Address:') || '').trim(); if (!email) return; if (partnerUsers.some(u => normalizeEmailKey(u.email) === normalizeEmailKey(email))) return alert('Ye email already list mein hai.'); partnerUsers.unshift({ id: 'USR-' + String(Date.now()).slice(-4), businessName: biz || 'New Showroom', email, freeEnabled: false, isLifetime: false, startDate: '', endDate: '' }); saveStorage(); renderPartnerSection(); }
 
     /* ---------------- INIT ---------------- */
     purgeExpiredRecycleBin();
