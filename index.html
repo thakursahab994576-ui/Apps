@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Showroom Pro — Billing, Stock & Sale Management App</title>
+  <title>Showroom Bill — Billing, Stock & Sale Management App</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
     body { background: #f2f4f7; color: #1f2937; font-size: 14px; }
@@ -1201,6 +1201,60 @@
       #dashboardScreen, #saleScreen, .modal-backdrop { display: none !important; }
       #printInvoiceView { display: block !important; border: none; margin: 0; padding: 10px; }
     }
+
+    .owner-pill {
+      font-size: 10px;
+      font-weight: 800;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      padding: 2px 8px;
+      border-radius: 12px;
+      letter-spacing: 0.4px;
+    }
+    .sidenav-btn.owner-only-btn {
+      border-color: #fde68a;
+      background: #fffbeb;
+      color: #92400e;
+    }
+    .sidenav-btn.owner-only-btn.active {
+      border-color: #f59e0b;
+      background: #fef3c7;
+      color: #78350f;
+    }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background-color: #cbd5e1; transition: .2s; border-radius: 24px;
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 18px; width: 18px;
+      left: 3px; bottom: 3px; background-color: white; transition: .2s; border-radius: 50%;
+    }
+    input:checked + .slider { background-color: #16a34a; }
+    input:checked + .slider:before { transform: translateX(20px); }
+    .partner-controls {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      margin-top: 6px; padding: 8px; background: #f8fafc; border-radius: 6px; border: 1px solid #e2e8f0;
+    }
+    .partner-controls input[type="date"] {
+      padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 12px;
+    }
+    .plans-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; padding: 18px;
+    }
+    .plan-card {
+      border: 1px solid #cbd5e1; border-radius: 12px; padding: 20px; background: #f8fafc;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .plan-card.active-plan { border-color: #16a34a; background: #f0fdf4; }
+    .plan-price { font-size: 26px; font-weight: 800; color: #0f172a; }
   </style>
 </head>
 <body>
@@ -1208,7 +1262,7 @@
   <!-- ==================== DASHBOARD & NAVIGATION SHELL ==================== -->
   <div id="dashboardScreen">
     <div class="topbar no-print">
-      <div class="brand">SHOWROOM PRO</div>
+      <div class="brand" style="display:inline-flex;align-items:center;gap:8px;"><span>SHOWROOM BILL</span><span id="ownerBadgeTop" class="owner-pill" style="display:none;">OWNER</span></div>
       <div class="search-box">
         <input type="text" id="globalSearch" placeholder="Search Transactions (Party, Bill No, Payment...)" oninput="persistFilterState(); renderActiveNavSection()" />
       </div>
@@ -1230,6 +1284,7 @@
         </button>
         <button type="button" class="btn btn-outline" onclick="selectNavSection('staff')">Staff</button>
         <button type="button" class="btn btn-outline" onclick="openCatalogModal()">+ Add Item</button>
+        <button type="button" class="btn btn-outline btn-sm" id="loginStatusBtn" onclick="openLoginModal()">Login</button>
       </div>
     </div>
 
@@ -1284,6 +1339,17 @@
         <button type="button" class="sidenav-btn" id="navBtn-salary-slip" onclick="selectNavSection('salary-slip')">
           <span class="sidenav-btn-left"><span>🧾</span><span>11. Salary Slip</span></span>
           <span class="sidenav-badge" id="navSalarySlipCount">0</span>
+        </button>
+        <button type="button" class="sidenav-btn" id="navBtn-recycle-bin" onclick="selectNavSection('recycle-bin')">
+          <span class="sidenav-btn-left"><span>🗑️</span><span>12. Recycle Bin</span></span>
+          <span class="sidenav-badge" id="navRecycleBadge">0</span>
+        </button>
+        <button type="button" class="sidenav-btn" id="navBtn-subscription" onclick="selectNavSection('subscription')">
+          <span class="sidenav-btn-left"><span>⭐</span><span>13. Subscription Plan</span></span>
+        </button>
+        <button type="button" class="sidenav-btn owner-only-btn" id="navBtn-partner" onclick="selectNavSection('partner')" style="display:none;">
+          <span class="sidenav-btn-left"><span>🤝</span><span>14. Partner</span></span>
+          <span class="sidenav-badge">OWNER</span>
         </button>
       </aside>
 
@@ -1771,7 +1837,7 @@
                 <div class="support-action-card">
                   <button type="button" class="support-icon-btn mail-btn" title="Send Email" onclick="openSupportEmail()">✉️</button>
                   <div style="font-weight:800; font-size:15px;">Email Support</div>
-                  <div style="font-size:12px; color:#64748b;">Opens your email app directly</div>
+                  <div style="font-size:12px; color:#64748b;">showroombill@gmail.com</div>
                   <button type="button" class="btn btn-primary btn-sm" onclick="openSupportEmail()">Open Email App</button>
                 </div>
 
@@ -1974,9 +2040,120 @@
                   </thead>
                   <tbody id="salarySlipsBody"></tbody>
                 </table>
-                <div id="salarySlipsEmpty" class="empty-state" style="display:none;">
+                                <div id="salarySlipsEmpty" class="empty-state" style="display:none;">
                   <h4>No Salary Slips Generated Yet</h4>
                   <p>Upar staff salary, chhutti, half day aur fine bhar kar <strong>Save Salary Slip</strong> dabayein.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 12. RECYCLE BIN VIEW -->
+        <section id="view-recycle-bin" class="nav-section-view">
+          <div class="page-header">
+            <div class="page-title">12. Recycle Bin (30 Days Auto-Delete)</div>
+            <button type="button" class="btn btn-danger btn-sm" onclick="emptyRecycleBin()">Empty Recycle Bin</button>
+          </div>
+          <div class="container">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Deleted Bills & Products</div>
+                <span style="font-size:12px; color:#64748b;">Items 30 din baad yahan se apne aap permanently delete ho jayenge</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Type</th>
+                      <th>Name / Details</th>
+                      <th>Deleted On</th>
+                      <th>Days Left</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recycleBinBody"></tbody>
+                </table>
+                <div id="recycleBinEmpty" class="empty-state" style="display:none;">
+                  <h4>Recycle Bin Khali Hai</h4>
+                  <p>Deleted bills ya products yahan 30 din tak safe rahenge.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 13. SUBSCRIPTION PLAN VIEW -->
+        <section id="view-subscription" class="nav-section-view">
+          <div class="page-header">
+            <div class="page-title">13. Subscription Plan</div>
+          </div>
+          <div class="container">
+            <div class="summary-row">
+              <div class="summary-card">
+                <div class="summary-label">Your Current Account</div>
+                <div class="summary-amount" id="subCurrentEmail" style="font-size:18px;">Guest User</div>
+                <div id="subCurrentStatusBadge"></div>
+              </div>
+              <div class="summary-card">
+                <div class="summary-label">Free Subscription Validity</div>
+                <div class="summary-amount" id="subValidityText" style="font-size:18px;">—</div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">Available Plans</div></div>
+              <div class="plans-grid">
+                <div class="plan-card">
+                  <div style="font-weight:800; font-size:16px;">Monthly Plan</div>
+                  <div class="plan-price">₹ 299 / mo</div>
+                  <div style="font-size:12.5px; color:#475569;">All 13 Showroom Bill features, unlimited bills & stock management.</div>
+                </div>
+                <div class="plan-card active-plan">
+                  <div style="font-weight:800; font-size:16px;">Yearly Plan</div>
+                  <div class="plan-price">₹ 2,499 / yr</div>
+                  <div style="font-size:12.5px; color:#475569;">Best value with priority support at showroombill@gmail.com.</div>
+                </div>
+                <div class="plan-card">
+                  <div style="font-weight:800; font-size:16px;">Partner Free Access</div>
+                  <div class="plan-price">₹ 0</div>
+                  <div style="font-size:12.5px; color:#475569;">Owner dwara diye gaye Date Range ya Lifetime free access ke liye.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 14. PARTNER VIEW (OWNER ONLY) -->
+        <section id="view-partner" class="nav-section-view">
+          <div class="page-header">
+            <div class="page-title">14. Partner Panel (Owner Only)</div>
+            <span class="owner-pill">Owner: showroombill@gmail.com</span>
+          </div>
+          <div class="filter-bar">
+            <input type="text" id="partnerSearchInput" class="filter-pill" style="min-width:280px; flex:1; max-width:460px;" placeholder="Search user by Business Name or Email..." oninput="renderPartnerSection()" />
+            <button type="button" class="btn btn-primary btn-sm" onclick="addPartnerUserPrompt()">+ Add User</button>
+          </div>
+          <div class="container">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Registered Users & Free Subscription Control</div>
+                <span style="font-size:12px; color:#64748b;">Switch ON karke Date Range ya Lifetime Free select karein</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>User ID / Business Name</th>
+                      <th>Email</th>
+                      <th>Free Subscription</th>
+                      <th>Validity (Date Range / Lifetime)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="partnerUsersBody"></tbody>
+                </table>
+                <div id="partnerUsersEmpty" class="empty-state" style="display:none;">
+                  <h4>Koi User Nahi Mila</h4>
+                  <p>Search clear karein ya <strong>+ Add User</strong> par click karein.</p>
                 </div>
               </div>
             </div>
@@ -2377,6 +2554,32 @@
     </div>
   </div>
 
+
+  <div id="loginModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <span>Account Login</span>
+        <button type="button" class="close-btn" onclick="closeModal('loginModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-group">
+          <label>Email Address</label>
+          <input type="email" id="loginEmailInput" placeholder="e.g., showroombill@gmail.com" />
+        </div>
+        <div class="field-group">
+          <label>Business Name (Optional)</label>
+          <input type="text" id="loginBizInput" placeholder="e.g., Sharma Garments" />
+        </div>
+        <div style="font-size:12px; color:#64748b;">
+          Owner email: <strong>showroombill@gmail.com</strong> (Owner mode + 14. Partner unlock hoga).
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="logoutUser()">Logout</button>
+        <button type="button" class="btn btn-primary" onclick="submitLogin()">Login</button>
+      </div>
+    </div>
+  </div>
   <script>
     const STORAGE_BILLS = 'billing_app_bills_v17';
     const STORAGE_CATALOG = 'billing_app_catalog_v8';
@@ -2392,8 +2595,25 @@
     const STORAGE_EXPENSES = 'billing_app_expenses_v1';
     const STORAGE_SALARY_SLIPS = 'billing_app_salary_slips_v1';
     const STORAGE_UI_STATE = 'billing_app_ui_state_v5';
+    const STORAGE_CURRENT_USER = 'sb_current_user_v1';
+    const STORAGE_RECYCLE_BIN = 'sb_recycle_bin_v1';
+    const STORAGE_PARTNER_USERS = 'sb_partner_users_v1';
+    const RECYCLE_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
+    let currentUser = safeJsonParse(STORAGE_CURRENT_USER, { email: '', businessName: 'Guest Showroom' });
+    let recycleBin = safeJsonParse(STORAGE_RECYCLE_BIN, []);
+    if (!Array.isArray(recycleBin)) recycleBin = [];
+    let partnerUsers = safeJsonParse(STORAGE_PARTNER_USERS, null);
+    if (!Array.isArray(partnerUsers) || partnerUsers.length === 0) {
+      partnerUsers = [
+        { id: 'USR-1001', businessName: 'Amit Fashion Hub', email: 'amitfashion@gmail.com', freeEnabled: false, isLifetime: false, startDate: '2026-01-01', endDate: '2026-01-31' },
+        { id: 'USR-1002', businessName: 'Gupta Footwear', email: 'guptafootwear@gmail.com', freeEnabled: true, isLifetime: true, startDate: '', endDate: '' },
+        { id: 'USR-1003', businessName: 'Verma Electronics', email: 'vermaelec@gmail.com', freeEnabled: true, isLifetime: false, startDate: '2026-01-01', endDate: '2026-01-31' }
+      ];
+      localStorage.setItem(STORAGE_PARTNER_USERS, JSON.stringify(partnerUsers));
+    }
 
-    const SUPPORT_EMAIL = 'vs4539876@gmail.com';
+    const SUPPORT_EMAIL = 'showroombill@gmail.com';
+    const OWNER_EMAIL = 'showroombill@gmail.com';
     const SUPPORT_WHATSAPP = '8865919649';
 
     function safeJsonParse(key, fallback) {
@@ -2567,6 +2787,9 @@
         localStorage.setItem(STORAGE_STAFF_TARGETS, JSON.stringify(staffTargets));
         localStorage.setItem(STORAGE_EXPENSES, JSON.stringify(expenses));
         localStorage.setItem(STORAGE_SALARY_SLIPS, JSON.stringify(salarySlips));
+        localStorage.setItem(STORAGE_CURRENT_USER, JSON.stringify(currentUser));
+        localStorage.setItem(STORAGE_RECYCLE_BIN, JSON.stringify(recycleBin));
+        localStorage.setItem(STORAGE_PARTNER_USERS, JSON.stringify(partnerUsers));
         localStorage.setItem(STORAGE_CATALOG, JSON.stringify(catalog));
         localStorage.setItem(STORAGE_PERM_DESC, permanentDescription);
         localStorage.setItem(STORAGE_BIZ_NAME, permanentBizName);
@@ -2592,6 +2815,10 @@
 
     /* ---------------- NAVIGATION SWITCHER ---------------- */
     function selectNavSection(sectionKey) {
+      if (sectionKey === 'partner' && !isOwnerLoggedIn()) {
+        alert('Partner option sirf owner (showroombill@gmail.com) ke liye hai.');
+        return;
+      }
       if (sectionKey === 'calculator') {
         openCalcModal();
         return;
@@ -2612,7 +2839,10 @@
         'support': 'view-support',
         'expenses': 'view-expenses',
         'reports': 'view-reports',
-        'salary-slip': 'view-salary-slip'
+        'salary-slip': 'view-salary-slip',
+        'recycle-bin': 'view-recycle-bin',
+        'subscription': 'view-subscription',
+        'partner': 'view-partner'
       };
 
       document.querySelectorAll('.sidenav-btn').forEach(btn => btn.classList.remove('active'));
@@ -2638,6 +2868,9 @@
       else if (activeNavKey === 'expenses') renderExpensesSection();
       else if (activeNavKey === 'reports') renderReportsSection();
       else if (activeNavKey === 'salary-slip') renderSalarySlipSection();
+      else if (activeNavKey === 'recycle-bin') renderRecycleBinSection();
+      else if (activeNavKey === 'subscription') renderSubscriptionSection();
+      else if (activeNavKey === 'partner') renderPartnerSection();
       else renderDashboard();
     }
 
@@ -2648,6 +2881,7 @@
       const navCust = document.getElementById('navCustomerCount');
       if (navCust) navCust.textContent = String(getCustomerDirectory().length);
 
+      if (typeof updateRecycleBadge === 'function') updateRecycleBadge();
       const navSlip = document.getElementById('navSalarySlipCount');
       if (navSlip) navSlip.textContent = String(salarySlips.length);
 
@@ -2891,8 +3125,11 @@
     }
 
     function deleteStockItem(id) {
-      if (!confirm('Delete this stock batch entry?')) return;
+      const stk = stockItems.find(s => s.id === id);
+      if (!stk) return;
+      if (!confirm('Delete this stock batch entry? Ye Recycle Bin mein 30 din tak rahega.')) return;
       stockItems = stockItems.filter(s => s.id !== id);
+      moveToRecycleBin('Product', `${stk.name} (Sale ₹${stk.finalSalePrice ?? stk.salePrice ?? 0}, Qty ${stk.addedQty || 0})`, stk);
       saveStorage();
       renderViewStockSection();
       updateSidebarCounts();
@@ -3552,7 +3789,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `showroom_pro_backup_${todayISO()}.json`;
+      a.download = `showroom_bill_backup_${todayISO()}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -3709,7 +3946,7 @@
     }
 
     function printSlipRecord(slip) {
-      const bizName = permanentBizName || 'SHOWROOM PRO';
+      const bizName = permanentBizName || 'SHOWROOM BILL';
       const bizContact = [permanentBizPhone ? `Phone: ${permanentBizPhone}` : '', permanentBizEmail ? `Email: ${permanentBizEmail}` : ''].filter(Boolean).join(' | ');
 
       document.getElementById('printInvoiceView').innerHTML = `
@@ -4666,8 +4903,11 @@
     }
 
     function deleteBill(id) {
-      if (!confirm('Delete this bill?')) return;
-      bills = bills.filter(b => b.id !== id);
+      const b = bills.find(x => x.id === id);
+      if (!b) return;
+      if (!confirm(`Delete Bill #${b.billNo}? Ye Recycle Bin mein 30 din tak rahega.`)) return;
+      bills = bills.filter(x => x.id !== id);
+      moveToRecycleBin('Bill', `Bill #${b.billNo} — ${b.partyName} (₹${b.total})`, b);
       saveStorage();
       renderDashboard();
     }
@@ -5730,7 +5970,239 @@
       document.getElementById(id).style.display = 'none';
     }
 
+
+    /* ---------------- AUTH / OWNER, RECYCLE BIN, SUBSCRIPTION & PARTNER ---------------- */
+    function isOwnerLoggedIn() {
+      return String(currentUser?.email || '').trim().toLowerCase() === OWNER_EMAIL;
+    }
+    function updateAuthUI() {
+      const owner = isOwnerLoggedIn();
+      const badge = document.getElementById('ownerBadgeTop');
+      const pBtn = document.getElementById('navBtn-partner');
+      const loginBtn = document.getElementById('loginStatusBtn');
+      if (badge) badge.style.display = owner ? 'inline-block' : 'none';
+      if (pBtn) pBtn.style.display = owner ? 'flex' : 'none';
+      if (loginBtn) loginBtn.textContent = currentUser.email ? currentUser.email : 'Login';
+    }
+    function openLoginModal() {
+      document.getElementById('loginEmailInput').value = currentUser.email || '';
+      document.getElementById('loginBizInput').value = currentUser.businessName || permanentBizName || '';
+      document.getElementById('loginModal').style.display = 'flex';
+    }
+    function submitLogin() {
+      const email = (document.getElementById('loginEmailInput').value || '').trim().toLowerCase();
+      const businessName = (document.getElementById('loginBizInput').value || '').trim() || permanentBizName || 'My Showroom';
+      if (!email) return alert('Please enter email address.');
+      currentUser = { email, businessName };
+      if (!partnerUsers.some(u => u.email.toLowerCase() === email)) {
+        partnerUsers.push({
+          id: 'USR-' + (1000 + partnerUsers.length + 1),
+          businessName,
+          email,
+          freeEnabled: false,
+          isLifetime: false,
+          startDate: '2026-01-01',
+          endDate: '2026-01-31'
+        });
+      }
+      saveStorage();
+      updateAuthUI();
+      closeModal('loginModal');
+      if (isOwnerLoggedIn()) selectNavSection('partner');
+      else selectNavSection('subscription');
+    }
+    function logoutUser() {
+      currentUser = { email: '', businessName: 'Guest Showroom' };
+      saveStorage();
+      updateAuthUI();
+      closeModal('loginModal');
+      selectNavSection('sale');
+    }
+    function purgeExpiredRecycleItems() {
+      const now = Date.now();
+      const before = recycleBin.length;
+      recycleBin = recycleBin.filter(item => (now - Number(item.deletedAt || 0)) < RECYCLE_RETENTION_MS);
+      if (recycleBin.length !== before) saveStorage();
+    }
+    function moveToRecycleBin(type, title, payload) {
+      purgeExpiredRecycleItems();
+      recycleBin.unshift({
+        id: 'rb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        type,
+        title,
+        payload,
+        deletedAt: Date.now()
+      });
+      saveStorage();
+      updateRecycleBadge();
+    }
+    function updateRecycleBadge() {
+      purgeExpiredRecycleItems();
+      const badge = document.getElementById('navRecycleBadge');
+      if (badge) {
+        badge.textContent = String(recycleBin.length);
+        badge.classList.toggle('alert-red', recycleBin.length > 0);
+      }
+    }
+    function renderRecycleBinSection() {
+      purgeExpiredRecycleItems();
+      updateRecycleBadge();
+      const tbody = document.getElementById('recycleBinBody');
+      const empty = document.getElementById('recycleBinEmpty');
+      if (!tbody || !empty) return;
+      if (!recycleBin.length) {
+        tbody.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+      }
+      empty.style.display = 'none';
+      const now = Date.now();
+      tbody.innerHTML = recycleBin.map(item => {
+        const elapsedDays = Math.floor((now - Number(item.deletedAt || now)) / 86400000);
+        const daysLeft = Math.max(0, 30 - elapsedDays);
+        const dtStr = new Date(item.deletedAt).toLocaleDateString('en-IN');
+        return `
+          <tr>
+            <td><span class="badge badge-partial">${escapeHtml(item.type)}</span></td>
+            <td><strong>${escapeHtml(item.title)}</strong></td>
+            <td>${escapeHtml(dtStr)}</td>
+            <td><span class="badge ${daysLeft <= 5 ? 'badge-unpaid' : 'badge-paid'}">${daysLeft} days left</span></td>
+            <td style="white-space:nowrap;">
+              <button type="button" class="btn btn-success btn-sm" onclick="restoreFromRecycle('${item.id}')">Restore</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteForever('${item.id}')">Delete Permanently</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+    function restoreFromRecycle(id) {
+      const idx = recycleBin.findIndex(x => x.id === id);
+      if (idx < 0) return;
+      const item = recycleBin[idx];
+      if (item.type === 'Bill' && item.payload) bills.push(item.payload);
+      else if (item.type === 'Product' && item.payload) stockItems.push(item.payload);
+      recycleBin.splice(idx, 1);
+      saveStorage();
+      renderRecycleBinSection();
+      updateSidebarCounts();
+    }
+    function deleteForever(id) {
+      if (!confirm('Permanently delete karein?')) return;
+      recycleBin = recycleBin.filter(x => x.id !== id);
+      saveStorage();
+      renderRecycleBinSection();
+    }
+    function emptyRecycleBin() {
+      if (!confirm('Recycle Bin ke saare items permanently delete karein?')) return;
+      recycleBin = [];
+      saveStorage();
+      renderRecycleBinSection();
+    }
+    function renderSubscriptionSection() {
+      const email = (currentUser.email || '').trim().toLowerCase();
+      document.getElementById('subCurrentEmail').textContent = email || 'Guest User';
+      const badgeEl = document.getElementById('subCurrentStatusBadge');
+      const valEl = document.getElementById('subValidityText');
+      if (isOwnerLoggedIn()) {
+        badgeEl.innerHTML = '<span class="badge badge-paid">OWNER — UNLIMITED ACCESS</span>';
+        valEl.textContent = 'Lifetime';
+        return;
+      }
+      const matched = partnerUsers.find(u => u.email.toLowerCase() === email);
+      if (matched && matched.freeEnabled) {
+        badgeEl.innerHTML = '<span class="badge badge-paid">FREE SUBSCRIPTION ACTIVE</span>';
+        valEl.textContent = matched.isLifetime ? 'Lifetime Free' : `${matched.startDate || '-'} to ${matched.endDate || '-'}`;
+      } else {
+        badgeEl.innerHTML = '<span class="badge badge-partial">Standard / Paid Plan</span>';
+        valEl.textContent = 'Not enabled by Partner';
+      }
+    }
+    function renderPartnerSection() {
+      const q = (document.getElementById('partnerSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = partnerUsers.filter(u =>
+        !q || u.businessName.toLowerCase().includes(q) || u.email.toLowerCase().includes(q) || u.id.toLowerCase().includes(q)
+      );
+      const tbody = document.getElementById('partnerUsersBody');
+      const empty = document.getElementById('partnerUsersEmpty');
+      if (!tbody || !empty) return;
+      if (!filtered.length) {
+        tbody.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+      }
+      empty.style.display = 'none';
+      tbody.innerHTML = filtered.map(u => `
+        <tr>
+          <td><strong>${escapeHtml(u.businessName)}</strong><div style="font-size:11px; color:#64748b;">ID: ${escapeHtml(u.id)}</div></td>
+          <td>${escapeHtml(u.email)}</td>
+          <td>
+            <label class="switch">
+              <input type="checkbox" ${u.freeEnabled ? 'checked' : ''} onchange="togglePartnerFree('${u.id}', this.checked)" />
+              <span class="slider"></span>
+            </label>
+            <div style="font-size:11px; font-weight:700; margin-top:4px; color:${u.freeEnabled ? '#16a34a' : '#64748b'};">
+              ${u.freeEnabled ? 'ON (Free)' : 'OFF'}
+            </div>
+          </td>
+          <td>
+            ${u.freeEnabled ? `
+              <div class="partner-controls">
+                <button type="button" class="btn btn-sm ${u.isLifetime ? 'btn-success' : 'btn-outline'}" onclick="setPartnerLifetime('${u.id}', ${!u.isLifetime})">
+                  ${u.isLifetime ? '✓ Lifetime Free' : 'Lifetime'}
+                </button>
+                ${!u.isLifetime ? `
+                  <input type="date" value="${escapeHtml(u.startDate || '')}" onchange="setPartnerDate('${u.id}', 'startDate', this.value)" />
+                  <span>to</span>
+                  <input type="date" value="${escapeHtml(u.endDate || '')}" onchange="setPartnerDate('${u.id}', 'endDate', this.value)" />
+                ` : '<span style="font-size:12px; color:#15803d; font-weight:700;">No Expiry</span>'}
+              </div>
+            ` : '<span style="color:#94a3b8; font-size:12px;">Switch ON karke date/lifetime set karein</span>'}
+          </td>
+        </tr>
+      `).join('');
+    }
+    function togglePartnerFree(id, checked) {
+      const u = partnerUsers.find(x => x.id === id);
+      if (!u) return;
+      u.freeEnabled = checked;
+      saveStorage();
+      renderPartnerSection();
+    }
+    function setPartnerLifetime(id, isLife) {
+      const u = partnerUsers.find(x => x.id === id);
+      if (!u) return;
+      u.isLifetime = isLife;
+      saveStorage();
+      renderPartnerSection();
+    }
+    function setPartnerDate(id, field, val) {
+      const u = partnerUsers.find(x => x.id === id);
+      if (!u) return;
+      u[field] = val;
+      saveStorage();
+    }
+    function addPartnerUserPrompt() {
+      const businessName = prompt('Business Name daalein:');
+      if (!businessName) return;
+      const email = prompt('User Email daalein:');
+      if (!email) return;
+      partnerUsers.unshift({
+        id: 'USR-' + (1000 + partnerUsers.length + 1),
+        businessName: businessName.trim(),
+        email: email.trim().toLowerCase(),
+        freeEnabled: false,
+        isLifetime: false,
+        startDate: '2026-01-01',
+        endDate: '2026-01-31'
+      });
+      saveStorage();
+      renderPartnerSection();
+    }
+
     /* ---------------- INITIALIZATION ---------------- */
+    purgeExpiredRecycleItems();
+    updateAuthUI();
+    updateRecycleBadge();
     refreshDatalists();
     restoreFilterInputsFromState();
     updateTimeModeButtonsUI();
