@@ -460,7 +460,7 @@
       border: 1px solid #e5e7eb;
       border-radius: 10px;
       padding: 14px 18px;
-      min-width: 200px;
+      min-width: 175px;
       flex: 1;
       box-shadow: 0 1px 2px rgba(0,0,0,0.04);
     }
@@ -677,6 +677,26 @@
     .sale-area-growth { margin-top: 12px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
     .sale-area-right { flex: 1; min-width: 280px; }
     .sale-area-footer-note { text-align: right; font-size: 11.5px; color: #64748b; margin-top: 6px; font-weight: 600; }
+    .traffic-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .traffic-mini-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    .traffic-mini-pill.active-pill { background: #dcfce7; border-color: #86efac; color: #166534; }
+    .traffic-mini-pill.inactive-pill { background: #fef3c7; border-color: #fde68a; color: #92400e; }
+    .traffic-mini-pill.new-pill { background: #dbeafe; border-color: #93c5fd; color: #1d4ed8; }
+    .traffic-mini-pill.old-pill { background: #f1f5f9; border-color: #cbd5e1; color: #334155; }
+    .traffic-mini-pill.left-pill { background: #fee2e2; border-color: #fca5a5; color: #dc2626; }
     .support-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -1350,6 +1370,10 @@
         <button type="button" class="sidenav-btn" id="navBtn-partner" onclick="selectNavSection('partner')" style="display:none;">
           <span class="sidenav-btn-left"><span>🤝</span><span>14. Partner</span></span>
         </button>
+        <button type="button" class="sidenav-btn" id="navBtn-traffic" onclick="selectNavSection('traffic')" style="display:none;">
+          <span class="sidenav-btn-left"><span>📊</span><span>15. Traffic</span></span>
+          <span class="sidenav-badge" id="navTrafficCount">0</span>
+        </button>
       </aside>
       <div class="dash-content-area">
         <!-- 1. ADD STOCK VIEW -->
@@ -1643,6 +1667,7 @@
         <section id="view-partner" class="nav-section-view">
           <div class="page-header">
             <div class="page-title">14. Partner Panel</div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="selectNavSection('traffic')">Open 15. Traffic Graph →</button>
           </div>
           <div class="filter-bar">
             <input type="text" id="partnerSearchInput" class="filter-pill" style="min-width:280px; flex:1; max-width:460px;" placeholder="Search user by Business Name or Email..." oninput="renderPartnerSection()" />
@@ -1652,6 +1677,106 @@
             <div class="card">
               <div class="card-header"><div class="card-title">Registered Users & Subscription Control</div><span style="font-size:12px; color:#64748b;">Switch ON karke Date Range ya Lifetime select karein</span></div>
               <div class="table-wrap"><table><thead><tr><th>User ID / Business Name</th><th>Email</th><th>Subscription</th><th>Validity (Date Range / Lifetime)</th></tr></thead><tbody id="partnerUsersBody"></tbody></table><div id="partnerUsersEmpty" class="empty-state" style="display:none;"><h4>Koi User Nahi Mila</h4><p>Search clear karein ya <strong>+ Add User</strong> par click karein.</p></div></div>
+            </div>
+          </div>
+        </section>
+        <!-- 15. TRAFFIC VIEW (Owner Only) -->
+        <section id="view-traffic" class="nav-section-view">
+          <div class="page-header">
+            <div class="page-title">15. App Traffic, Growth / Loss Graph & User Breakdown</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="openTrafficEventModal('join')">+ Add New User Join</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="openTrafficEventModal('delete')">🗑️ Record ID Delete / Left</button>
+            </div>
+          </div>
+          <div class="filter-bar">
+            <strong>Period:</strong>
+            <select id="trfPreset" class="filter-pill" onchange="applyTrafficPreset()">
+              <option value="all" selected>All Time</option>
+              <option value="today">Today</option>
+              <option value="week">This Week</option>
+              <option value="month">This Month</option>
+              <option value="custom">Custom Range</option>
+            </select>
+            <input type="date" id="trfFrom" class="filter-pill" onchange="onTrafficDateChange()" />
+            <span>To</span>
+            <input type="date" id="trfTo" class="filter-pill" onchange="onTrafficDateChange()" />
+            <select id="trfStatusFilter" class="filter-pill" onchange="renderTrafficSection()">
+              <option value="all">All User States</option>
+              <option value="active">Active Users</option>
+              <option value="inactive">Inactive Users</option>
+              <option value="new">New Users</option>
+              <option value="old">Old Users</option>
+              <option value="deleted">Deleted / Back Users</option>
+            </select>
+          </div>
+          <div class="container">
+            <!-- Growth / Loss Smooth Area Graph (Same style as View Sale) -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">App Growth vs Loss Graph (Net Active Users Trend)</div>
+                <span style="font-size:12px; color:#64748b;">Green = Growth • Red = Loss (ID Delete / Churn)</span>
+              </div>
+              <div class="chart-box">
+                <div id="trafficGrowthChartWrap" style="width:100%; overflow-x:auto;"></div>
+              </div>
+            </div>
+            <!-- 6 Summary Cards -->
+            <div class="summary-row">
+              <div class="summary-card">
+                <div class="summary-label">Total App Users (IDs)</div>
+                <div class="summary-amount" id="trfTotalUsers">0</div>
+                <div class="summary-sub"><span>Website + App Accounts</span></div>
+              </div>
+              <div class="summary-card">
+                <div class="summary-label">Active Users</div>
+                <div class="summary-amount text-green" id="trfActiveUsers">0</div>
+                <div class="summary-sub"><span>Using App (≤ 14 days)</span></div>
+              </div>
+              <div class="summary-card">
+                <div class="summary-label">Inactive Users</div>
+                <div class="summary-amount" style="color:#b45309;" id="trfInactiveUsers">0</div>
+                <div class="summary-sub"><span>ID exists, idle &gt; 14 days</span></div>
+              </div>
+              <div class="summary-card">
+                <div class="summary-label">New Users Joined</div>
+                <div class="summary-amount" style="color:#1d4ed8;" id="trfNewUsers">0</div>
+                <div class="summary-sub"><span>Joined in selected period</span></div>
+              </div>
+              <div class="summary-card">
+                <div class="summary-label">Old Users</div>
+                <div class="summary-amount" id="trfOldUsers">0</div>
+                <div class="summary-sub"><span>Existing / Older IDs</span></div>
+              </div>
+              <div class="summary-card">
+                <div class="summary-label">Back / Deleted IDs</div>
+                <div class="summary-amount text-red" id="trfDeletedUsers">0</div>
+                <div class="summary-sub"><span>ID delete karke gaye</span></div>
+              </div>
+            </div>
+            <!-- User Traffic Directory -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">User Traffic & Retention Log</div>
+                <div id="trfListCount" style="font-size:12px; color:#64748b;">0 users</div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>User / Business</th>
+                      <th>Email</th>
+                      <th>Joined Date</th>
+                      <th>Last Active</th>
+                      <th>Cohort</th>
+                      <th>Status</th>
+                      <th>Owner Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="trafficUsersBody"></tbody>
+                </table>
+                <div id="trafficUsersEmpty" class="empty-state" style="display:none;"><h4>No Traffic Records Match Filter</h4></div>
+              </div>
             </div>
           </div>
         </section>
@@ -1819,7 +1944,26 @@
         <div class="field-group"><label>Business Name (Optional)</label><input type="text" id="loginBizInput" placeholder="e.g., Sharma Garments" /></div>
         <div class="field-group" id="ownerPasswordRow" style="display:none;"><label>Password *</label><input type="password" id="loginPasswordInput" placeholder="Enter password" autocomplete="off" /></div>
       </div>
-      <div class="modal-footer"><button type="button" class="btn btn-outline" onclick="logoutUser()">Logout</button><button type="button" class="btn btn-primary" onclick="submitLogin()">Login</button></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger btn-sm" onclick="deleteCurrentUserIdAndLeave()">Delete ID &amp; Leave</button>
+        <button type="button" class="btn btn-outline" onclick="logoutUser()">Logout</button>
+        <button type="button" class="btn btn-primary" onclick="submitLogin()">Login</button>
+      </div>
+    </div>
+  </div>
+  <!-- Traffic Event Modal (Add User Join / Record ID Delete) -->
+  <div id="trafficEventModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header"><span id="trfModalTitle">Add Traffic Event</span><button type="button" class="close-btn" onclick="closeModal('trafficEventModal')">&times;</button></div>
+      <div class="modal-body">
+        <div class="field-group"><label>Business / User Name *</label><input type="text" id="trfEventName" placeholder="e.g., Mehta Traders" /></div>
+        <div class="field-group"><label>Email Address *</label><input type="email" id="trfEventEmail" placeholder="e.g., mehta@gmail.com" /></div>
+        <div class="field-group" id="trfEventReasonWrap" style="display:none;"><label>Reason (ID Delete / Left)</label><input type="text" id="trfEventReason" placeholder="e.g., Switched app / Deleted ID" /></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('trafficEventModal')">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="submitTrafficEvent()">Save</button>
+      </div>
     </div>
   </div>
   <script>
@@ -1842,9 +1986,11 @@
     const STORAGE_RECYCLE_BIN = 'sb_recycle_bin_v1';
     const STORAGE_PARTNER_USERS = 'sb_partner_users_v1';
     const STORAGE_USER_SUBS = 'sb_user_subs_v1';
+    const STORAGE_TRAFFIC_LOGS = 'sb_traffic_logs_v1';
     const STORAGE_NAV_DRAWER = 'sb_nav_drawer_open_v1';
     const RECYCLE_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
     function todayISO() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+    function daysAgoISO(days) { const d = new Date(Date.now() - days * 86400000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
     function formatDateDDMMYYYY(isoDate) { if (!isoDate) return ''; const p = isoDate.split('-'); return p.length === 3 ? `${p[2]}-${p[1]}-${p[0]}` : isoDate; }
     let currentUser = safeJsonParse(STORAGE_CURRENT_USER, { email: '', businessName: 'Guest Showroom', joinedDate: '' });
     if (!currentUser || typeof currentUser !== 'object') currentUser = { email: '', businessName: 'Guest Showroom', joinedDate: '' };
@@ -1864,6 +2010,19 @@
       ];
       localStorage.setItem(STORAGE_PARTNER_USERS, JSON.stringify(partnerUsers));
     }
+    let trafficLogs = safeJsonParse(STORAGE_TRAFFIC_LOGS, null);
+    if (!Array.isArray(trafficLogs) || trafficLogs.length === 0) {
+      const t0 = todayISO();
+      trafficLogs = [
+        { id: 'TRF-1', businessName: 'Sharma Garments', email: 'sharma@gmail.com', joinedDate: daysAgoISO(90), lastActiveDate: t0, status: 'active', deletedDate: '', reason: '' },
+        { id: 'TRF-2', businessName: 'Gupta Footwear', email: 'guptafootwear@gmail.com', joinedDate: daysAgoISO(65), lastActiveDate: daysAgoISO(2), status: 'active', deletedDate: '', reason: '' },
+        { id: 'TRF-3', businessName: 'Verma Electronics', email: 'vermaelec@gmail.com', joinedDate: daysAgoISO(50), lastActiveDate: daysAgoISO(28), status: 'inactive', deletedDate: '', reason: '' },
+        { id: 'TRF-4', businessName: 'Kapoor Jewellers', email: 'kapoor@gmail.com', joinedDate: daysAgoISO(3), lastActiveDate: t0, status: 'active', deletedDate: '', reason: '' },
+        { id: 'TRF-5', businessName: 'Bansal Mart', email: 'bansal@gmail.com', joinedDate: daysAgoISO(40), lastActiveDate: daysAgoISO(12), status: 'deleted', deletedDate: daysAgoISO(1), reason: 'Deleted ID from settings' }
+      ];
+      localStorage.setItem(STORAGE_TRAFFIC_LOGS, JSON.stringify(trafficLogs));
+    }
+    let trafficModalMode = 'join';
     const SUPPORT_EMAIL = 'showroombill@gmail.com';
     const OWNER_EMAIL = 'showroombill@gmail.com';
     const OWNER_PASS_KEY = 'JAY SHREE RAAM';
@@ -2031,6 +2190,7 @@
         localStorage.setItem(STORAGE_RECYCLE_BIN, JSON.stringify(recycleBin));
         localStorage.setItem(STORAGE_PARTNER_USERS, JSON.stringify(partnerUsers));
         localStorage.setItem(STORAGE_USER_SUBS, JSON.stringify(userSubscriptions));
+        localStorage.setItem(STORAGE_TRAFFIC_LOGS, JSON.stringify(trafficLogs));
         localStorage.setItem(STORAGE_CATALOG, JSON.stringify(catalog));
         localStorage.setItem(STORAGE_PERM_DESC, permanentDescription);
         localStorage.setItem(STORAGE_BIZ_NAME, permanentBizName);
@@ -2048,7 +2208,7 @@
     });
     /* ---------------- NAVIGATION SWITCHER ---------------- */
     function selectNavSection(sectionKey) {
-      if (sectionKey === 'partner' && !isOwnerLoggedIn()) return;
+      if ((sectionKey === 'partner' || sectionKey === 'traffic') && !isOwnerLoggedIn()) return;
       if (sectionKey === 'calculator') { openCalcModal(); return; }
       activeNavKey = sectionKey;
       document.getElementById('saleScreen').style.display = 'none';
@@ -2058,7 +2218,7 @@
         'sale': 'view-sale', 'staff': 'view-staff', 'customer': 'view-customer',
         'calculator': 'view-calculator', 'support': 'view-support', 'expenses': 'view-expenses',
         'reports': 'view-reports', 'salary-slip': 'view-salary-slip', 'recycle-bin': 'view-recycle-bin',
-        'subscription': 'view-subscription', 'partner': 'view-partner'
+        'subscription': 'view-subscription', 'partner': 'view-partner', 'traffic': 'view-traffic'
       };
       document.querySelectorAll('.sidenav-btn').forEach(btn => btn.classList.remove('active'));
       document.getElementById(`navBtn-${sectionKey}`)?.classList.add('active');
@@ -2080,6 +2240,7 @@
       else if (activeNavKey === 'recycle-bin') renderRecycleBinSection();
       else if (activeNavKey === 'subscription') renderSubscriptionSection();
       else if (activeNavKey === 'partner') renderPartnerSection();
+      else if (activeNavKey === 'traffic') renderTrafficSection();
       else renderDashboard();
     }
     function updateSidebarCounts() {
@@ -2087,6 +2248,7 @@
       if (document.getElementById('navCustomerCount')) document.getElementById('navCustomerCount').textContent = String(getCustomerDirectory().length);
       updateRecycleBadge();
       if (document.getElementById('navSalarySlipCount')) document.getElementById('navSalarySlipCount').textContent = String(salarySlips.length);
+      if (document.getElementById('navTrafficCount')) document.getElementById('navTrafficCount').textContent = String(trafficLogs.filter(u => u.status !== 'deleted').length);
       const lowCount = computeStockLedger().filter(s => s.remaining <= 10).length;
       const navStockBadge = document.getElementById('navLowStockBadge');
       if (navStockBadge) { navStockBadge.textContent = String(lowCount); navStockBadge.classList.toggle('alert-red', lowCount > 0); }
@@ -2198,7 +2360,7 @@
       else if (preset === 'month') { fromEl.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`; toEl.value = todayISO(); }
       else if (preset === 'prev_month') { fromEl.value = fmtDate(new Date(now.getFullYear(), now.getMonth() - 1, 1)); toEl.value = fmtDate(new Date(now.getFullYear(), now.getMonth(), 0)); }
       else if (preset === 'year') { fromEl.value = `${now.getFullYear()}-01-01`; toEl.value = todayISO(); }
-      else if (preset === 'prev_year') { fromEl.value = `${now.getFullYear() - 1}-01-01`; toEl.value = `${now.getFullYear() - 1}-12-31`; }
+      else if (preset === 'prev_year') { fromEl.value = `${now.getFullYear() - 1}-01-01`; fromEl.value = `${now.getFullYear() - 1}-12-31`; }
       else if (preset === 'all') { fromEl.value = ''; toEl.value = ''; }
       persistFilterState(); renderViewSaleSection();
     }
@@ -2322,8 +2484,8 @@
     function deleteExpenseItem(id) { expenses = expenses.filter(e => e.id !== id); saveStorage(); refreshExpenseCategoryDatalist(); renderExpensesSection(); }
     function renderExpensesSection() { refreshExpenseCategoryDatalist(); document.getElementById('totalExpensesBadge').textContent = `Total: ${formatINR(expenses.reduce((s, e) => s + Number(e.amount || 0), 0))}`; document.getElementById('expensesBody').innerHTML = !expenses.length ? '<tr><td colspan="5" style="text-align:center; color:#64748b;">No expenses logged yet.</td></tr>' : expenses.map(e => `<tr><td>${formatDateDDMMYYYY(e.date)}</td><td><strong>${escapeHtml(e.category)}</strong></td><td>${escapeHtml(e.note || '-')}</td><td class="text-red"><strong>${formatINR(e.amount)}</strong></td><td><button type="button" class="btn btn-danger btn-sm" onclick="deleteExpenseItem('${e.id}')">Delete</button></td></tr>`).join(''); }
     function renderReportsSection() { const netSales = bills.filter(b => b.status !== 'Cancelled').reduce((s, b) => s + Number(b.total || 0), 0), totalExp = expenses.reduce((s, e) => s + Number(e.amount || 0), 0); document.getElementById('repNetSales').textContent = formatINR(netSales); document.getElementById('repExpenses').textContent = formatINR(totalExp); const pEl = document.getElementById('repNetProfit'); pEl.textContent = formatINR(netSales - totalExp); pEl.className = 'summary-amount ' + ((netSales - totalExp) >= 0 ? 'text-green' : 'text-red'); }
-    function downloadBackupJson() { const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), bills, regularCustomers, stockItems, staffTargets, expenses, salarySlips, catalog, permanentDescription, permanentBizName, permanentBizPhone, permanentBizEmail }, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = `showroom_bill_backup_${todayISO()}.json`; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); }
-    function restoreBackupJson(ev) { const file = ev.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { const data = JSON.parse(String(reader.result || '{}')); if (Array.isArray(data.bills)) bills = data.bills; if (Array.isArray(data.regularCustomers)) regularCustomers = data.regularCustomers; if (Array.isArray(data.stockItems)) stockItems = data.stockItems; if (Array.isArray(data.staffTargets)) staffTargets = data.staffTargets; if (Array.isArray(data.expenses)) expenses = data.expenses; if (Array.isArray(data.salarySlips)) salarySlips = data.salarySlips; if (Array.isArray(data.catalog)) catalog = data.catalog; if (typeof data.permanentDescription === 'string') permanentDescription = data.permanentDescription; if (typeof data.permanentBizName === 'string') permanentBizName = data.permanentBizName; if (typeof data.permanentBizPhone === 'string') permanentBizPhone = data.permanentBizPhone; if (typeof data.permanentBizEmail === 'string') permanentBizEmail = data.permanentBizEmail; saveStorage(); refreshDatalists(); renderActiveNavSection(); alert('Backup restored successfully!'); } catch { alert('Invalid backup file.'); } }; reader.readAsText(file); }
+    function downloadBackupJson() { const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), bills, regularCustomers, stockItems, staffTargets, expenses, salarySlips, catalog, permanentDescription, permanentBizName, permanentBizPhone, permanentBizEmail, trafficLogs }, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = `showroom_bill_backup_${todayISO()}.json`; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); }
+    function restoreBackupJson(ev) { const file = ev.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { const data = JSON.parse(String(reader.result || '{}')); if (Array.isArray(data.bills)) bills = data.bills; if (Array.isArray(data.regularCustomers)) regularCustomers = data.regularCustomers; if (Array.isArray(data.stockItems)) stockItems = data.stockItems; if (Array.isArray(data.staffTargets)) staffTargets = data.staffTargets; if (Array.isArray(data.expenses)) expenses = data.expenses; if (Array.isArray(data.salarySlips)) salarySlips = data.salarySlips; if (Array.isArray(data.catalog)) catalog = data.catalog; if (Array.isArray(data.trafficLogs)) trafficLogs = data.trafficLogs; if (typeof data.permanentDescription === 'string') permanentDescription = data.permanentDescription; if (typeof data.permanentBizName === 'string') permanentBizName = data.permanentBizName; if (typeof data.permanentBizPhone === 'string') permanentBizPhone = data.permanentBizPhone; if (typeof data.permanentBizEmail === 'string') permanentBizEmail = data.permanentBizEmail; saveStorage(); refreshDatalists(); renderActiveNavSection(); alert('Backup restored successfully!'); } catch { alert('Invalid backup file.'); } }; reader.readAsText(file); }
     function currentMonthYYYYMM() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; }
     function onSlipStaffInput() { const nameVal = (document.getElementById('slipStaffName')?.value || '').trim().toLowerCase(), st = staffTargets.find(s => s.name.toLowerCase() === nameVal); if (st) { if (Number(st.salary || 0) > 0) document.getElementById('slipMonthlySalary').value = Number(st.salary); const m = getStaffStatsMap().get(nameVal) || { itemsSold: 0, achieved: 0 }, earned = (m.achieved * Number(st.incPct || 0) / 100) + (m.itemsSold * Number(st.incFixed || 0)); if (earned > 0) document.getElementById('slipIncentiveAmt').value = Math.round(earned * 100) / 100; } recalculateSalarySlipPreview(); }
     function computeSalarySlipData() {
@@ -2515,132 +2677,440 @@
     function cancelSaleBill(id) { const b = bills.find(x => x.id === id); if (!b || !confirm(`Cancel Bill #${b.billNo}? Stock will be restored.`)) return; b.status = b.status === 'Cancelled' ? 'Active' : 'Cancelled'; saveStorage(); renderDashboard(); }
     function deleteBill(id) { const b = bills.find(x => x.id === id); if (!b || !confirm(`Delete Bill #${b.billNo}? Ye Recycle Bin mein 30 din tak rahega.`)) return; bills = bills.filter(x => x.id !== id); moveToRecycleBin('Bill', `Bill #${b.billNo} — ${b.partyName} (₹${b.total})`, b); saveStorage(); renderDashboard(); }
     function buildBillSummaryText(b) { const bizContact = [b.businessPhone || permanentBizPhone ? `Phone: ${b.businessPhone || permanentBizPhone}` : '', b.businessEmail || permanentBizEmail ? `Email: ${b.businessEmail || permanentBizEmail}` : ''].filter(Boolean).join(' | '); const itemsText = (b.items || []).map(i => { const bd = computeInclusiveItemBreakdown(i.qty, i.price, i.disc, i.gstType, i.tax, i.unit); return `• ${i.name} (${i.qty} ${i.unit}) | Base: ₹${bd.taxableAmount.toFixed(2)} | ${bd.rateTag}: ₹${bd.taxAmount.toFixed(2)} | Final: ₹${bd.finalAmount.toFixed(2)}`; }).join('\n'); const payText = (b.payments && b.payments.length > 0) ? b.payments.map(p => `${p.type}: ₹${p.amount}`).join(', ') : b.paymentType; return [b.businessName || permanentBizName, bizContact, `BILL #${b.billNo} | Date: ${formatDateDDMMYYYY(b.date)}${b.time ? ' | Time: ' + formatTimeByMode(b.time) : ''}`, `Party: ${b.partyName}${b.phone ? ' (' + b.phone + ')' : ''}`, itemsText, `Payment: ${payText}`, `Grand Total: ₹${b.total} | Received: ₹${b.received} | Balance: ₹${b.balance}`, permanentDescription ? `\nNote: ${permanentDescription}` : ''].filter(Boolean).join('\n'); }
-    function shareSingleBill(id) { const b = bills.find(x => x.id === id); if (!b) return; registerRegularCustomer(b.partyName, b.phone); const text = buildBillSummaryText(b); if (navigator.share) navigator.share({ title: `Bill #${b.billNo}`, text }).catch(() => {}); else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank'); }
-    function printSingleBill(id) { const b = bills.find(x => x.id === id); if (!b) return; registerRegularCustomer(b.partyName, b.phone); const nowTime24 = currentTimeHHMMSS(); b.printedAtTime = nowTime24; saveStorage(); const bizName = b.businessName || permanentBizName, bizPhone = b.businessPhone || permanentBizPhone, bizEmail = b.businessEmail || permanentBizEmail; const rowsHtml = (b.items || []).map((i, idx) => { const bd = computeInclusiveItemBreakdown(i.qty, i.price, i.disc, i.gstType, i.tax, i.unit); return `<tr><td style="padding:8px; border:1px solid #cbd5e1; vertical-align:top;">${idx + 1}</td><td style="padding:8px; border:1px solid #cbd5e1;"><div style="font-weight:700; font-size:13px;">${escapeHtml(i.name)}</div><div style="font-size:12px; color:#334155; margin-top:2px;">${bd.qty} ${escapeHtml(bd.unit)}</div><div style="font-size:12px; color:#334155; margin-top:3px;">${escapeHtml(bd.rateTag)}</div><div style="font-size:12px; color:#0f172a; font-weight:600; margin-top:2px;">Final amount</div></td><td style="padding:8px; border:1px solid #cbd5e1; text-align:right; vertical-align:top;"><div>₹${bd.perPcBase.toFixed(2)}</div></td><td style="padding:8px; border:1px solid #cbd5e1; text-align:right; vertical-align:top;"><div>₹${bd.taxableAmount.toFixed(2)}</div><div style="font-size:12px; color:#334155; margin-top:16px;">₹${bd.taxAmount.toFixed(2)}</div><div style="font-size:13px; font-weight:800; color:#0f172a; margin-top:2px;">₹${bd.finalAmount.toFixed(2)}</div></td></tr>`; }).join(''); document.getElementById('printInvoiceView').innerHTML = `<div style="display:flex; justify-content:space-between; border-bottom:2px solid #1e293b; padding-bottom:10px; margin-bottom:14px; gap:12px;"><div>${bizName ? `<div style="font-size:18px; font-weight:800; color:#0f172a; margin-bottom:2px;">${escapeHtml(bizName)}</div>` : ''}<h2 style="font-size:16px;">TAX INVOICE #${escapeHtml(b.billNo)}</h2><div style="font-size:12px; color:#475569;">Date: ${formatDateDDMMYYYY(b.date)} | Time: <strong>${escapeHtml(formatTimeByMode(nowTime24 || b.time))}</strong></div>${bizPhone ? `<div style="font-size:12px; color:#334155;">Phone: <strong>${escapeHtml(bizPhone)}</strong></div>` : ''}${bizEmail ? `<div style="font-size:12px; color:#334155;">Email: <strong>${escapeHtml(bizEmail)}</strong></div>` : ''}</div><div style="text-align:right; font-size:13px;"><div><strong>Party:</strong> ${escapeHtml(b.partyName)}</div><div><strong>Phone No.:</strong> ${escapeHtml(b.phone || '-')}</div>${b.country ? `<div><strong>Supply:</strong> ${escapeHtml(b.country)}</div>` : ''}</div></div><table style="width:100%; border-collapse:collapse; margin-bottom:14px; font-size:13px;"><thead><tr style="background:#f1f5f9;"><th style="padding:8px; border:1px solid #cbd5e1; width:38px;">#</th><th style="padding:8px; border:1px solid #cbd5e1;">Item Name & Qty</th><th style="padding:8px; border:1px solid #cbd5e1; text-align:right;">Price / Pc</th><th style="padding:8px; border:1px solid #cbd5e1; text-align:right;">Amount</th></tr></thead><tbody>${rowsHtml}</tbody></table><div style="text-align:right; font-size:14px; line-height:1.7;"><div><strong>Grand Total:</strong> ₹${Number(b.total).toFixed(2)}</div><div><strong>Received:</strong> ₹${Number(b.received).toFixed(2)}</div><div><strong>Balance:</strong> ₹${Number(b.balance).toFixed(2)}</div></div>${permanentDescription ? `<div style="margin-top:14px; padding-top:10px; border-top:1px dashed #94a3b8; font-size:12px; white-space:pre-line;">${escapeHtml(permanentDescription)}</div>` : ''}`; window.print(); }
-    function printDashboardReport() { const list = getFilteredBills(); document.getElementById('printInvoiceView').innerHTML = `<h2 style="margin-bottom:12px;">SALES REPORT (${formatTimeByMode(currentTimeHHMMSS())})</h2><table style="width:100%; border-collapse:collapse; font-size:12px;"><thead><tr style="background:#f1f5f9;"><th style="padding:7px; border:1px solid #cbd5e1;">Date</th><th style="padding:7px; border:1px solid #cbd5e1;">Bill No</th><th style="padding:7px; border:1px solid #cbd5e1;">Party</th><th style="padding:7px; border:1px solid #cbd5e1;">Phone No.</th><th style="padding:7px; border:1px solid #cbd5e1; text-align:right;">Total</th><th style="padding:7px; border:1px solid #cbd5e1; text-align:right;">Received</th><th style="padding:7px; border:1px solid #cbd5e1; text-align:right;">Balance</th></tr></thead><tbody>${list.map(b => `<tr><td style="padding:7px; border:1px solid #cbd5e1;">${formatDateDDMMYYYY(b.date)}</td><td style="padding:7px; border:1px solid #cbd5e1;">#${escapeHtml(b.billNo)}</td><td style="padding:7px; border:1px solid #cbd5e1;">${escapeHtml(b.partyName)}</td><td style="padding:7px; border:1px solid #cbd5e1;">${escapeHtml(b.phone || '-')}</td><td style="padding:7px; border:1px solid #cbd5e1; text-align:right;">₹${b.total}</td><td style="padding:7px; border:1px solid #cbd5e1; text-align:right;">₹${b.received}</td><td style="padding:7px; border:1px solid #cbd5e1; text-align:right;">₹${b.balance}</td></tr>`).join('')}</tbody></table>`; window.print(); }
-    function exportExcel() { const list = getFilteredBills(); if (!list.length) return alert('No transactions to export.'); const excelHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body><table border="1"><thead><tr><th>Date</th><th>Invoice No</th><th>Party Name</th><th>Phone No.</th><th>Payment Type</th><th>Amount</th><th>Received</th><th>Balance</th></tr></thead><tbody>${list.map(b => `<tr><td>${escapeHtml(formatDateDDMMYYYY(b.date))}</td><td>#${escapeHtml(b.billNo)}</td><td>${escapeHtml(b.partyName)}</td><td>${escapeHtml(b.phone || '')}</td><td>${escapeHtml(b.paymentType || 'Cash')}</td><td>${Number(b.total || 0)}</td><td>${Number(b.received || 0)}</td><td>${Number(b.balance || 0)}</td></tr>`).join('')}</tbody></table></body></html>`; const blob = new Blob([excelHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' }), url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = `Showroom_Sales_${todayISO()}.xls`; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); }
-    /* ---------------- MULTI-TAB ADD SALE SCREEN ---------------- */
-    function generateNextBillNo() { return String(bills.length + 1); }
-    function createEmptyTabState(billNoOverride) { const nowTime = currentTimeHHMMSS(); return { id: 'tab_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), editingBillId: null, partyName: '', partyPhone: '', staffName: '', billNo: billNoOverride || generateNextBillNo(), billDate: todayISO(), billTime: nowTime, isLiveClock: true, country: '', items: [{ name: '', qty: 1, unit: 'PCS', price: 0, disc: 0, gstType: 'GST', tax: '5' }], payments: [{ type: 'Cash', amount: 0 }], extraDescriptions: [], roundOff: true, manualAdj: 0, received: 0, receivedTicked: false, receivedManual: false }; }
-    function renderSaleTabsBar() { const bar = document.getElementById('saleTabsBar'); bar.innerHTML = saleTabs.map((t, idx) => `<div class="sale-tab ${idx === activeTabIndex ? 'active' : ''}" onclick="switchSaleTab(${idx})"><span>${escapeHtml(t.partyName ? `${t.partyName} (#${t.billNo})` : `New Sale #${t.billNo}`)}</span>${saleTabs.length > 1 ? `<button type="button" class="tab-close" onclick="closeSaleTab(event, ${idx})">✕</button>` : ''}</div>`).join(''); }
-    function openSaleScreen() { if (isSaleScreenCurrentlyOpen()) { syncActiveTabState(false, false); saleTabs.push(createEmptyTabState(String(bills.length + saleTabs.length + 1))); activeTabIndex = saleTabs.length - 1; } else if (!saleTabs.length) { saleTabs = [createEmptyTabState()]; activeTabIndex = 0; } document.getElementById('dashboardScreen').style.display = 'none'; document.getElementById('saleScreen').style.display = 'block'; renderPermanentBusinessHeaderUI(); renderPermanentDescUI(); loadTabIntoForm(activeTabIndex); persistUiState(); }
-    function startEditingBill(id) { const b = bills.find(x => x.id === id); if (!b) return; if (isSaleScreenCurrentlyOpen()) syncActiveTabState(false, false); const tabState = { id: 'edit_' + b.id, editingBillId: b.id, partyName: b.partyName || '', partyPhone: b.phone || '', staffName: b.staffName || '', billNo: b.billNo || '', billDate: b.date || todayISO(), billTime: b.time || currentTimeHHMMSS(), isLiveClock: false, country: b.country || '', items: (b.items && b.items.length) ? b.items.map(it => ({ name: it.name || '', qty: it.qty || 1, unit: it.unit || 'PCS', price: it.price || 0, disc: it.disc || 0, gstType: VALID_TAX_TYPES.includes(String(it.gstType || 'GST').toUpperCase()) ? String(it.gstType).toUpperCase() : 'GST', tax: String(it.tax ?? '5') })) : [{ name: '', qty: 1, unit: 'PCS', price: 0, disc: 0, gstType: 'GST', tax: '5' }], payments: (b.payments && b.payments.length) ? JSON.parse(JSON.stringify(b.payments)) : [{ type: b.paymentType || 'Cash', amount: b.received || 0 }], extraDescriptions: Array.isArray(b.extraDescriptions) ? [...b.extraDescriptions] : [], roundOff: b.roundOff !== false, manualAdj: Number(b.manualAdj || 0), received: Number(b.received || 0), receivedTicked: Boolean(b.receivedTicked), receivedManual: true }; saleTabs.push(tabState); activeTabIndex = saleTabs.length - 1; document.getElementById('dashboardScreen').style.display = 'none'; document.getElementById('saleScreen').style.display = 'block'; renderPermanentBusinessHeaderUI(); renderPermanentDescUI(); loadTabIntoForm(activeTabIndex); persistUiState(); }
-    function switchSaleTab(idx) { if (idx === activeTabIndex || idx < 0 || idx >= saleTabs.length) return; syncActiveTabState(false, false); activeTabIndex = idx; loadTabIntoForm(idx); persistUiState(); }
-    function closeSaleTab(e, idx) { e.stopPropagation(); if (saleTabs.length <= 1) { closeSaleScreen(); return; } saleTabs.splice(idx, 1); if (activeTabIndex >= saleTabs.length) activeTabIndex = saleTabs.length - 1; loadTabIntoForm(activeTabIndex); persistUiState(); }
-    function closeSaleScreen() { if (isSaleScreenCurrentlyOpen()) syncActiveTabState(false, false); document.getElementById('saleScreen').style.display = 'none'; document.getElementById('dashboardScreen').style.display = 'flex'; selectNavSection(activeNavKey || 'sale'); persistUiState(); }
-    function loadTabIntoForm(idx) {
-      const t = saleTabs[idx]; if (!t) return; editingBillId = t.editingBillId; isLiveClockActive = t.isLiveClock !== false;
-      document.getElementById('saleScreenTitle').textContent = editingBillId ? `Edit Sale #${t.billNo}` : 'Sale Billing';
-      document.getElementById('partyName').value = t.partyName || ''; document.getElementById('partyPhone').value = t.partyPhone || ''; document.getElementById('staffName').value = t.staffName || '';
-      document.getElementById('billNumber').value = t.billNo || generateNextBillNo(); document.getElementById('billDate').value = t.billDate || todayISO(); document.getElementById('billTime').value = isLiveClockActive ? currentTimeHHMMSS() : (t.billTime || currentTimeHHMMSS());
-      document.getElementById('stateOfSupply').value = t.country || ''; document.getElementById('roundOffCheck').checked = t.roundOff !== false; document.getElementById('manualAdjInput').value = t.manualAdj || 0;
-      document.getElementById('receivedInput').value = t.received || 0; document.getElementById('receivedInput').dataset.manual = t.receivedManual ? '1' : '0';
-      document.getElementById('itemRowsBody').innerHTML = ''; (t.items || []).forEach(it => addItemRow(it, false));
-      renderPaymentSplits(t.payments || [{ type: 'Cash', amount: 0 }]); renderExtraDescriptions(t.extraDescriptions || []); renderSaleTabsBar(); updateTimeModeButtonsUI(); updateRegularCustomerIndicator(); recalculateBill();
-    }
+    function shareSingleBill(id) { const b = bills.find(x => x.id === id); if (!b) return; const text = buildBillSummaryText(b); if (navigator.share) navigator.share({ title: `Bill #${b.billNo}`, text }).catch(() => {}); else if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => alert('Bill summary copied to clipboard!')); else prompt('Copy bill summary:', text); }
+    /* ---------------- PERMANENT DESCRIPTION ---------------- */
+    function renderPermanentDescUI() { const dispWrap = document.getElementById('permDescDisplayWrap'), editWrap = document.getElementById('permDescEditorWrap'); document.getElementById('permDescInput').value = permanentDescription; if (permanentDescription && !isEditingPermDesc) { document.getElementById('permDescText').textContent = permanentDescription; dispWrap.style.display = 'block'; editWrap.style.display = 'none'; } else { dispWrap.style.display = 'none'; editWrap.style.display = 'block'; } }
+    function savePermanentDesc() { permanentDescription = document.getElementById('permDescInput').value.trim(); isEditingPermDesc = !permanentDescription; saveStorage(); renderPermanentDescUI(); }
+    function enableEditPermanentDesc() { isEditingPermDesc = true; renderPermanentDescUI(); document.getElementById('permDescInput').focus(); }
+    /* ---------------- MULTI-TAB BILLING ---------------- */
+    function generateNextBillNo() { let max = 0; bills.forEach(b => { const n = parseInt(b.billNo, 10); if (!isNaN(n) && n > max) max = n; }); saleTabs.forEach(t => { const n = parseInt(t.billNo, 10); if (!isNaN(n) && n > max) max = n; }); return String(max + 1); }
+    function createBlankTabState(labelIndex) { const nowTime = currentTimeHHMMSS(); return { tabTitle: `Sale #${labelIndex}`, editingBillId: null, partyName: '', partyPhone: '', staffName: '', billNo: generateNextBillNo(), billDate: todayISO(), billTime: nowTime, isLiveClock: true, stateOfSupply: '', rows: [{ name: '', qty: 1, unit: 'PCS', price: '', disc: 0, gstType: 'GST', tax: 5 }], payments: [{ type: 'Cash', amount: 0 }], extraDescriptions: [], roundOff: true, manualAdj: 0, received: 0, isReceivedTicked: false }; }
+    function renderSaleTabsBar() { const bar = document.getElementById('saleTabsBar'); bar.innerHTML = saleTabs.map((t, idx) => `<div class="sale-tab ${idx === activeTabIndex ? 'active' : ''}" onclick="switchSaleTab(${idx})"><span>${escapeHtml(t.editingBillId ? `Edit #${t.billNo}` : (t.partyName ? `${t.partyName} (#${t.billNo})` : t.tabTitle))}</span>${saleTabs.length > 1 ? `<button type="button" class="tab-close" onclick="closeSaleTab(event, ${idx})">×</button>` : ''}</div>`).join('') + `<button type="button" class="btn btn-purchase-soft btn-sm" style="margin-bottom:4px; margin-left:4px;" onclick="addNewSaleTab()">+ New Tab</button>`; }
     function syncActiveTabState(shouldUpdateTabsBar = true, shouldPersist = true) {
       const t = saleTabs[activeTabIndex]; if (!t) return;
-      t.partyName = document.getElementById('partyName').value; t.partyPhone = document.getElementById('partyPhone').value; t.staffName = document.getElementById('staffName').value;
-      t.billNo = document.getElementById('billNumber').value; t.billDate = document.getElementById('billDate').value; t.billTime = document.getElementById('billTime').value; t.isLiveClock = isLiveClockActive;
-      t.country = document.getElementById('stateOfSupply').value; t.roundOff = document.getElementById('roundOffCheck').checked; t.manualAdj = Number(document.getElementById('manualAdjInput').value || 0);
-      t.received = Number(document.getElementById('receivedInput').value || 0); t.receivedManual = document.getElementById('receivedInput').dataset.manual === '1';
-      t.items = []; document.querySelectorAll('#itemRowsBody tr').forEach(tr => { t.items.push({ name: tr.querySelector('.row-item').value, qty: Number(tr.querySelector('.row-qty').value || 0), unit: tr.querySelector('.row-unit').value, price: Number(tr.querySelector('.row-price').value || 0), disc: Number(tr.querySelector('.row-disc').value || 0), gstType: tr.querySelector('.row-gst-type').value || 'GST', tax: String(tr.querySelector('.row-tax').value ?? '5').trim() }); });
-      t.payments = []; document.querySelectorAll('#paymentSplitsContainer .payment-row-item').forEach(row => { t.payments.push({ type: row.querySelector('.pay-mode-sel').value, amount: Number(row.querySelector('.pay-mode-amt').value || 0) }); });
-      t.extraDescriptions = []; document.querySelectorAll('#extraDescList .extra-desc-input').forEach(inp => t.extraDescriptions.push(inp.value));
+      t.editingBillId = editingBillId; t.partyName = document.getElementById('partyName').value; t.partyPhone = document.getElementById('partyPhone').value; t.staffName = document.getElementById('staffName').value; t.billNo = document.getElementById('billNumber').value; t.billDate = document.getElementById('billDate').value; t.billTime = document.getElementById('billTime').value; t.isLiveClock = isLiveClockActive; t.stateOfSupply = document.getElementById('stateOfSupply').value;
+      t.rows = [...document.querySelectorAll('#itemRowsBody tr')].map(tr => ({ name: tr.querySelector('.it-name').value, qty: tr.querySelector('.it-qty').value, unit: tr.querySelector('.it-unit').value, price: tr.querySelector('.it-price').value, disc: tr.querySelector('.it-disc').value, gstType: tr.querySelector('.it-gst-type').value, tax: tr.querySelector('.it-tax').value }));
+      t.payments = [...document.querySelectorAll('#paymentSplitsContainer .payment-row-item')].map(div => ({ type: div.querySelector('.pay-type').value, amount: div.querySelector('.pay-amt').value }));
+      t.extraDescriptions = [...document.querySelectorAll('#extraDescList .extra-desc-input')].map(inp => inp.value);
+      t.roundOff = document.getElementById('roundOffCheck').checked; t.manualAdj = document.getElementById('manualAdjInput').value; t.received = document.getElementById('receivedInput').value; t.isReceivedTicked = Boolean(document.getElementById('receivedTickBtn')?.classList.contains('checked'));
       if (shouldUpdateTabsBar) renderSaleTabsBar(); if (shouldPersist) persistUiState();
     }
-    function renderPaymentSplits(payments) { document.getElementById('paymentSplitsContainer').innerHTML = (payments && payments.length ? payments : [{ type: 'Cash', amount: 0 }]).map((p, idx) => `<div class="payment-row-item"><select class="pay-mode-sel" style="flex:1.2;" onchange="onPaymentSplitChange()">${renderPaymentSelectOptions(p.type)}</select><input type="number" class="pay-mode-amt" style="flex:1;" min="0" step="any" placeholder="Amount ₹" value="${p.amount || ''}" oninput="onPaymentSplitChange()" />${payments.length > 1 ? `<button type="button" class="dustbin-btn" title="Remove Payment" onclick="removePaymentSplitRow(${idx})">🗑️</button>` : ''}</div>`).join(''); }
-    function addPaymentSplitRow() { const cur = saleTabs[activeTabIndex]; syncActiveTabState(false, false); cur.payments.push({ type: 'UPI', amount: 0 }); renderPaymentSplits(cur.payments); syncActiveTabState(); }
-    function removePaymentSplitRow(idx) { const cur = saleTabs[activeTabIndex]; syncActiveTabState(false, false); cur.payments.splice(idx, 1); renderPaymentSplits(cur.payments); onPaymentSplitChange(); }
-    function onPaymentSplitChange() { const t = saleTabs[activeTabIndex]; if (!t) return; syncActiveTabState(false, false); const totalSplit = t.payments.reduce((s, p) => s + Number(p.amount || 0), 0); if (t.payments.length > 1 || totalSplit > 0) { document.getElementById('receivedInput').value = totalSplit; document.getElementById('receivedInput').dataset.manual = '1'; t.receivedTicked = totalSplit >= Number(document.getElementById('grandTotalInput').value || 0) && totalSplit > 0; } recalculateBill(); }
-    function renderPermanentDescUI() { document.getElementById('permDescInput').value = permanentDescription; const showDisp = Boolean(permanentDescription && !isEditingPermDesc); document.getElementById('permDescDisplayWrap').style.display = showDisp ? 'block' : 'none'; document.getElementById('permDescEditorWrap').style.display = showDisp ? 'none' : 'block'; document.getElementById('permDescText').textContent = permanentDescription; }
-    function savePermanentDesc() { permanentDescription = document.getElementById('permDescInput').value.trim(); isEditingPermDesc = !permanentDescription; saveStorage(); renderPermanentDescUI(); }
-    function enableEditPermanentDesc() { isEditingPermDesc = true; renderPermanentDescUI(); }
-    function renderExtraDescriptions(list) { document.getElementById('extraDescList').innerHTML = (list || []).map((val, idx) => `<div style="display:flex; gap:6px; align-items:center;"><input type="text" class="extra-desc-input" placeholder="Extra bill note (for this bill only)" value="${escapeHtml(val)}" oninput="syncActiveTabState()" /><button type="button" class="dustbin-btn" title="Delete Note" onclick="removeExtraDescRow(${idx})">🗑️</button></div>`).join(''); }
-    function addExtraDescriptionRow() { const cur = saleTabs[activeTabIndex]; syncActiveTabState(false, false); cur.extraDescriptions.push(''); renderExtraDescriptions(cur.extraDescriptions); syncActiveTabState(); }
-    function removeExtraDescRow(idx) { const cur = saleTabs[activeTabIndex]; syncActiveTabState(false, false); cur.extraDescriptions.splice(idx, 1); renderExtraDescriptions(cur.extraDescriptions); syncActiveTabState(); }
-    function addItemRow(data = null, doSync = true) {
-      const tbody = document.getElementById('itemRowsBody'), idx = tbody.children.length + 1, tr = document.createElement('tr');
-      const d = data || { name: '', qty: 1, unit: 'PCS', price: 0, disc: 0, gstType: 'GST', tax: '5' };
-      tr.innerHTML = `<td style="text-align:center; font-weight:600; color:#64748b;" class="row-num">${idx}</td><td><input type="text" class="row-item" list="productDatalist" placeholder="Type/select item" value="${escapeHtml(d.name)}" oninput="onItemNameChange(this)" /></td><td><input type="number" class="row-qty" value="${d.qty}" min="0" step="any" oninput="recalculateBill()" style="text-align:center;" /></td><td><select class="row-unit" onchange="recalculateBill()"><option value="NONE" ${d.unit === 'NONE' ? 'selected' : ''}>NONE</option><option value="PCS" ${d.unit === 'PCS' ? 'selected' : ''}>PCS</option><option value="PAIR" ${d.unit === 'PAIR' ? 'selected' : ''}>PAIR</option><option value="BOX" ${d.unit === 'BOX' ? 'selected' : ''}>BOX</option></select></td><td><input type="number" class="row-price" value="${d.price}" min="0" step="any" oninput="recalculateBill()" style="text-align:right;" /></td><td><input type="number" class="row-disc" value="${d.disc}" min="0" step="any" oninput="recalculateBill()" style="text-align:right;" /></td><td><div class="gst-cell-wrap"><select class="row-gst-type gst-type-select" onchange="recalculateBill()">${renderGstTypeOptions(d.gstType)}</select><input type="text" class="row-tax" value="${escapeHtml(String(d.tax ?? '5'))}" placeholder="e.g. 5" oninput="recalculateBill()" style="text-align:right; font-weight:600;" /></div></td><td style="text-align:right; font-weight:700; padding-right:8px;" class="row-amount">0.00</td><td style="text-align:center;"><button type="button" class="dustbin-btn" title="Delete Row" onclick="removeItemRow(this)">🗑️</button></td>`;
-      tbody.appendChild(tr); if (doSync) recalculateBill();
+    function loadTabStateIntoDOM(tab) {
+      editingBillId = tab.editingBillId || null; document.getElementById('saleScreenTitle').textContent = editingBillId ? `Edit Bill #${tab.billNo}` : 'Sale Billing';
+      document.getElementById('partyName').value = tab.partyName || ''; document.getElementById('partyPhone').value = tab.partyPhone || ''; document.getElementById('staffName').value = tab.staffName || ''; document.getElementById('billNumber').value = tab.billNo || generateNextBillNo(); document.getElementById('billDate').value = tab.billDate || todayISO();
+      isLiveClockActive = tab.isLiveClock !== undefined ? Boolean(tab.isLiveClock) : !editingBillId;
+      document.getElementById('billTime').value = isLiveClockActive ? currentTimeHHMMSS() : (tab.billTime || currentTimeHHMMSS()); updateTimeModeButtonsUI();
+      document.getElementById('stateOfSupply').value = tab.stateOfSupply || '';
+      document.getElementById('itemRowsBody').innerHTML = ''; (tab.rows && tab.rows.length ? tab.rows : [{ name: '', qty: 1, unit: 'PCS', price: '', disc: 0, gstType: 'GST', tax: 5 }]).forEach(r => addItemRow(r, true));
+      document.getElementById('paymentSplitsContainer').innerHTML = ''; (tab.payments && tab.payments.length ? tab.payments : [{ type: 'Cash', amount: 0 }]).forEach(p => addPaymentSplitRow(p.type, p.amount, true));
+      document.getElementById('extraDescList').innerHTML = ''; (tab.extraDescriptions || []).forEach(txt => addExtraDescriptionRow(txt, true));
+      document.getElementById('roundOffCheck').checked = tab.roundOff !== false; document.getElementById('manualAdjInput').value = tab.manualAdj ?? 0; document.getElementById('receivedInput').value = tab.received ?? 0;
+      setReceivedTickVisual(Boolean(tab.isReceivedTicked)); renderPermanentBusinessHeaderUI(); renderPermanentDescUI(); updateRegularCustomerIndicator(); recalculateBill(true); renderSaleTabsBar();
     }
-    function removeItemRow(btn) { const tbody = document.getElementById('itemRowsBody'); if (tbody.children.length <= 1) return; btn.closest('tr').remove(); Array.from(tbody.children).forEach((tr, i) => { tr.querySelector('.row-num').textContent = i + 1; }); recalculateBill(); }
-    function onItemNameChange(input) { const name = input.value.trim().toLowerCase(), stkMatch = stockItems.find(s => s.name.toLowerCase() === name), catMatch = catalog.find(c => c.name.toLowerCase() === name), match = stkMatch || catMatch; if (match) { const tr = input.closest('tr'); tr.querySelector('.row-price').value = Number(stkMatch ? (stkMatch.finalSalePrice ?? stkMatch.salePrice ?? 0) : (match.price || 0)); tr.querySelector('.row-unit').value = match.unit || 'PCS'; if (match.gstType) tr.querySelector('.row-gst-type').value = String(match.gstType).toUpperCase(); tr.querySelector('.row-tax').value = String(match.gst ?? 5); } recalculateBill(); }
-    function onReceivedManualInput() { const recInput = document.getElementById('receivedInput'), grandTotal = Number(document.getElementById('grandTotalInput').value || 0), recVal = Number(recInput.value || 0); recInput.dataset.manual = '1'; const t = saleTabs[activeTabIndex]; if (t) t.receivedTicked = recVal > 0 && recVal >= grandTotal; recalculateBill(); }
-    function toggleReceivedTick() { const t = saleTabs[activeTabIndex]; if (!t) return; const recInput = document.getElementById('receivedInput'), grandTotal = Number(document.getElementById('grandTotalInput').value || 0); if (t.receivedTicked) { t.receivedTicked = false; recInput.value = 0; recInput.dataset.manual = '1'; } else { t.receivedTicked = true; recInput.value = grandTotal; recInput.dataset.manual = '1'; } recalculateBill(); }
-    function updateTickButtonUI() { const t = saleTabs[activeTabIndex], btn = document.getElementById('receivedTickBtn'); if (!btn || !t) return; btn.classList.toggle('checked', Boolean(t.receivedTicked)); btn.textContent = t.receivedTicked ? '✓' : ''; }
-    function recalculateBill() {
-      let totalQty = 0, totalBaseSum = 0, totalFinalSum = 0; const taxBuckets = new Map();
+    function switchSaleTab(idx) { syncActiveTabState(false, false); activeTabIndex = idx; loadTabStateIntoDOM(saleTabs[activeTabIndex]); persistUiState(); }
+    function addNewSaleTab() { syncActiveTabState(false, false); saleTabs.push(createBlankTabState(saleTabs.length + 1)); activeTabIndex = saleTabs.length - 1; loadTabStateIntoDOM(saleTabs[activeTabIndex]); persistUiState(); }
+    function closeSaleTab(e, idx) { e.stopPropagation(); syncActiveTabState(false, false); if (saleTabs.length <= 1) return; saleTabs.splice(idx, 1); if (activeTabIndex >= saleTabs.length) activeTabIndex = saleTabs.length - 1; loadTabStateIntoDOM(saleTabs[activeTabIndex]); persistUiState(); }
+    function openSaleScreen(forceNew = false) { refreshDatalists(); if (saleTabs.length === 0) { saleTabs.push(createBlankTabState(1)); activeTabIndex = 0; } else if (forceNew) { saleTabs.push(createBlankTabState(saleTabs.length + 1)); activeTabIndex = saleTabs.length - 1; } document.getElementById('saleScreen').style.display = 'block'; document.getElementById('dashboardScreen').style.display = 'none'; loadTabStateIntoDOM(saleTabs[activeTabIndex]); persistUiState(); }
+    function startEditingBill(billId) {
+      const b = bills.find(x => x.id === billId); if (!b) return; refreshDatalists();
+      const existingIdx = saleTabs.findIndex(t => t.editingBillId === billId);
+      if (existingIdx >= 0) activeTabIndex = existingIdx;
+      else {
+        saleTabs.push({ tabTitle: `Edit #${b.billNo}`, editingBillId: b.id, partyName: b.partyName || '', partyPhone: b.phone || '', staffName: b.staffName || '', billNo: b.billNo, billDate: b.date, billTime: b.time || currentTimeHHMMSS(), isLiveClock: false, stateOfSupply: b.stateOfSupply || '', rows: (b.items && b.items.length) ? b.items.map(i => { const p = parseGstRate(i.tax, i.gstType); return { name: i.name, qty: i.qty, unit: i.unit || 'PCS', price: i.price, disc: i.disc || 0, gstType: p.type, tax: p.rate }; }) : [{ name: '', qty: 1, unit: 'PCS', price: '', disc: 0, gstType: 'GST', tax: 5 }], payments: (b.payments && b.payments.length) ? b.payments.map(p => ({ type: p.type, amount: p.amount })) : [{ type: b.paymentType || 'Cash', amount: b.received || 0 }], extraDescriptions: Array.isArray(b.extraDescriptions) ? [...b.extraDescriptions] : [], roundOff: b.roundOff !== false, manualAdj: b.manualAdj || 0, received: b.received || 0, isReceivedTicked: Number(b.received || 0) >= Number(b.total || 0) && Number(b.total || 0) > 0 });
+        activeTabIndex = saleTabs.length - 1;
+      }
+      document.getElementById('saleScreen').style.display = 'block'; document.getElementById('dashboardScreen').style.display = 'none'; loadTabStateIntoDOM(saleTabs[activeTabIndex]); persistUiState();
+    }
+    function closeSaleScreen() { if (isSaleScreenCurrentlyOpen()) syncActiveTabState(false, false); document.getElementById('saleScreen').style.display = 'none'; document.getElementById('dashboardScreen').style.display = 'flex'; selectNavSection(activeNavKey || 'sale'); }
+    function addPaymentSplitRow(type = 'Cash', amount = 0, skipSync = false) { const container = document.getElementById('paymentSplitsContainer'), isFirst = container.children.length === 0, div = document.createElement('div'); div.className = 'payment-row-item'; div.innerHTML = `<select class="pay-type" style="flex:1.2;" onchange="syncActiveTabState()">${renderPaymentSelectOptions(type)}</select><input type="number" class="pay-amt" style="flex:1; text-align:right;" value="${escapeHtml(amount)}" min="0" step="any" placeholder="Amount ₹" oninput="onPaymentSplitAmountInput()" />${isFirst ? '' : `<button type="button" class="dustbin-btn" title="Remove Payment Type" onclick="this.parentElement.remove(); onPaymentSplitAmountInput();">🗑️</button>`}`; container.appendChild(div); if (!skipSync) syncActiveTabState(); }
+    function onPaymentSplitAmountInput() { const amtInputs = [...document.querySelectorAll('#paymentSplitsContainer .pay-amt')]; const sum = amtInputs.reduce((acc, inp) => acc + Number(inp.value || 0), 0); if (amtInputs.length > 1 || sum > 0) document.getElementById('receivedInput').value = sum; recalculateBill(); }
+    function addExtraDescriptionRow(textVal = '', skipSync = false) { const list = document.getElementById('extraDescList'), row = document.createElement('div'); row.style.cssText = 'display:flex; gap:6px; align-items:center;'; row.innerHTML = `<input type="text" class="extra-desc-input" style="flex:1; padding:7px 9px; border:1px solid #cbd5e1; border-radius:5px; font-size:13px;" placeholder="Add note for this bill..." value="${escapeHtml(textVal)}" oninput="syncActiveTabState()" /><button type="button" class="dustbin-btn" title="Delete Description" onclick="this.parentElement.remove(); syncActiveTabState();">🗑️</button>`; list.appendChild(row); if (!skipSync) syncActiveTabState(); }
+    function addItemRow(prefill = null, skipCalc = false) {
+      const tbody = document.getElementById('itemRowsBody'), idx = tbody.children.length + 1, parsedTax = parseGstRate(prefill?.tax ?? 5, prefill?.gstType || 'GST'), tr = document.createElement('tr');
+      tr.innerHTML = `<td style="text-align:center; color:#64748b; font-weight:600;" class="row-num">${idx}</td><td><input type="text" list="productDatalist" class="it-name" placeholder="Select or type item (e.g., Tshirt)" value="${escapeHtml(prefill?.name || '')}" oninput="onItemNameChange(this)" /></td><td><input type="number" class="it-qty" value="${escapeHtml(prefill?.qty ?? 1)}" min="0" step="any" style="text-align:center;" oninput="recalculateBill()" /></td><td><select class="it-unit" onchange="recalculateBill()"><option value="PCS" ${(prefill?.unit||'PCS')==='PCS'?'selected':''}>PCS</option><option value="PAIR" ${prefill?.unit==='PAIR'?'selected':''}>PAIR</option><option value="BOX" ${prefill?.unit==='BOX'?'selected':''}>BOX</option><option value="NONE" ${prefill?.unit==='NONE'?'selected':''}>NONE</option></select></td><td><input type="number" class="it-price" value="${escapeHtml(prefill?.price ?? '')}" min="0" step="any" placeholder="0" style="text-align:right;" oninput="recalculateBill()" /></td><td><input type="number" class="it-disc" value="${escapeHtml(prefill?.disc ?? 0)}" min="0" max="100" step="any" style="text-align:center;" oninput="recalculateBill()" /></td><td><div class="gst-cell-wrap"><select class="gst-type-select it-gst-type" onchange="recalculateBill()">${renderGstTypeOptions(parsedTax.type)}</select><input type="text" class="it-tax" value="${escapeHtml(parsedTax.rate)}" placeholder="e.g., 5" style="text-align:center; font-weight:700;" oninput="recalculateBill()" /></div></td><td><input type="text" class="it-amt" readonly value="0.00" style="text-align:right; font-weight:700; background:#f8fafc;" /></td><td style="text-align:center;"><button type="button" class="dustbin-btn" title="Delete Row" onclick="removeItemRow(this)">🗑️</button></td>`;
+      tbody.appendChild(tr); if (!skipCalc) recalculateBill();
+    }
+    function removeItemRow(btn) { btn.closest('tr').remove(); [...document.querySelectorAll('#itemRowsBody tr')].forEach((tr, i) => { tr.querySelector('.row-num').textContent = i + 1; }); if (!document.querySelectorAll('#itemRowsBody tr').length) addItemRow(); recalculateBill(); }
+    function onItemNameChange(input) {
+      const val = input.value.trim().toLowerCase(), stk = stockItems.find(s => s.name.toLowerCase() === val), found = catalog.find(c => c.name.toLowerCase() === val);
+      if (stk || found) {
+        const src = stk || found, tr = input.closest('tr'), sp = stk ? Number(stk.finalSalePrice ?? stk.salePrice ?? 0) : Number(found.price || 0);
+        if (sp > 0) tr.querySelector('.it-price').value = sp;
+        tr.querySelector('.it-unit').value = src.unit || 'PCS';
+        const parsed = parseGstRate(src.gst ?? 5, src.gstType || 'GST'); tr.querySelector('.it-gst-type').value = parsed.type; tr.querySelector('.it-tax').value = parsed.rate;
+      }
+      recalculateBill();
+    }
+    function setReceivedTickVisual(isChecked) { const btn = document.getElementById('receivedTickBtn'); if (!btn) return; btn.classList.toggle('checked', isChecked); btn.textContent = isChecked ? '✓' : ''; }
+    function toggleReceivedTick() { const btn = document.getElementById('receivedTickBtn'), willCheck = !btn.classList.contains('checked'); setReceivedTickVisual(willCheck); const grand = Number(document.getElementById('grandTotalInput').value || 0); document.getElementById('receivedInput').value = willCheck ? grand : 0; const firstPayAmt = document.querySelector('#paymentSplitsContainer .pay-amt'); if (firstPayAmt && document.querySelectorAll('#paymentSplitsContainer .pay-amt').length === 1) firstPayAmt.value = willCheck ? grand : 0; updateBalanceOnly(); syncActiveTabState(); }
+    function onReceivedManualInput() { const grand = Number(document.getElementById('grandTotalInput').value || 0), rec = Number(document.getElementById('receivedInput').value || 0); setReceivedTickVisual(grand > 0 && rec >= grand); const firstPayAmt = document.querySelector('#paymentSplitsContainer .pay-amt'); if (firstPayAmt && document.querySelectorAll('#paymentSplitsContainer .pay-amt').length === 1) firstPayAmt.value = rec; updateBalanceOnly(); syncActiveTabState(); }
+    function recalculateBill(skipSync = false) {
+      let totalQty = 0, totalBaseSum = 0, totalFinalSum = 0; const gstGroups = new Map();
       document.querySelectorAll('#itemRowsBody tr').forEach(tr => {
-        const qty = Number(tr.querySelector('.row-qty').value || 0), price = Number(tr.querySelector('.row-price').value || 0), disc = Number(tr.querySelector('.row-disc').value || 0), gstType = tr.querySelector('.row-gst-type').value || 'GST', taxRaw = tr.querySelector('.row-tax').value;
-        const bd = computeInclusiveItemBreakdown(qty, price, disc, gstType, taxRaw, tr.querySelector('.row-unit').value || 'PCS');
-        totalQty += qty; totalBaseSum += bd.taxableAmount; totalFinalSum += bd.finalAmount; tr.querySelector('.row-amount').textContent = bd.finalAmount.toFixed(2);
-        if (bd.taxAmount !== 0 || bd.absRate > 0) { const bucketKey = `${bd.type}|${bd.signedRate}`; taxBuckets.set(bucketKey, { label: `${bd.type} @${bd.absRate}%`, amount: (taxBuckets.get(bucketKey)?.amount || 0) + bd.taxAmount }); }
+        const qty = Number(tr.querySelector('.it-qty').value || 0), price = Number(tr.querySelector('.it-price').value || 0), disc = Number(tr.querySelector('.it-disc').value || 0), gstType = tr.querySelector('.it-gst-type').value || 'GST', taxRaw = tr.querySelector('.it-tax').value || '0', unit = tr.querySelector('.it-unit').value || 'PCS';
+        const bd = computeInclusiveItemBreakdown(qty, price, disc, gstType, taxRaw, unit);
+        tr.querySelector('.it-amt').value = bd.finalAmount.toFixed(2); totalQty += qty; totalBaseSum += bd.taxableAmount; totalFinalSum += bd.finalAmount;
+        if (bd.absRate > 0) gstGroups.set(bd.rateTag, { type: bd.type, signedRate: bd.signedRate, rateTag: bd.rateTag, taxAmt: (gstGroups.get(bd.rateTag)?.taxAmt || 0) + bd.taxAmount });
       });
-      document.getElementById('sumQty').textContent = totalQty; document.getElementById('sumSub').textContent = totalBaseSum.toFixed(2); document.getElementById('baseTotalAmountInput').value = `₹ ${totalBaseSum.toFixed(2)}`;
-      const gstWrap = document.getElementById('gstBreakdownContainer'); if (gstWrap) gstWrap.innerHTML = taxBuckets.size ? [...taxBuckets.values()].map(b => `<div class="total-line gst-summary-line"><strong>${escapeHtml(b.label)}</strong><input type="text" readonly value="₹ ${b.amount.toFixed(2)}" style="background:#fff; color:#1e3a8a;" /></div>`).join('') : `<div class="total-line gst-summary-line"><strong>GST (Included)</strong><input type="text" readonly value="₹ 0.00" style="background:#fff; color:#1e3a8a;" /></div>`;
-      const adjVal = Number(document.getElementById('manualAdjInput').value || 0), withAdj = totalFinalSum + adjVal, isRounded = document.getElementById('roundOffCheck').checked, finalGrand = isRounded ? Math.round(withAdj) : Number(withAdj.toFixed(2));
-      document.getElementById('roundOffAutoText').textContent = isRounded ? (finalGrand - withAdj).toFixed(2) : '0.00'; document.getElementById('grandTotalInput').value = finalGrand;
-      const recInput = document.getElementById('receivedInput'), t = saleTabs[activeTabIndex]; if (t && t.receivedTicked && recInput.dataset.manual !== '1') recInput.value = finalGrand;
-      const balance = Math.max(0, Number((finalGrand - Number(recInput.value || 0)).toFixed(2)));
-      document.getElementById('balanceDueText').textContent = formatINR(balance); document.getElementById('partyBalHint').textContent = `BAL: ${formatINR(balance)}`;
-      updateTickButtonUI(); syncActiveTabState(true, true);
+      document.getElementById('sumQty').textContent = totalQty; document.getElementById('sumSub').textContent = totalBaseSum.toFixed(2);
+      const baseEl = document.getElementById('baseTotalAmountInput'); if (baseEl) baseEl.value = `₹ ${totalBaseSum.toFixed(2)}`;
+      const gstContainer = document.getElementById('gstBreakdownContainer');
+      if (gstContainer) gstContainer.innerHTML = [...gstGroups.values()].map(g => `<div class="total-line gst-summary-line"><span><strong>${escapeHtml(g.type)} (${g.signedRate}%)</strong></span><input type="text" readonly value="₹ ${g.taxAmt.toFixed(2)}" style="background:#fff; color:#1e3a8a; border-color:#93c5fd;" /></div>`).join('');
+      const manualAdj = Number(document.getElementById('manualAdjInput').value || 0), rawTotal = totalFinalSum + manualAdj, isRound = document.getElementById('roundOffCheck').checked, finalTotal = isRound ? Math.round(rawTotal) : Number(rawTotal.toFixed(2));
+      document.getElementById('roundOffAutoText').textContent = (finalTotal - rawTotal).toFixed(2); document.getElementById('grandTotalInput').value = finalTotal;
+      if (document.getElementById('receivedTickBtn')?.classList.contains('checked')) { document.getElementById('receivedInput').value = finalTotal; const firstPayAmt = document.querySelector('#paymentSplitsContainer .pay-amt'); if (firstPayAmt && document.querySelectorAll('#paymentSplitsContainer .pay-amt').length === 1) firstPayAmt.value = finalTotal; }
+      updateBalanceOnly(); if (!skipSync) syncActiveTabState();
     }
+    function updateBalanceOnly() { const grand = Number(document.getElementById('grandTotalInput').value || 0), received = Number(document.getElementById('receivedInput').value || 0), bal = Math.max(0, grand - received); document.getElementById('balanceDueText').textContent = formatINR(bal); document.getElementById('partyBalHint').textContent = `BAL: ${formatINR(bal)}`; }
     function saveBill(shouldPrint) {
-      const partyName = document.getElementById('partyName').value.trim(), partyPhone = document.getElementById('partyPhone').value.trim();
-      if (!partyName) return alert('Please enter Party (Customer Name).');
-      const items = []; document.querySelectorAll('#itemRowsBody tr').forEach(tr => { const name = tr.querySelector('.row-item').value.trim(); if (!name) return; const qty = Number(tr.querySelector('.row-qty').value || 1), price = Number(tr.querySelector('.row-price').value || 0), disc = Number(tr.querySelector('.row-disc').value || 0), gstType = tr.querySelector('.row-gst-type').value || 'GST', taxRaw = String(tr.querySelector('.row-tax').value ?? '5').trim(), unit = tr.querySelector('.row-unit').value, bd = computeInclusiveItemBreakdown(qty, price, disc, gstType, taxRaw, unit); items.push({ name, qty, unit, price, disc, gstType: bd.type, tax: taxRaw, amount: bd.finalAmount, baseAmount: bd.taxableAmount, taxAmount: bd.taxAmount, returnedQty: 0 }); });
+      const partyName = document.getElementById('partyName').value.trim(), phone = document.getElementById('partyPhone').value.trim(), staffName = document.getElementById('staffName').value.trim();
+      if (!partyName) return alert('Please enter Party / Customer Name.');
+      const items = [...document.querySelectorAll('#itemRowsBody tr')].map(tr => { const parsed = parseGstRate(tr.querySelector('.it-tax').value || '0', tr.querySelector('.it-gst-type').value || 'GST'); return { name: tr.querySelector('.it-name').value.trim(), qty: Number(tr.querySelector('.it-qty').value || 0), unit: tr.querySelector('.it-unit').value, price: Number(tr.querySelector('.it-price').value || 0), disc: Number(tr.querySelector('.it-disc').value || 0), gstType: parsed.type, tax: parsed.rate, amount: Number(tr.querySelector('.it-amt').value || 0), returnedQty: 0 }; }).filter(i => i.name !== '' || i.amount !== 0);
       if (!items.length) return alert('Please add at least one item.');
-      const t = saleTabs[activeTabIndex], payments = (t.payments || []).filter(p => Number(p.amount || 0) > 0), finalPayList = payments.length ? payments : [{ type: t.payments?.[0]?.type || 'Cash', amount: Number(document.getElementById('receivedInput').value || 0) }];
-      const billTimeVal = isLiveClockActive ? currentTimeHHMMSS() : (document.getElementById('billTime').value || currentTimeHHMMSS());
-      const billObj = { id: editingBillId || ('bill_' + Date.now()), billNo: document.getElementById('billNumber').value.trim() || generateNextBillNo(), date: document.getElementById('billDate').value || todayISO(), time: billTimeVal, partyName, phone: partyPhone, staffName: document.getElementById('staffName').value.trim(), country: document.getElementById('stateOfSupply').value, businessName: permanentBizName, businessPhone: permanentBizPhone, businessEmail: permanentBizEmail, payments: finalPayList, paymentType: finalPayList.map(p => `${p.type}${finalPayList.length > 1 ? `:₹${p.amount}` : ''}`).join(' + '), extraDescriptions: (t.extraDescriptions || []).filter(x => x.trim() !== ''), roundOff: document.getElementById('roundOffCheck').checked, manualAdj: Number(document.getElementById('manualAdjInput').value || 0), total: Number(document.getElementById('grandTotalInput').value || 0), received: Number(document.getElementById('receivedInput').value || 0), receivedTicked: Boolean(t.receivedTicked), balance: Math.max(0, Number(document.getElementById('grandTotalInput').value || 0) - Number(document.getElementById('receivedInput').value || 0)), status: 'Active', items };
-      if (editingBillId) { const idx = bills.findIndex(b => b.id === editingBillId); if (idx >= 0) bills[idx] = billObj; } else bills.push(billObj);
-      registerRegularCustomer(partyName, partyPhone); saveStorage(); refreshDatalists();
-      if (saleTabs.length > 1) { saleTabs.splice(activeTabIndex, 1); activeTabIndex = Math.max(0, activeTabIndex - 1); loadTabIntoForm(activeTabIndex); } else { saleTabs = []; activeTabIndex = 0; closeSaleScreen(); }
-      if (shouldPrint) printSingleBill(billObj.id);
+      const payments = [...document.querySelectorAll('#paymentSplitsContainer .payment-row-item')].map(div => ({ type: div.querySelector('.pay-type').value, amount: Number(div.querySelector('.pay-amt').value || 0) }));
+      const paymentTypeSummary = payments.length === 1 ? payments[0].type : payments.map(p => `${p.type}: ₹${p.amount}`).join(' + ');
+      const extraDescriptions = [...document.querySelectorAll('#extraDescList .extra-desc-input')].map(inp => inp.value.trim()).filter(Boolean);
+      const total = Number(document.getElementById('grandTotalInput').value || 0), received = Number(document.getElementById('receivedInput').value || 0);
+      const billData = { id: editingBillId || ('bill_' + Date.now()), status: 'Active', businessName: permanentBizName, businessPhone: permanentBizPhone, businessEmail: permanentBizEmail, billNo: document.getElementById('billNumber').value.trim() || generateNextBillNo(), date: document.getElementById('billDate').value || todayISO(), time: document.getElementById('billTime').value || currentTimeHHMMSS(), partyName, phone, staffName, stateOfSupply: document.getElementById('stateOfSupply').value, payments, paymentType: paymentTypeSummary, extraDescriptions, roundOff: document.getElementById('roundOffCheck').checked, manualAdj: Number(document.getElementById('manualAdjInput').value || 0), items, total, received, balance: Math.max(0, total - received) };
+      if (editingBillId) { const idx = bills.findIndex(x => x.id === editingBillId); if (idx >= 0) bills[idx] = billData; } else bills.push(billData);
+      registerRegularCustomer(partyName, phone); saveStorage(); refreshDatalists();
+      if (saleTabs.length > 1) { saleTabs.splice(activeTabIndex, 1); activeTabIndex = Math.max(0, activeTabIndex - 1); } else { saleTabs[0] = createBlankTabState(1); activeTabIndex = 0; }
+      closeSaleScreen(); if (shouldPrint) printSingleBill(billData.id);
     }
     /* ---------------- CATALOG MODAL ---------------- */
     function openCatalogModal() { renderCatalogList(); document.getElementById('catalogModal').style.display = 'flex'; }
     function closeModal(id) { document.getElementById(id).style.display = 'none'; }
-    function renderCatalogList() { document.getElementById('catalogList').innerHTML = catalog.map((c, idx) => `<div style="display:flex; justify-content:space-between; align-items:center; padding:6px 8px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px;"><span><strong>${escapeHtml(c.name)}</strong> — ₹${c.price} / ${c.unit}</span><button type="button" class="dustbin-btn" title="Delete Item" onclick="deleteCatalogItem(${idx})">🗑️</button></div>`).join(''); }
-    function saveCatalogItem() { const name = document.getElementById('catName').value.trim(), price = Number(document.getElementById('catPrice').value || 0), unit = document.getElementById('catUnit').value; if (!name) return alert('Enter Item Name.'); catalog.push({ name, price, unit, gstType: 'GST', gst: 5, purchasePrice: 0 }); document.getElementById('catName').value = ''; document.getElementById('catPrice').value = ''; saveStorage(); refreshDatalists(); renderCatalogList(); }
+    function renderCatalogList() { document.getElementById('catalogList').innerHTML = catalog.map((c, i) => `<div style="display:flex; justify-content:space-between; align-items:center; padding:6px 8px; background:#f8fafc; border-radius:6px;"><span><strong>${escapeHtml(c.name)}</strong> — ₹${c.price} / ${c.unit}</span><button type="button" class="btn btn-danger btn-sm" onclick="deleteCatalogItem(${i})">Delete</button></div>`).join(''); }
+    function saveCatalogItem() { const name = document.getElementById('catName').value.trim(), price = Number(document.getElementById('catPrice').value || 0), unit = document.getElementById('catUnit').value; if (!name) return alert('Enter Item Name'); catalog.push({ name, price, unit, gstType: 'GST', gst: 5, purchasePrice: 0 }); saveStorage(); refreshDatalists(); document.getElementById('catName').value = ''; document.getElementById('catPrice').value = ''; renderCatalogList(); }
     function deleteCatalogItem(idx) { catalog.splice(idx, 1); saveStorage(); refreshDatalists(); renderCatalogList(); }
-    /* ---------------- AUTH, RECYCLE BIN, SUBSCRIPTION & PARTNER ---------------- */
-    function isOwnerLoggedIn() { return String(currentUser?.email || '').trim().toLowerCase() === OWNER_EMAIL; }
-    function openLoginModal() { document.getElementById('loginEmailInput').value = currentUser?.email || ''; document.getElementById('loginBizInput').value = currentUser?.businessName || permanentBizName || ''; const passInp = document.getElementById('loginPasswordInput'); if (passInp) passInp.value = ''; toggleOwnerPasswordField(); document.getElementById('loginModal').style.display = 'flex'; }
-    function toggleOwnerPasswordField() { const emailVal = (document.getElementById('loginEmailInput')?.value || '').trim().toLowerCase(), row = document.getElementById('ownerPasswordRow'); if (row) row.style.display = emailVal === OWNER_EMAIL ? 'flex' : 'none'; }
-    function submitLogin() {
-      const email = (document.getElementById('loginEmailInput').value || '').trim().toLowerCase(), biz = (document.getElementById('loginBizInput').value || '').trim() || permanentBizName || email.split('@')[0] || 'My Showroom';
-      if (!email) return alert('Please enter your Email Address.');
-      if (email === OWNER_EMAIL) { const enteredPass = (document.getElementById('loginPasswordInput')?.value || '').trim(); if (enteredPass !== OWNER_PASS_KEY) return alert('Invalid password!'); }
-      const joinedDate = (currentUser?.email?.toLowerCase() === email && currentUser?.joinedDate) ? currentUser.joinedDate : todayISO();
-      currentUser = { email, businessName: biz, joinedDate };
-      if (email && !partnerUsers.some(u => (u.email || '').toLowerCase() === email)) partnerUsers.unshift({ id: 'USR-' + (1001 + partnerUsers.length), businessName: biz, email, freeEnabled: false, isLifetime: false, startDate: '', endDate: '' });
-      saveStorage(); closeModal('loginModal'); applyOwnerNavVisibility(); renderNavProfileCard(); renderActiveNavSection();
+    /* ---------------- PRINT & EXPORT ---------------- */
+    function printSingleBill(billId) {
+      const b = bills.find(x => x.id === billId); if (!b) return;
+      const bizName = b.businessName || permanentBizName, bizContact = [b.businessPhone || permanentBizPhone ? `Phone: ${b.businessPhone || permanentBizPhone}` : '', b.businessEmail || permanentBizEmail ? `Email: ${b.businessEmail || permanentBizEmail}` : ''].filter(Boolean).join(' | ');
+      const gstGroups = new Map(); let totalBaseSum = 0;
+      const rows = (b.items || []).map((it, idx) => { const bd = computeInclusiveItemBreakdown(it.qty, it.price, it.disc, it.gstType, it.tax, it.unit); totalBaseSum += bd.taxableAmount; if (bd.absRate > 0) gstGroups.set(bd.rateTag, { type: bd.type, signedRate: bd.signedRate, taxAmt: (gstGroups.get(bd.rateTag)?.taxAmt || 0) + bd.taxAmount }); return `<tr><td style="padding:6px; border:1px solid #cbd5e1; text-align:center;">${idx + 1}</td><td style="padding:6px; border:1px solid #cbd5e1;">${escapeHtml(it.name)}</td><td style="padding:6px; border:1px solid #cbd5e1; text-align:center;">${it.qty} ${escapeHtml(it.unit)}</td><td style="padding:6px; border:1px solid #cbd5e1; text-align:right;">₹${bd.perPcBase.toFixed(2)}</td><td style="padding:6px; border:1px solid #cbd5e1; text-align:right;">₹${bd.taxableAmount.toFixed(2)}</td><td style="padding:6px; border:1px solid #cbd5e1; text-align:center;">${escapeHtml(bd.type)} ${bd.signedRate}%<br/>(₹${bd.taxAmount.toFixed(2)})</td><td style="padding:6px; border:1px solid #cbd5e1; text-align:right; font-weight:700;">₹${bd.finalAmount.toFixed(2)}</td></tr>`; }).join('');
+      const gstSummaryRows = [...gstGroups.values()].map(g => `<div style="color:#1e3a8a;">${escapeHtml(g.type)} (${g.signedRate}%): ₹${g.taxAmt.toFixed(2)}</div>`).join('');
+      const payText = (b.payments && b.payments.length) ? b.payments.map(p => `${escapeHtml(p.type)}: ₹${p.amount}`).join(' | ') : escapeHtml(b.paymentType || 'Cash');
+      document.getElementById('printInvoiceView').innerHTML = `<div style="display:flex; justify-content:space-between; border-bottom:2px solid #1e293b; padding-bottom:10px; margin-bottom:14px; gap:12px;"><div>${bizName ? `<div style="font-size:18px; font-weight:800; color:#0f172a;">${escapeHtml(bizName)}</div>` : ''}${bizContact ? `<div style="font-size:12px; color:#475569; margin-top:2px;">${escapeHtml(bizContact)}</div>` : ''}<h2 style="font-size:17px; margin-top:6px;">SALE INVOICE</h2></div><div style="text-align:right; font-size:13px;"><div><strong>Bill No:</strong> #${escapeHtml(b.billNo)}</div><div><strong>Date:</strong> ${formatDateDDMMYYYY(b.date)}</div>${b.time ? `<div><strong>Time:</strong> ${escapeHtml(formatTimeByMode(b.time))}</div>` : ''}</div></div><div style="margin-bottom:14px; font-size:13px;"><div><strong>Party Name:</strong> ${escapeHtml(b.partyName)}</div>${b.phone ? `<div><strong>Phone:</strong> ${escapeHtml(b.phone)}</div>` : ''}${b.staffName ? `<div><strong>Staff:</strong> ${escapeHtml(b.staffName)}</div>` : ''}<div><strong>Payment:</strong> ${payText}</div></div><table style="width:100%; border-collapse:collapse; margin-bottom:14px; font-size:12px;"><thead><tr style="background:#f1f5f9;"><th style="padding:6px; border:1px solid #cbd5e1;">#</th><th style="padding:6px; border:1px solid #cbd5e1; text-align:left;">Item</th><th style="padding:6px; border:1px solid #cbd5e1;">Qty</th><th style="padding:6px; border:1px solid #cbd5e1; text-align:right;">Base/Pc</th><th style="padding:6px; border:1px solid #cbd5e1; text-align:right;">Base Amt</th><th style="padding:6px; border:1px solid #cbd5e1;">GST / Tax</th><th style="padding:6px; border:1px solid #cbd5e1; text-align:right;">Final Amt</th></tr></thead><tbody>${rows}</tbody></table><div style="text-align:right; font-size:13px; line-height:1.7;"><div>Base Total: ₹${totalBaseSum.toFixed(2)}</div>${gstSummaryRows}<div style="font-size:16px; font-weight:800; margin-top:4px;">Grand Total: ${formatINR(b.total)}</div><div>Received: ${formatINR(b.received)} | <strong>Balance: ${formatINR(b.balance)}</strong></div></div>${permanentDescription || (b.extraDescriptions && b.extraDescriptions.length) ? `<div style="margin-top:16px; border-top:1px dashed #94a3b8; padding-top:8px; font-size:12px;">${permanentDescription ? `<div><strong>Note:</strong> ${escapeHtml(permanentDescription)}</div>` : ''}${(b.extraDescriptions || []).map(d => `<div>• ${escapeHtml(d)}</div>`).join('')}</div>` : ''}`;
+      window.print();
     }
-    function logoutUser() { currentUser = { email: '', businessName: 'Guest Showroom', joinedDate: '' }; saveStorage(); closeModal('loginModal'); if (activeNavKey === 'partner') activeNavKey = 'sale'; applyOwnerNavVisibility(); renderNavProfileCard(); selectNavSection(activeNavKey); }
-    function applyOwnerNavVisibility() { const btn = document.getElementById('navBtn-partner'); if (btn) btn.style.display = isOwnerLoggedIn() ? 'flex' : 'none'; renderNavProfileCard(); }
-    function purgeExpiredRecycleItems() { const now = Date.now(), before = recycleBin.length; recycleBin = recycleBin.filter(item => (now - Number(item.deletedAt || now)) < RECYCLE_RETENTION_MS); if (recycleBin.length !== before) saveStorage(); }
-    function moveToRecycleBin(type, label, data) { purgeExpiredRecycleItems(); recycleBin.unshift({ binId: 'bin_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), type, label, deletedAt: Date.now(), data: JSON.parse(JSON.stringify(data)) }); saveStorage(); updateRecycleBadge(); }
-    function updateRecycleBadge() { const badge = document.getElementById('navRecycleBadge'); if (badge) { badge.textContent = String(recycleBin.length); badge.classList.toggle('alert-red', recycleBin.length > 0); } }
-    function restoreFromRecycleBin(binId) { const idx = recycleBin.findIndex(x => x.binId === binId); if (idx < 0) return; const item = recycleBin[idx]; if (item.type === 'Bill') bills.push(item.data); else if (item.type === 'Product') stockItems.push(item.data); recycleBin.splice(idx, 1); saveStorage(); refreshDatalists(); renderRecycleBinSection(); updateSidebarCounts(); alert(`${item.type} restored successfully!`); }
-    function deletePermanentlyFromBin(binId) { if (!confirm('Is item ko permanently delete karna hai?')) return; recycleBin = recycleBin.filter(x => x.binId !== binId); saveStorage(); renderRecycleBinSection(); updateSidebarCounts(); }
-    function emptyRecycleBin() { if (!recycleBin.length || !confirm('Poora Recycle Bin permanently khali karna hai?')) return; recycleBin = []; saveStorage(); renderRecycleBinSection(); updateSidebarCounts(); }
-    function renderRecycleBinSection() { purgeExpiredRecycleItems(); updateRecycleBadge(); const tbody = document.getElementById('recycleBinBody'), empty = document.getElementById('recycleBinEmpty'); if (!recycleBin.length) { tbody.innerHTML = ''; empty.style.display = 'block'; return; } empty.style.display = 'none'; const now = Date.now(); tbody.innerHTML = recycleBin.map(item => { const daysLeft = Math.max(0, Math.ceil((RECYCLE_RETENTION_MS - (now - Number(item.deletedAt || now))) / 86400000)), dt = new Date(Number(item.deletedAt || now)); return `<tr><td><span class="badge ${item.type === 'Bill' ? 'badge-partial' : 'badge-unpaid'}">${escapeHtml(item.type)}</span></td><td><strong>${escapeHtml(item.label)}</strong></td><td>${dt.toLocaleDateString('en-GB')}</td><td><strong class="${daysLeft <= 5 ? 'text-red' : ''}">${daysLeft} day${daysLeft === 1 ? '' : 's'} left</strong></td><td style="white-space:nowrap;"><button type="button" class="btn btn-success btn-sm" onclick="restoreFromRecycleBin('${item.binId}')">Restore</button> <button type="button" class="btn btn-danger btn-sm" onclick="deletePermanentlyFromBin('${item.binId}')">Delete Forever</button></td></tr>`; }).join(''); }
-    function getUserEffectiveSubscription(email) { const clean = String(email || '').trim().toLowerCase(), pUser = clean ? partnerUsers.find(u => (u.email || '').toLowerCase() === clean) : null; if (pUser && pUser.freeEnabled) { const today = todayISO(); if (pUser.isLifetime) return { active: true, source: 'partner_free', label: 'Lifetime' }; if ((!pUser.startDate || today >= pUser.startDate) && (!pUser.endDate || today <= pUser.endDate)) return { active: true, source: 'partner_free', label: `${formatDateDDMMYYYY(pUser.startDate)} to ${formatDateDDMMYYYY(pUser.endDate)}` }; } const paid = clean ? userSubscriptions[clean] : null; if (paid && paid.active) return { active: true, source: 'paid', label: paid.planName || 'Active Plan' }; return { active: false, source: 'none', label: 'Subscription Inactive' }; }
-    function activatePaidPlan(planName) { const email = (currentUser?.email || '').trim().toLowerCase(); if (!email) { alert('Plan select karne ke liye pehle Login karein.'); openLoginModal(); return; } userSubscriptions[email] = { active: true, planName, activatedAt: todayISO() }; saveStorage(); renderSubscriptionSection(); alert(`${planName} activate ho gaya!`); }
-    function renderSubscriptionSection() { const email = (currentUser?.email || '').trim().toLowerCase(), status = getUserEffectiveSubscription(email), heading = document.getElementById('subStatusHeading'), cap = document.getElementById('subAccountCaption'), actCard = document.getElementById('subActivationCard'), validityText = document.getElementById('subValidityText'), plansGrid = document.getElementById('subPlansGrid'); cap.textContent = email ? `${currentUser.businessName || 'User'} (${email})` : 'Guest User (Login to manage plan)'; if (status.source === 'partner_free' && status.active) { heading.innerHTML = '<span class="sub-status-active">Active</span>'; actCard.style.display = 'block'; validityText.textContent = status.label; plansGrid.style.opacity = '0.55'; } else if (status.source === 'paid' && status.active) { heading.innerHTML = '<span class="sub-status-active">Active</span>'; actCard.style.display = 'block'; validityText.textContent = status.label; plansGrid.style.opacity = '1'; } else { heading.innerHTML = '<span class="sub-status-inactive">Subscription Inactive</span>'; actCard.style.display = 'none'; plansGrid.style.opacity = '1'; } }
-    function addPartnerUserPrompt() { if (!isOwnerLoggedIn()) return; const biz = (prompt('Business Name:') || '').trim(); if (!biz) return; const email = (prompt('User Email Address:') || '').trim().toLowerCase(); if (!email) return; partnerUsers.unshift({ id: 'USR-' + (1001 + partnerUsers.length), businessName: biz, email, freeEnabled: false, isLifetime: false, startDate: '', endDate: '' }); saveStorage(); renderPartnerSection(); }
-    function togglePartnerFreeSwitch(idx, isOn) { if (!isOwnerLoggedIn()) return; const u = partnerUsers[idx]; if (!u) return; u.freeEnabled = Boolean(isOn); if (isOn && !u.isLifetime && (!u.startDate || !u.endDate)) { u.startDate = todayISO(); const d = new Date(); d.setDate(d.getDate() + 30); u.endDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; } saveStorage(); renderPartnerSection(); }
-    function togglePartnerLifetime(idx, isLife) { if (!isOwnerLoggedIn()) return; const u = partnerUsers[idx]; if (!u) return; u.isLifetime = Boolean(isLife); if (isLife) { u.startDate = ''; u.endDate = ''; } saveStorage(); renderPartnerSection(); }
-    function updatePartnerDate(idx, field, val) { if (!isOwnerLoggedIn()) return; const u = partnerUsers[idx]; if (!u) return; u[field] = val; u.isLifetime = false; saveStorage(); renderPartnerSection(); }
-    function renderPartnerSection() { if (!isOwnerLoggedIn()) return; const q = (document.getElementById('partnerSearchInput')?.value || '').trim().toLowerCase(), tbody = document.getElementById('partnerUsersBody'), empty = document.getElementById('partnerUsersEmpty'); const indexed = partnerUsers.map((u, idx) => ({ u, idx })).filter(({ u }) => !q || `${u.id} ${u.businessName} ${u.email}`.toLowerCase().includes(q)); if (!indexed.length) { tbody.innerHTML = ''; empty.style.display = 'block'; return; } empty.style.display = 'none'; tbody.innerHTML = indexed.map(({ u, idx }) => `<tr><td><strong>${escapeHtml(u.businessName)}</strong><div style="font-size:11px; color:#64748b;">${escapeHtml(u.id)}</div></td><td>${escapeHtml(u.email)}</td><td><label class="switch"><input type="checkbox" ${u.freeEnabled ? 'checked' : ''} onchange="togglePartnerFreeSwitch(${idx}, this.checked)" /><span class="slider"></span></label><div style="font-size:11px; margin-top:4px; font-weight:700;" class="${u.freeEnabled ? 'text-green' : 'text-red'}">${u.freeEnabled ? 'ON' : 'OFF'}</div></td><td>${u.freeEnabled ? `<div class="partner-controls"><label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; cursor:pointer;"><input type="checkbox" ${u.isLifetime ? 'checked' : ''} onchange="togglePartnerLifetime(${idx}, this.checked)" /><span>Lifetime</span></label>${!u.isLifetime ? `<input type="date" value="${escapeHtml(u.startDate || '')}" onchange="updatePartnerDate(${idx}, 'startDate', this.value)" /><span>to</span><input type="date" value="${escapeHtml(u.endDate || '')}" onchange="updatePartnerDate(${idx}, 'endDate', this.value)" />` : '<span class="sub-status-active">Lifetime</span>'}</div>` : '<span style="font-size:12px; color:#64748b;">Switch OFF (Subscription Inactive)</span>'}</td></tr>`).join(''); }
-    /* ---------------- INITIALIZE ---------------- */
-    refreshDatalists(); restoreFilterInputsFromState(); purgeExpiredRecycleItems(); applyNavDrawerState(); applyOwnerNavVisibility(); renderNavProfileCard();
-    if (activeNavKey === 'partner' && !isOwnerLoggedIn()) activeNavKey = 'sale';
-    if (uiState.saleOpen && saleTabs.length > 0) { activeTabIndex = Math.min(Math.max(0, activeTabIndex), saleTabs.length - 1); document.getElementById('dashboardScreen').style.display = 'none'; document.getElementById('saleScreen').style.display = 'block'; renderPermanentBusinessHeaderUI(); renderPermanentDescUI(); loadTabIntoForm(activeTabIndex); }
-    else selectNavSection(activeNavKey || 'sale');
+    function printDashboardReport() { window.print(); }
+    function exportExcel() { const list = getFilteredBills(); if (!list.length) return alert('No transactions to export.'); const rows = [['Date','Time (24h)','Time (12h)','Invoice No','Party Name','Phone','Staff','Payment Type','Total Amount','Received','Balance','Status']]; list.forEach(b => rows.push([formatDateDDMMYYYY(b.date), formatTimeByMode(b.time, '24h'), formatTimeByMode(b.time, '12h'), b.billNo, b.partyName, b.phone || '', b.staffName || '', b.paymentType, b.total, b.received, b.balance, getBillStatusLabel(b)])); const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n'); const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' }), url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = `Showroom_Sales_${todayISO()}.csv`; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); }
+    /* ---------------- AUTH, RECYCLE BIN, SUBSCRIPTION & PARTNER ---------------- */
+    function isOwnerLoggedIn() { return String(currentUser?.email || '').trim().toLowerCase() === OWNER_EMAIL.toLowerCase(); }
+    function updatePartnerNavVisibility() {
+      const showOwnerTabs = isOwnerLoggedIn();
+      const partnerBtn = document.getElementById('navBtn-partner');
+      if (partnerBtn) partnerBtn.style.display = showOwnerTabs ? 'flex' : 'none';
+      const trafficBtn = document.getElementById('navBtn-traffic');
+      if (trafficBtn) trafficBtn.style.display = showOwnerTabs ? 'flex' : 'none';
+      renderNavProfileCard();
+    }
+    function toggleOwnerPasswordField() { const emailVal = String(document.getElementById('loginEmailInput')?.value || '').trim().toLowerCase(), passRow = document.getElementById('ownerPasswordRow'), passInp = document.getElementById('loginPasswordInput'); if (!passRow) return; if (emailVal === OWNER_EMAIL.toLowerCase()) passRow.style.display = 'flex'; else { passRow.style.display = 'none'; if (passInp) passInp.value = ''; } }
+    function openLoginModal() { document.getElementById('loginEmailInput').value = currentUser?.email || ''; document.getElementById('loginBizInput').value = currentUser?.businessName === 'Guest Showroom' ? '' : (currentUser?.businessName || ''); document.getElementById('loginPasswordInput').value = ''; toggleOwnerPasswordField(); document.getElementById('loginModal').style.display = 'flex'; }
+    function upsertTrafficOnLogin(email, businessName) {
+      const em = String(email || '').trim().toLowerCase();
+      if (!em || em === OWNER_EMAIL.toLowerCase()) return;
+      const t = todayISO();
+      const idx = trafficLogs.findIndex(u => String(u.email || '').trim().toLowerCase() === em);
+      if (idx >= 0) {
+        trafficLogs[idx].businessName = businessName || trafficLogs[idx].businessName;
+        trafficLogs[idx].lastActiveDate = t;
+        trafficLogs[idx].status = 'active';
+        trafficLogs[idx].deletedDate = '';
+        trafficLogs[idx].reason = '';
+      } else {
+        trafficLogs.unshift({
+          id: 'TRF-' + (1000 + trafficLogs.length + 1),
+          businessName: businessName || em.split('@')[0],
+          email: em,
+          joinedDate: t,
+          lastActiveDate: t,
+          status: 'active',
+          deletedDate: '',
+          reason: ''
+        });
+      }
+    }
+    function submitLogin() {
+      const email = String(document.getElementById('loginEmailInput').value || '').trim().toLowerCase();
+      const biz = String(document.getElementById('loginBizInput').value || '').trim();
+      const pass = String(document.getElementById('loginPasswordInput').value || '');
+      if (!email) return alert('Please enter your email address.');
+      if (email === OWNER_EMAIL.toLowerCase() && pass !== OWNER_PASS_KEY) { alert('Wrong password! Access denied.'); return; }
+      const joinedDate = (currentUser?.email?.toLowerCase() === email && currentUser?.joinedDate) ? currentUser.joinedDate : todayISO();
+      currentUser = { email, businessName: biz || (email === OWNER_EMAIL.toLowerCase() ? 'Owner Showroom' : 'Showroom User'), joinedDate };
+      if (!permanentBizName && biz) permanentBizName = biz;
+      upsertTrafficOnLogin(email, currentUser.businessName);
+      saveStorage(); updatePartnerNavVisibility(); closeModal('loginModal'); renderActiveNavSection();
+    }
+    function logoutUser() {
+      currentUser = { email: '', businessName: 'Guest Showroom', joinedDate: '' };
+      saveStorage(); updatePartnerNavVisibility(); closeModal('loginModal');
+      if (activeNavKey === 'partner' || activeNavKey === 'traffic') selectNavSection('sale');
+      else renderActiveNavSection();
+    }
+    function deleteCurrentUserIdAndLeave() {
+      const em = String(currentUser?.email || '').trim().toLowerCase();
+      if (!em) return alert('Pehle kisi ID se login karein.');
+      if (em === OWNER_EMAIL.toLowerCase()) return alert('Owner ID delete nahi ki ja sakti.');
+      if (!confirm(`Kya aap ${em} ID delete karke app se bahar jana chahte hain?`)) return;
+      const reason = String(prompt('Leaving reason (optional):', 'Deleted my account') || 'Deleted my account').trim();
+      const idx = trafficLogs.findIndex(u => String(u.email || '').trim().toLowerCase() === em);
+      if (idx >= 0) {
+        trafficLogs[idx].status = 'deleted';
+        trafficLogs[idx].deletedDate = todayISO();
+        trafficLogs[idx].reason = reason;
+      } else {
+        trafficLogs.unshift({ id: 'TRF-' + Date.now(), businessName: currentUser.businessName || em, email: em, joinedDate: currentUser.joinedDate || todayISO(), lastActiveDate: todayISO(), status: 'deleted', deletedDate: todayISO(), reason });
+      }
+      partnerUsers = partnerUsers.filter(u => String(u.email || '').trim().toLowerCase() !== em);
+      logoutUser();
+      alert('Aapki ID delete ho chuki hai aur Traffic Loss graph mein record ho gayi hai.');
+    }
+    function purgeExpiredRecycleItems() { const now = Date.now(), before = recycleBin.length; recycleBin = recycleBin.filter(it => (now - Number(it.deletedAt || now)) < RECYCLE_RETENTION_MS); if (recycleBin.length !== before) saveStorage(); }
+    function updateRecycleBadge() { purgeExpiredRecycleItems(); const b = document.getElementById('navRecycleBadge'); if (b) b.textContent = String(recycleBin.length); }
+    function moveToRecycleBin(type, label, dataObj) { recycleBin.unshift({ id: 'bin_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), type, label, deletedAt: Date.now(), data: JSON.parse(JSON.stringify(dataObj)) }); saveStorage(); updateRecycleBadge(); }
+    function restoreRecycleItem(binId) { const idx = recycleBin.findIndex(x => x.id === binId); if (idx < 0) return; const it = recycleBin[idx]; if (it.type === 'Bill' && it.data) bills.push(it.data); else if (it.type === 'Product' && it.data) stockItems.push(it.data); recycleBin.splice(idx, 1); saveStorage(); refreshDatalists(); updateSidebarCounts(); renderRecycleBinSection(); }
+    function deleteRecycleItemPermanently(binId) { if (!confirm('Permanently delete this item? Ye wapas nahi aayega.')) return; recycleBin = recycleBin.filter(x => x.id !== binId); saveStorage(); updateRecycleBadge(); renderRecycleBinSection(); }
+    function emptyRecycleBin() { if (!recycleBin.length || !confirm('Empty complete Recycle Bin permanently?')) return; recycleBin = []; saveStorage(); updateRecycleBadge(); renderRecycleBinSection(); }
+    function renderRecycleBinSection() { purgeExpiredRecycleItems(); updateRecycleBadge(); const tbody = document.getElementById('recycleBinBody'), empty = document.getElementById('recycleBinEmpty'); if (!recycleBin.length) { tbody.innerHTML = ''; empty.style.display = 'block'; return; } empty.style.display = 'none'; tbody.innerHTML = recycleBin.map(it => { const daysLeft = Math.max(1, Math.ceil((RECYCLE_RETENTION_MS - (Date.now() - Number(it.deletedAt || Date.now()))) / 86400000)), delDate = new Date(Number(it.deletedAt || Date.now())).toLocaleDateString('en-IN'); return `<tr><td><strong>${escapeHtml(it.type)}</strong></td><td>${escapeHtml(it.label)}</td><td>${escapeHtml(delDate)}</td><td><span class="badge badge-partial">${daysLeft} days left</span></td><td style="white-space:nowrap;"><button type="button" class="btn btn-success btn-sm" onclick="restoreRecycleItem('${it.id}')">Restore</button> <button type="button" class="btn btn-danger btn-sm" onclick="deleteRecycleItemPermanently('${it.id}')">Delete Forever</button></td></tr>`; }).join(''); }
+    function getEffectiveSubscriptionForUser(email) {
+      const em = String(email || '').trim().toLowerCase();
+      if (em && em === OWNER_EMAIL.toLowerCase()) return { active: true, source: 'owner', label: 'Owner Lifetime Free', rangeText: 'Lifetime' };
+      const pUser = partnerUsers.find(u => String(u.email || '').trim().toLowerCase() === em);
+      if (pUser && pUser.freeEnabled) { if (pUser.isLifetime) return { active: true, source: 'partner_free', label: 'Partner Free Access', rangeText: 'Lifetime' }; const t = todayISO(); if ((!pUser.startDate || t >= pUser.startDate) && (!pUser.endDate || t <= pUser.endDate)) return { active: true, source: 'partner_free', label: 'Partner Free Access', rangeText: `${pUser.startDate || 'Start'} to ${pUser.endDate || 'Open'}` }; }
+      const paid = em ? userSubscriptions[em] : null; if (paid && paid.active) return { active: true, source: 'paid', label: paid.planName || 'Active Plan', rangeText: paid.validityText || 'Active' };
+      return { active: false, source: 'none', label: 'Subscription Inactive', rangeText: '' };
+    }
+    function activatePaidPlan(planName) { const em = String(currentUser?.email || '').trim().toLowerCase(); if (!em) return alert('Pehle login karein taaki subscription aapke account se link ho.'); userSubscriptions[em] = { active: true, planName, validityText: planName.includes('Yearly') ? '1 Year Active' : '1 Month Active', activatedOn: todayISO() }; saveStorage(); renderSubscriptionSection(); }
+    function renderSubscriptionSection() {
+      const em = currentUser?.email || '', st = getEffectiveSubscriptionForUser(em);
+      document.getElementById('subAccountCaption').textContent = em ? `Account: ${em}` : 'Guest User (Login to link plan)';
+      const head = document.getElementById('subStatusHeading'), actCard = document.getElementById('subActivationCard'), valTxt = document.getElementById('subValidityText'), plansGrid = document.getElementById('subPlansGrid');
+      if (st.active) { head.innerHTML = `<span class="sub-status-active">Subscription Active</span>`; actCard.style.display = 'block'; valTxt.textContent = st.rangeText ? `${st.label} (${st.rangeText})` : st.label; if (st.source === 'partner_free' || st.source === 'owner') plansGrid.style.display = 'none'; else plansGrid.style.display = 'grid'; }
+      else { head.innerHTML = `<span class="sub-status-inactive">Subscription Inactive</span>`; actCard.style.display = 'none'; plansGrid.style.display = 'grid'; }
+    }
+    function addPartnerUserPrompt() { const biz = (prompt('Business Name:') || '').trim(); if (!biz) return; const email = (prompt('User Email:') || '').trim().toLowerCase(); if (!email) return; partnerUsers.unshift({ id: 'USR-' + (1000 + partnerUsers.length + 1), businessName: biz, email, freeEnabled: false, isLifetime: false, startDate: todayISO(), endDate: todayISO() }); upsertTrafficOnLogin(email, biz); saveStorage(); renderPartnerSection(); updateSidebarCounts(); }
+    function togglePartnerFree(id, checked) { const u = partnerUsers.find(x => x.id === id); if (!u) return; u.freeEnabled = Boolean(checked); saveStorage(); renderPartnerSection(); }
+    function togglePartnerLifetime(id, checked) { const u = partnerUsers.find(x => x.id === id); if (!u) return; u.isLifetime = Boolean(checked); saveStorage(); renderPartnerSection(); }
+    function updatePartnerDate(id, field, val) { const u = partnerUsers.find(x => x.id === id); if (!u) return; u[field] = val; saveStorage(); renderPartnerSection(); }
+    function renderPartnerSection() {
+      const q = (document.getElementById('partnerSearchInput')?.value || '').trim().toLowerCase(), list = partnerUsers.filter(u => !q || `${u.id} ${u.businessName} ${u.email}`.toLowerCase().includes(q));
+      const tbody = document.getElementById('partnerUsersBody'), empty = document.getElementById('partnerUsersEmpty');
+      if (!list.length) { tbody.innerHTML = ''; empty.style.display = 'block'; return; }
+      empty.style.display = 'none';
+      tbody.innerHTML = list.map(u => {
+        const eff = getEffectiveSubscriptionForUser(u.email);
+        const dateControls = u.freeEnabled ? `<div class="partner-controls"><label style="display:flex; align-items:center; gap:5px; font-size:12px; font-weight:700; cursor:pointer;"><input type="checkbox" ${u.isLifetime ? 'checked' : ''} onchange="togglePartnerLifetime('${u.id}', this.checked)" /> Lifetime</label>${u.isLifetime ? '<span class="badge badge-paid">Lifetime Free Active</span>' : `<input type="date" value="${escapeHtml(u.startDate || '')}" onchange="updatePartnerDate('${u.id}','startDate',this.value)" /><span style="font-size:12px;">to</span><input type="date" value="${escapeHtml(u.endDate || '')}" onchange="updatePartnerDate('${u.id}','endDate',this.value)" />`}</div>` : '<span style="font-size:12px; color:#64748b;">Switch OFF (Subscription Inactive)</span>';
+        return `<tr><td><strong>${escapeHtml(u.id)}</strong><div style="font-size:12px; color:#475569;">${escapeHtml(u.businessName)}</div></td><td>${escapeHtml(u.email)}</td><td><div style="display:flex; align-items:center; gap:10px;"><label class="switch"><input type="checkbox" ${u.freeEnabled ? 'checked' : ''} onchange="togglePartnerFree('${u.id}', this.checked)" /><span class="slider"></span></label><span class="${eff.active ? 'sub-status-active' : 'sub-status-inactive'}">${eff.active ? 'Active' : 'Inactive'}</span></div></td><td>${dateControls}</td></tr>`;
+      }).join('');
+    }
+    /* ---------------- 15. TRAFFIC & GROWTH/LOSS GRAPH (OWNER ONLY) ---------------- */
+    function daysBetweenISO(isoA, isoB) {
+      if (!isoA || !isoB) return 9999;
+      return Math.round((new Date(isoB) - new Date(isoA)) / 86400000);
+    }
+    function applyTrafficPreset() {
+      const preset = document.getElementById('trfPreset').value, fromEl = document.getElementById('trfFrom'), toEl = document.getElementById('trfTo'), now = new Date();
+      const fmtDate = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      if (preset === 'today') { fromEl.value = todayISO(); toEl.value = todayISO(); }
+      else if (preset === 'week') { const mon = new Date(now.getTime() - ((now.getDay() + 6) % 7) * 86400000); fromEl.value = fmtDate(mon); toEl.value = todayISO(); }
+      else if (preset === 'month') { fromEl.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`; toEl.value = todayISO(); }
+      else if (preset === 'all') { fromEl.value = ''; toEl.value = ''; }
+      renderTrafficSection();
+    }
+    function onTrafficDateChange() { if (document.getElementById('trfPreset')) document.getElementById('trfPreset').value = 'custom'; renderTrafficSection(); }
+    function openTrafficEventModal(mode) {
+      trafficModalMode = mode === 'delete' ? 'delete' : 'join';
+      document.getElementById('trfModalTitle').textContent = trafficModalMode === 'delete' ? 'Record User ID Delete / Leave (Loss)' : 'Add New User Join (Growth)';
+      document.getElementById('trfEventReasonWrap').style.display = trafficModalMode === 'delete' ? 'flex' : 'none';
+      document.getElementById('trfEventName').value = '';
+      document.getElementById('trfEventEmail').value = '';
+      document.getElementById('trfEventReason').value = '';
+      document.getElementById('trafficEventModal').style.display = 'flex';
+    }
+    function submitTrafficEvent() {
+      const name = String(document.getElementById('trfEventName').value || '').trim();
+      const email = String(document.getElementById('trfEventEmail').value || '').trim().toLowerCase();
+      const reason = String(document.getElementById('trfEventReason').value || '').trim();
+      if (!email) return alert('Email address zaroori hai.');
+      const t = todayISO();
+      const idx = trafficLogs.findIndex(u => String(u.email || '').trim().toLowerCase() === email);
+      if (trafficModalMode === 'delete') {
+        if (idx >= 0) {
+          trafficLogs[idx].status = 'deleted';
+          trafficLogs[idx].deletedDate = t;
+          trafficLogs[idx].reason = reason || 'Deleted ID';
+        } else {
+          trafficLogs.unshift({ id: 'TRF-' + Date.now(), businessName: name || email.split('@')[0], email, joinedDate: t, lastActiveDate: t, status: 'deleted', deletedDate: t, reason: reason || 'Deleted ID' });
+        }
+      } else {
+        if (idx >= 0) {
+          trafficLogs[idx].businessName = name || trafficLogs[idx].businessName;
+          trafficLogs[idx].status = 'active';
+          trafficLogs[idx].lastActiveDate = t;
+          trafficLogs[idx].deletedDate = '';
+          trafficLogs[idx].reason = '';
+        } else {
+          trafficLogs.unshift({ id: 'TRF-' + Date.now(), businessName: name || email.split('@')[0], email, joinedDate: t, lastActiveDate: t, status: 'active', deletedDate: '', reason: '' });
+        }
+      }
+      saveStorage(); closeModal('trafficEventModal'); updateSidebarCounts(); renderTrafficSection();
+    }
+    function toggleTrafficUserStatus(id, nextStatus) {
+      const u = trafficLogs.find(x => x.id === id); if (!u) return;
+      if (nextStatus === 'deleted') {
+        u.status = 'deleted'; u.deletedDate = todayISO(); u.reason = 'Marked deleted by Owner';
+      } else if (nextStatus === 'inactive') {
+        u.status = 'inactive'; u.lastActiveDate = daysAgoISO(20);
+      } else {
+        u.status = 'active'; u.lastActiveDate = todayISO(); u.deletedDate = ''; u.reason = '';
+      }
+      saveStorage(); updateSidebarCounts(); renderTrafficSection();
+    }
+    function renderTrafficGrowthChart(activeCount, inactiveCount, newCount, oldCount, deletedCount, fromDate, toDate) {
+      const wrap = document.getElementById('trafficGrowthChartWrap'); if (!wrap) return;
+      const totalAlive = activeCount + inactiveCount;
+      const netDelta = newCount - deletedCount;
+      const isLoss = netDelta < 0;
+      const baseDenom = Math.max(1, oldCount || totalAlive || 1);
+      const pct = Math.abs((netDelta / baseDenom) * 100).toFixed(0);
+      const dateDeltas = new Map();
+      trafficLogs.forEach(u => {
+        if (u.joinedDate) dateDeltas.set(u.joinedDate, (dateDeltas.get(u.joinedDate) || 0) + 1);
+        if (u.status === 'deleted' && u.deletedDate) dateDeltas.set(u.deletedDate, (dateDeltas.get(u.deletedDate) || 0) - 1);
+      });
+      const sortedDates = [...dateDeltas.keys()].sort();
+      let running = 0;
+      const series = sortedDates.map(dt => { running = Math.max(0, running + dateDeltas.get(dt)); return { date: dt, val: running }; });
+      if (!series.length) series.push({ date: todayISO(), val: totalAlive });
+      if (series.length === 1) series.unshift({ date: 'Start', val: Math.max(0, series[0].val - 1) });
+      const svgW = 540, svgH = 155, padL = 16, padR = 16, topY = 16, baseY = 134, plotH = baseY - topY;
+      const maxVal = Math.max(4, ...series.map(p => p.val));
+      const coords = series.map((p, idx) => ({ x: padL + (idx / Math.max(1, series.length - 1)) * (svgW - padL - padR), y: baseY - (p.val / maxVal) * plotH }));
+      const linePath = buildSmoothAreaPath(coords);
+      const areaPath = `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${baseY} L ${coords[0].x.toFixed(1)} ${baseY} Z`;
+      const strokeColor = isLoss ? '#dc2626' : '#16a34a';
+      const gradId = isLoss ? 'redTrafficAreaGrad' : 'greenTrafficAreaGrad';
+      const periodLabel = (fromDate && toDate) ? `Traffic: From ${formatDateDDMMYYYY(fromDate)} to ${formatDateDDMMYYYY(toDate)}` : `Traffic: All Recorded Users (${series.length} checkpoints)`;
+      wrap.innerHTML = `
+        <div class="sale-area-hero">
+          <div class="sale-area-left">
+            <div class="sale-area-big-amt">${totalAlive} Users</div>
+            <div class="sale-area-sub">Active App Base (IDs Alive)</div>
+            <div class="sale-area-growth ${isLoss ? 'text-red' : 'text-green'}">
+              <span>${isLoss ? '↓' : '↑'}</span>
+              <span>${pct}% (${netDelta >= 0 ? '+' : ''}${netDelta} Net)</span>
+            </div>
+            <div class="traffic-pills-row">
+              <span class="traffic-mini-pill active-pill">Active: ${activeCount}</span>
+              <span class="traffic-mini-pill inactive-pill">Inactive: ${inactiveCount}</span>
+              <span class="traffic-mini-pill new-pill">New: ${newCount}</span>
+              <span class="traffic-mini-pill old-pill">Old: ${oldCount}</span>
+              <span class="traffic-mini-pill left-pill">Deleted: ${deletedCount}</span>
+            </div>
+          </div>
+          <div class="sale-area-right">
+            <svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%; height:155px; display:block; overflow:visible;">
+              <defs>
+                <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.22" />
+                  <stop offset="100%" stop-color="${strokeColor}" stop-opacity="0.01" />
+                </linearGradient>
+              </defs>
+              <line x1="${padL}" y1="${baseY}" x2="${svgW - padR}" y2="${baseY}" stroke="#cbd5e1" stroke-width="1.2" />
+              <path d="${areaPath}" fill="url(#${gradId})" />
+              <path d="${linePath}" fill="none" stroke="${strokeColor}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <div class="sale-area-footer-note">${escapeHtml(periodLabel)}</div>
+          </div>
+        </div>
+      `;
+    }
+    function renderTrafficSection() {
+      const from = document.getElementById('trfFrom')?.value || '';
+      const to = document.getElementById('trfTo')?.value || '';
+      const statusFilter = document.getElementById('trfStatusFilter')?.value || 'all';
+      const tNow = todayISO();
+      const annotated = trafficLogs.map(u => {
+        const daysSinceJoin = daysBetweenISO(u.joinedDate, tNow);
+        const daysIdle = daysBetweenISO(u.lastActiveDate, tNow);
+        const isDeleted = u.status === 'deleted';
+        const isInactive = !isDeleted && (u.status === 'inactive' || daysIdle > 14);
+        const isActive = !isDeleted && !isInactive;
+        const isNew = from ? (u.joinedDate >= from && (!to || u.joinedDate <= to)) : (daysSinceJoin <= 14);
+        const isOld = !isNew;
+        return { ...u, isDeleted, isInactive, isActive, isNew, isOld };
+      });
+      const totalAlive = annotated.filter(u => !u.isDeleted).length;
+      const activeCount = annotated.filter(u => u.isActive).length;
+      const inactiveCount = annotated.filter(u => u.isInactive).length;
+      const newCount = annotated.filter(u => u.isNew).length;
+      const oldCount = annotated.filter(u => u.isOld).length;
+      const deletedCount = annotated.filter(u => u.isDeleted).length;
+      document.getElementById('trfTotalUsers').textContent = totalAlive;
+      document.getElementById('trfActiveUsers').textContent = activeCount;
+      document.getElementById('trfInactiveUsers').textContent = inactiveCount;
+      document.getElementById('trfNewUsers').textContent = newCount;
+      document.getElementById('trfOldUsers').textContent = oldCount;
+      document.getElementById('trfDeletedUsers').textContent = deletedCount;
+      renderTrafficGrowthChart(activeCount, inactiveCount, newCount, oldCount, deletedCount, from, to);
+      const filtered = annotated.filter(u => {
+        if (statusFilter === 'active') return u.isActive;
+        if (statusFilter === 'inactive') return u.isInactive;
+        if (statusFilter === 'new') return u.isNew;
+        if (statusFilter === 'old') return u.isOld;
+        if (statusFilter === 'deleted') return u.isDeleted;
+        return true;
+      });
+      document.getElementById('trfListCount').textContent = `${filtered.length} user${filtered.length === 1 ? '' : 's'}`;
+      const tbody = document.getElementById('trafficUsersBody');
+      const empty = document.getElementById('trafficUsersEmpty');
+      if (!filtered.length) { tbody.innerHTML = ''; empty.style.display = 'block'; return; }
+      empty.style.display = 'none';
+      tbody.innerHTML = filtered.map(u => {
+        const badge = u.isDeleted
+          ? `<span class="badge badge-unpaid">Deleted / Back</span>`
+          : (u.isInactive ? `<span class="badge badge-partial">Inactive</span>` : `<span class="badge badge-paid">Active</span>`);
+        const cohort = u.isNew ? `<span class="traffic-mini-pill new-pill">New</span>` : `<span class="traffic-mini-pill old-pill">Old</span>`;
+        return `<tr>
+          <td><strong>${escapeHtml(u.businessName || 'User')}</strong>${u.reason ? `<div style="font-size:11px; color:#dc2626;">${escapeHtml(u.reason)}</div>` : ''}</td>
+          <td>${escapeHtml(u.email)}</td>
+          <td>${formatDateDDMMYYYY(u.joinedDate)}</td>
+          <td>${u.isDeleted ? formatDateDDMMYYYY(u.deletedDate || u.lastActiveDate) : formatDateDDMMYYYY(u.lastActiveDate)}</td>
+          <td>${cohort}</td>
+          <td>${badge}</td>
+          <td style="white-space:nowrap;">
+            ${u.isDeleted
+              ? `<button type="button" class="btn btn-success btn-sm" onclick="toggleTrafficUserStatus('${u.id}','active')">Restore Active</button>`
+              : `<button type="button" class="btn btn-outline btn-sm" onclick="toggleTrafficUserStatus('${u.id}','${u.isInactive ? 'active' : 'inactive'}')">${u.isInactive ? 'Mark Active' : 'Mark Inactive'}</button> <button type="button" class="btn btn-danger btn-sm" onclick="toggleTrafficUserStatus('${u.id}','deleted')">Delete ID</button>`}
+          </td>
+        </tr>`;
+      }).join('');
+    }
+    /* ---------------- INITIALIZE APP (RESUME EXACT PAGE) ---------------- */
+    function initApp() {
+      applyNavDrawerState();
+      purgeExpiredRecycleItems();
+      updatePartnerNavVisibility();
+      refreshDatalists();
+      restoreFilterInputsFromState();
+      renderPermanentBusinessHeaderUI();
+      renderPermanentDescUI();
+      updateTimeModeButtonsUI();
+      if (uiState.saleOpen && Array.isArray(saleTabs) && saleTabs.length > 0) {
+        if (activeTabIndex >= saleTabs.length || activeTabIndex < 0) activeTabIndex = 0;
+        document.getElementById('dashboardScreen').style.display = 'none';
+        document.getElementById('saleScreen').style.display = 'block';
+        loadTabStateIntoDOM(saleTabs[activeTabIndex]);
+      } else {
+        document.getElementById('saleScreen').style.display = 'none';
+        document.getElementById('dashboardScreen').style.display = 'flex';
+        selectNavSection((activeNavKey === 'partner' || activeNavKey === 'traffic') && !isOwnerLoggedIn() ? 'sale' : (activeNavKey || 'sale'));
+      }
+    }
+    initApp();
   </script>
 </body>
 </html>
